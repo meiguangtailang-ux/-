@@ -3,41 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>英検 単語トレーニング</title>
+<title>英検トレーニング</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main>
-  <h1>📘 英検 単語トレーニング</h1>
+  <h1>📘 英検トレーニング</h1>
 
-  <!-- ホーム -->
+  <!-- ===== ホーム ===== -->
   <section id="home" class="view">
-    <div id="grades"></div>
-    <label class="opt"><input type="checkbox" id="onlyWeak" checked> まだ覚えていない単語だけ</label>
-    <label class="opt"><input type="checkbox" id="weakFirst" checked> 苦手な単語を優先して出す</label>
-    <label class="opt">問題数
-      <select id="count">
-        <option value="10">10問</option>
-        <option value="30" selected>30問</option>
-        <option value="50">50問</option>
-        <option value="100">100問</option>
-        <option value="9999">全部</option>
-      </select>
-    </label>
-    <div class="btns">
-      <button id="startCard" class="main-btn">🃏 単語カード</button>
-      <button id="startSpell" class="main-btn">⌨️ つづり</button>
+    <div id="grades" class="grades"></div>
+
+    <nav class="tabs">
+      <button class="tab" data-tab="word">📖 単語</button>
+      <button class="tab" data-tab="grammar">🧩 文法</button>
+      <button class="tab" data-tab="writing">✍️ ライティング</button>
+    </nav>
+
+    <div class="panel" data-panel="word">
+      <div class="mode-grid">
+        <button class="mode" data-mode="card"><span class="m-icon">🃏</span><b>単語カード</b><small>めくって覚える</small></button>
+        <button class="mode" data-mode="spell"><span class="m-icon">⌨️</span><b>つづり</b><small>意味を見て書く</small></button>
+        <button class="mode" data-mode="quiz"><span class="m-icon">🇬🇧</span><b>4択 英→日</b><small>意味を選ぶ</small></button>
+        <button class="mode" data-mode="quizJa"><span class="m-icon">🇯🇵</span><b>4択 日→英</b><small>英単語を選ぶ</small></button>
+      </div>
+      <button id="openImport" class="link-btn">＋ 自分の単語を追加 <span id="customCount"></span></button>
     </div>
-    <div class="btns row2">
-      <button id="startQuiz" class="main-btn">✏️ 4択 英→日</button>
-      <button id="startQuizJa" class="main-btn">✏️ 4択 日→英</button>
+
+    <div class="panel" data-panel="grammar" hidden>
+      <div class="mode-grid">
+        <button class="mode" data-mode="order"><span class="m-icon">🧩</span><b>並べ替え</b><small>単語を並べて文を作る</small></button>
+        <button class="mode" data-mode="fill"><span class="m-icon">🔤</span><b>穴埋め</b><small>（　）に入る語を選ぶ</small></button>
+      </div>
+      <div id="grammarPoints" class="points"></div>
     </div>
-    <button id="reset" class="link">記録をリセット</button>
+
+    <div class="panel" data-panel="writing" hidden>
+      <div class="mode-grid one">
+        <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳</b><small>日本語を見て英文を書く。使う文法・模範解答・解説つき</small></button>
+      </div>
+      <div id="writingPoints" class="points"></div>
+    </div>
+
+    <div class="settings">
+      <label><input type="checkbox" id="onlyWeak" checked> まだ覚えていない問題だけ</label>
+      <label><input type="checkbox" id="weakFirst" checked> 苦手な問題を優先</label>
+      <label>問題数
+        <select id="count">
+          <option value="10">10問</option>
+          <option value="30" selected>30問</option>
+          <option value="50">50問</option>
+          <option value="100">100問</option>
+          <option value="9999">全部</option>
+        </select>
+      </label>
+    </div>
+    <button id="reset" class="link">学習記録をリセット</button>
   </section>
 
-  <!-- 単語カード -->
+  <!-- ===== 単語カード ===== -->
   <section id="cardView" class="view" hidden>
-    <p id="cardProgress" class="progress"></p>
+    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="card" class="card">
       <div id="cardFront" class="face front"></div>
       <div id="cardBack" class="face back"></div>
@@ -51,21 +77,21 @@
     <button class="home link">← もどる</button>
   </section>
 
-  <!-- 4択クイズ -->
+  <!-- ===== 4択 ===== -->
   <section id="quizView" class="view" hidden>
-    <p id="quizProgress" class="progress"></p>
+    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="quizWord" class="word"></div>
     <div id="choices"></div>
     <button class="home link">← もどる</button>
   </section>
 
-  <!-- つづり -->
+  <!-- ===== つづり ===== -->
   <section id="spellView" class="view" hidden>
-    <p id="spellProgress" class="progress"></p>
+    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="spellMeaning" class="word meaning"></div>
     <p id="spellHint" class="hint"></p>
     <form id="spellForm">
-      <input id="spellInput" class="spell-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="spellInput" class="text-input" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="btns">
         <button type="button" id="spellHintBtn" class="sub-btn">💡</button>
         <button type="submit" class="main-btn">こたえる</button>
@@ -75,18 +101,93 @@
     <button class="home link">← もどる</button>
   </section>
 
-  <!-- 結果 -->
-  <section id="result" class="view" hidden>
-    <p class="progress">結果</p>
-    <div id="resultScore" class="score"></div>
+  <!-- ===== 並べ替え ===== -->
+  <section id="orderView" class="view" hidden>
+    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">日本語に合うように並べ替えよう</p>
+    <div id="orderJa" class="ja-box"></div>
+    <div id="orderPoint" class="tag"></div>
+    <div id="orderSlots" class="slots"></div>
+    <div id="orderPool" class="pool"></div>
     <div class="btns">
-      <button id="again" class="main-btn">もう一回</button>
-      <button class="home main-btn sub-btn">ホーム</button>
+      <button id="orderReset" class="sub-btn">↺</button>
+      <button id="orderCheck" class="main-btn">こたえ合わせ</button>
     </div>
+    <div id="orderExplain" class="explain" hidden></div>
+    <button id="orderNext" class="main-btn next-btn" hidden>次へ →</button>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- ===== 穴埋め ===== -->
+  <section id="fillView" class="view" hidden>
+    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">（　）に入るものを選ぼう</p>
+    <div id="fillQ" class="sentence"></div>
+    <div id="fillChoices"></div>
+    <div id="fillExplain" class="explain" hidden></div>
+    <button id="fillNext" class="main-btn next-btn" hidden>次へ →</button>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- ===== ライティング ===== -->
+  <section id="writeView" class="view" hidden>
+    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">次の日本語を英語にしよう</p>
+    <div id="writeJa" class="ja-box"></div>
+    <div id="writePoint" class="tag"></div>
+    <p id="writeHint" class="hint"></p>
+    <textarea id="writeInput" class="text-input area" rows="3" autocapitalize="sentences" spellcheck="false" placeholder="ここに英文を書こう"></textarea>
+    <div class="btns">
+      <button id="writeHintBtn" class="sub-btn">💡</button>
+      <button id="writeCheck" class="main-btn">こたえ合わせ</button>
+    </div>
+    <div id="writeExplain" class="explain" hidden></div>
+    <div id="writeSelf" class="btns" hidden>
+      <button id="writeSelfNg" class="main-btn ng">✕ まちがい</button>
+      <button id="writeSelfOk" class="main-btn ok">○ 合ってた</button>
+    </div>
+    <button id="writeNext" class="main-btn next-btn" hidden>次へ →</button>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- ===== 結果 ===== -->
+  <section id="result" class="view" hidden>
+    <p class="q-label">結果</p>
+    <div id="resultScore" class="score"></div>
+    <p id="resultMsg" class="result-msg"></p>
+    <div class="btns">
+      <button id="retryMisses" class="main-btn ng">まちがいだけ</button>
+      <button id="again" class="main-btn">もう一回</button>
+    </div>
+    <div id="resultMisses"></div>
+    <button class="home main-btn sub-btn wide">ホームへ</button>
+  </section>
+
+  <!-- ===== 単語の追加 ===== -->
+  <section id="importView" class="view" hidden>
+    <p class="q-label">自分の単語を追加</p>
+    <p class="desc">1行に1語、「英単語,意味」の形で書いてね。タブや | で区切ってもOK。<br>CSV / テキストファイルも読み込めます。</p>
+    <label class="opt">追加先
+      <select id="importGrade"></select>
+    </label>
+    <textarea id="importText" class="text-input area" rows="8" placeholder="apple,りんご&#10;beautiful,美しい"></textarea>
+    <input type="file" id="importFile" accept=".csv,.txt,.tsv,text/plain">
+    <button id="importBtn" class="main-btn wide">追加する</button>
+    <p id="importMsg" class="feedback"></p>
+    <button id="importClear" class="link">追加した単語をすべて削除</button>
+    <button class="home link">← もどる</button>
   </section>
 </main>
-<script src="js/words.js"></script>
-<script src="js/storage.js"></script>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/storage.js"></script>
+<script src="js/data/words.js"></script>
+<script src="js/data/grammar.js"></script>
+<script src="js/data/writing.js"></script>
+<script src="js/data/custom-words.js"></script>
+<script src="js/modes/word-modes.js"></script>
+<script src="js/modes/grammar-modes.js"></script>
+<script src="js/modes/writing-mode.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
