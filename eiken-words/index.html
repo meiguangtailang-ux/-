@@ -18,6 +18,9 @@
       <button id="startCard" class="main-btn">🃏 単語カード</button>
       <button id="startQuiz" class="main-btn">✏️ 4択クイズ</button>
     </div>
+    <div class="btns" style="margin-top:10px">
+      <button id="startSpell" class="main-btn">⌨️ つづり</button>
+    </div>
     <button id="reset" class="link">記録をリセット</button>
   </section>
 
@@ -42,6 +45,22 @@
     <p id="quizProgress" class="progress"></p>
     <div id="quizWord" class="word"></div>
     <div id="choices"></div>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- つづり -->
+  <section id="spellView" class="view" hidden>
+    <p id="spellProgress" class="progress"></p>
+    <div id="spellMeaning" class="word meaning"></div>
+    <p id="spellHint" class="hint"></p>
+    <form id="spellForm">
+      <input id="spellInput" class="spell-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="btns">
+        <button type="button" id="spellHintBtn" class="sub-btn">💡</button>
+        <button type="submit" class="main-btn">こたえる</button>
+      </div>
+    </form>
+    <p id="spellFeedback" class="feedback"></p>
     <button class="home link">← もどる</button>
   </section>
 

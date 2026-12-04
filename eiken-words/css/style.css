@@ -32,3 +32,9 @@ button { font: inherit; cursor: pointer; border: none; border-radius: 12px; }
 .choice.correct { background: #34c38f; color: #fff; }
 .choice.wrong { background: #f06a6a; color: #fff; }
 .score { text-align: center; font-size: 3rem; font-weight: bold; color: #3b6cf6; }
+
+.meaning { font-size: 1.8rem; color: #3b6cf6; }
+.spell-input { width: 100%; padding: 14px; font-size: 1.4rem; text-align: center; border: 2px solid #d0d6e4; border-radius: 12px; margin-bottom: 10px; }
+.feedback { text-align: center; font-size: 1.3rem; font-weight: bold; min-height: 1.6em; }
+.feedback.good { color: #34c38f; }
+.feedback.bad { color: #f06a6a; }

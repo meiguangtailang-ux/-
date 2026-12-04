@@ -40,7 +40,7 @@ function start(mode) {
   state.queue = shuffle(list).slice(0, 10);
   state.index = 0;
   state.score = 0;
-  mode === "card" ? renderCard() : renderQuiz();
+  ({ card: renderCard, quiz: renderQuiz, spell: renderSpell })[mode]();
 }
 
 // ---------- 単語カード ----------
@@ -88,6 +88,42 @@ function answerQuiz(btn, w) {
   setTimeout(() => next(renderQuiz), correct ? 600 : 1400);
 }
 
+// ---------- つづり ----------
+function renderSpell() {
+  const w = state.queue[state.index];
+  state.hintLevel = 1;
+  $("#spellMeaning").textContent = w.ja;
+  $("#spellProgress").textContent = `${state.index + 1} / ${state.queue.length}`;
+  $("#spellFeedback").textContent = "";
+  $("#spellFeedback").className = "feedback";
+  $("#spellInput").value = "";
+  $("#spellInput").disabled = false;
+  updateSpellHint();
+  show("spellView");
+  $("#spellInput").focus();
+}
+
+// ヒント：最初の文字＋文字数（💡を押すと1文字ずつ増える）
+function updateSpellHint() {
+  const en = state.queue[state.index].en;
+  const n = Math.min(state.hintLevel, en.length);
+  $("#spellHint").textContent = en.slice(0, n) + " _".repeat(en.length - n) + `（${en.length}文字）`;
+}
+
+function answerSpell(e) {
+  e.preventDefault();
+  if ($("#spellInput").disabled) return;
+  const w = state.queue[state.index];
+  const correct = $("#spellInput").value.trim().toLowerCase() === w.en.toLowerCase();
+  $("#spellInput").disabled = true;
+  $("#spellFeedback").textContent = correct ? "⭕ 正解！" : `❌ 正解は ${w.en}`;
+  $("#spellFeedback").classList.add(correct ? "good" : "bad");
+  Storage.record(w.en, correct);
+  if (correct) state.score++;
+  speak(w.en);
+  setTimeout(() => next(renderSpell), correct ? 900 : 2000);
+}
+
 // ---------- 共通 ----------
 function next(render) {
   state.index++;
@@ -105,6 +141,9 @@ function show(id) {
 // ---------- イベント ----------
 $("#startCard").onclick = () => start("card");
 $("#startQuiz").onclick = () => start("quiz");
+$("#startSpell").onclick = () => start("spell");
+$("#spellForm").onsubmit = answerSpell;
+$("#spellHintBtn").onclick = () => { state.hintLevel++; updateSpellHint(); };
 $("#card").onclick = () => $("#card").classList.toggle("flipped");
 $("#speakBtn").onclick = (e) => { e.stopPropagation(); speak(state.queue[state.index].en); };
 $("#knowBtn").onclick = () => answerCard(true);
