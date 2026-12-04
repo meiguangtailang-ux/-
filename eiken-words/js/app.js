@@ -37,7 +37,7 @@ function start(mode) {
   let list = WORD_LIST[state.grade];
   if ($("#onlyWeak").checked) list = list.filter((w) => !Storage.isMastered(w.en));
   if (list.length === 0) { alert("この級はすべて覚えました！🎉"); return; }
-  state.queue = shuffle(list).slice(0, 10);
+  state.queue = shuffle(list).slice(0, Number($("#count").value));
   state.index = 0;
   state.score = 0;
   ({ card: renderCard, quiz: renderQuiz, spell: renderSpell })[mode]();
