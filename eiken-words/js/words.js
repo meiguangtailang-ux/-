@@ -1,0 +1,165 @@
+// 英検 級別単語データ（"英単語|意味" 形式）
+// 単語を追加するときは該当する級の配列に1行足すだけでOK
+const WORDS = {
+  "5級": `apple|りんご
+book|本
+cat|ねこ
+dog|いぬ
+eat|食べる
+family|家族
+friend|友だち
+happy|幸せな
+house|家
+morning|朝
+music|音楽
+school|学校
+sister|姉・妹
+brother|兄・弟
+teacher|先生
+water|水
+window|窓
+Monday|月曜日
+summer|夏
+winter|冬
+play|遊ぶ・（スポーツを）する
+study|勉強する
+swim|泳ぐ
+write|書く
+read|読む
+big|大きい
+small|小さい
+new|新しい
+old|古い・年をとった
+color|色`,
+  "4級": `airport|空港
+because|なぜなら
+believe|信じる
+borrow|借りる
+build|建てる
+busy|忙しい
+city|都市
+country|国・田舎
+different|違った
+early|早く
+enjoy|楽しむ
+famous|有名な
+forget|忘れる
+future|未来
+hospital|病院
+interesting|おもしろい
+invite|招待する
+library|図書館
+museum|博物館
+popular|人気のある
+remember|覚えている
+station|駅
+strong|強い
+tired|疲れた
+travel|旅行する
+umbrella|かさ
+weather|天気
+wait|待つ
+village|村
+dangerous|危険な`,
+  "3級": `abroad|海外へ
+accident|事故
+address|住所
+agree|賛成する
+area|地域
+army|軍隊
+belong|所属する
+choose|選ぶ
+collect|集める
+contest|コンテスト
+culture|文化
+decide|決める
+discover|発見する
+environment|環境
+experience|経験
+explain|説明する
+foreign|外国の
+government|政府
+health|健康
+introduce|紹介する
+language|言語
+machine|機械
+national|国の
+prepare|準備する
+protect|守る
+receive|受け取る
+save|救う・節約する
+spend|過ごす・費やす
+volunteer|ボランティア
+wonder|不思議に思う`,
+  "準2級": `ability|能力
+advantage|利点
+allow|許す
+attract|引きつける
+avoid|避ける
+calm|落ち着いた
+celebrate|祝う
+communicate|意思疎通する
+compare|比較する
+complain|不満を言う
+create|創造する
+damage|損害
+develop|発達させる
+effect|効果
+encourage|励ます
+equipment|装置・備品
+exchange|交換する
+improve|改善する
+include|含む
+influence|影響
+local|地元の
+nervous|緊張した
+opinion|意見
+pollution|汚染
+produce|生産する
+recently|最近
+reduce|減らす
+reply|返事をする
+solve|解決する
+suggest|提案する`,
+  "2級": `abandon|放棄する
+accurate|正確な
+adapt|適応する
+annual|年1回の
+anxiety|不安
+apparent|明らかな
+assume|想定する
+attempt|試みる
+budget|予算
+capable|能力がある
+consume|消費する
+contribute|貢献する
+crucial|極めて重要な
+decline|減少する・断る
+demand|需要・要求する
+efficient|効率的な
+eliminate|取り除く
+emphasize|強調する
+estimate|見積もる
+evidence|証拠
+expand|拡大する
+generate|生み出す
+investigate|調査する
+maintain|維持する
+obtain|得る
+participate|参加する
+reliable|信頼できる
+significant|重要な・著しい
+sufficient|十分な
+urge|強く促す`,
+};
+
+// "word|meaning" 文字列 → オブジェクト配列に変換
+const WORD_LIST = Object.fromEntries(
+  Object.entries(WORDS).map(([grade, text]) => [
+    grade,
+    text.trim().split("\n").map((line) => {
+      const [en, ja] = line.split("|");
+      return { en, ja, grade };
+    }),
+  ])
+);

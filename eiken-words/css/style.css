@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Hiragino Sans", sans-serif; background: #f4f6fb; color: #222; }
+main { max-width: 480px; margin: 0 auto; padding: 20px; }
+h1 { font-size: 1.4rem; text-align: center; }
+button { font: inherit; cursor: pointer; border: none; border-radius: 12px; }
+
+.grade { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; margin-bottom: 8px; background: #fff; border: 2px solid transparent; }
+.grade.active { border-color: #3b6cf6; }
+.g-name { width: 50px; font-weight: bold; text-align: left; }
+.g-bar { flex: 1; height: 8px; background: #e3e7f0; border-radius: 4px; overflow: hidden; }
+.g-bar i { display: block; height: 100%; background: #34c38f; }
+.g-num { width: 50px; font-size: .85rem; color: #666; }
+
+.opt { display: block; margin: 12px 0; }
+.btns { display: flex; gap: 10px; }
+.main-btn { flex: 1; padding: 16px; background: #3b6cf6; color: #fff; font-size: 1.05rem; }
+.sub-btn { padding: 10px 14px; background: #e3e7f0; }
+.link { background: none; color: #999; margin-top: 24px; font-size: .85rem; }
+
+.progress { text-align: center; color: #666; }
+.card { position: relative; height: 240px; margin: 16px 0; perspective: 800px; }
+.card .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 16px; box-shadow: 0 4px 12px #0001; font-size: 2rem; font-weight: bold; backface-visibility: hidden; transition: transform .4s; padding: 16px; text-align: center; }
+.card .back { transform: rotateY(180deg); color: #3b6cf6; font-size: 1.6rem; }
+.card.flipped .front { transform: rotateY(180deg); }
+.card.flipped .back { transform: rotateY(360deg); }
+.hint { text-align: center; color: #999; font-size: .85rem; }
+.ok { background: #34c38f; }
+.ng { background: #f06a6a; }
+
+.word { text-align: center; font-size: 2.2rem; font-weight: bold; margin: 24px 0; }
+.choice { display: block; width: 100%; padding: 14px; margin-bottom: 10px; background: #fff; font-size: 1.1rem; }
+.choice.correct { background: #34c38f; color: #fff; }
+.choice.wrong { background: #f06a6a; color: #fff; }
+.score { text-align: center; font-size: 3rem; font-weight: bold; color: #3b6cf6; }

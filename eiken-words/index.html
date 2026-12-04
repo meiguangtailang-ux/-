@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英検 単語トレーニング</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <h1>📘 英検 単語トレーニング</h1>
+
+  <!-- ホーム -->
+  <section id="home" class="view">
+    <div id="grades"></div>
+    <label class="opt"><input type="checkbox" id="onlyWeak" checked> まだ覚えていない単語だけ</label>
+    <div class="btns">
+      <button id="startCard" class="main-btn">🃏 単語カード</button>
+      <button id="startQuiz" class="main-btn">✏️ 4択クイズ</button>
+    </div>
+    <button id="reset" class="link">記録をリセット</button>
+  </section>
+
+  <!-- 単語カード -->
+  <section id="cardView" class="view" hidden>
+    <p id="cardProgress" class="progress"></p>
+    <div id="card" class="card">
+      <div id="cardFront" class="face front"></div>
+      <div id="cardBack" class="face back"></div>
+    </div>
+    <p class="hint">カードをタップで意味を表示</p>
+    <div class="btns">
+      <button id="speakBtn" class="sub-btn">🔊</button>
+      <button id="dontKnowBtn" class="main-btn ng">まだ</button>
+      <button id="knowBtn" class="main-btn ok">覚えた</button>
+    </div>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- 4択クイズ -->
+  <section id="quizView" class="view" hidden>
+    <p id="quizProgress" class="progress"></p>
+    <div id="quizWord" class="word"></div>
+    <div id="choices"></div>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="view" hidden>
+    <p class="progress">結果</p>
+    <div id="resultScore" class="score"></div>
+    <div class="btns">
+      <button id="again" class="main-btn">もう一回</button>
+      <button class="home main-btn sub-btn">ホーム</button>
+    </div>
+  </section>
+</main>
+<script src="js/words.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
