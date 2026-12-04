@@ -14,6 +14,7 @@
   <section id="home" class="view">
     <div id="grades"></div>
     <label class="opt"><input type="checkbox" id="onlyWeak" checked> まだ覚えていない単語だけ</label>
+    <label class="opt"><input type="checkbox" id="weakFirst" checked> 苦手な単語を優先して出す</label>
     <label class="opt">問題数
       <select id="count">
         <option value="10">10問</option>
@@ -25,10 +26,11 @@
     </label>
     <div class="btns">
       <button id="startCard" class="main-btn">🃏 単語カード</button>
-      <button id="startQuiz" class="main-btn">✏️ 4択クイズ</button>
-    </div>
-    <div class="btns" style="margin-top:10px">
       <button id="startSpell" class="main-btn">⌨️ つづり</button>
+    </div>
+    <div class="btns row2">
+      <button id="startQuiz" class="main-btn">✏️ 4択 英→日</button>
+      <button id="startQuizJa" class="main-btn">✏️ 4択 日→英</button>
     </div>
     <button id="reset" class="link">記録をリセット</button>
   </section>

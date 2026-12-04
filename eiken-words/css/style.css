@@ -38,3 +38,4 @@ button { font: inherit; cursor: pointer; border: none; border-radius: 12px; }
 .feedback { text-align: center; font-size: 1.3rem; font-weight: bold; min-height: 1.6em; }
 .feedback.good { color: #34c38f; }
 .feedback.bad { color: #f06a6a; }
+.row2 { margin-top: 10px; }

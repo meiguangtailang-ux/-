@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英検 単語トレーニング</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Hiragino Sans", sans-serif; background: #f4f6fb; color: #222; }
+main { max-width: 480px; margin: 0 auto; padding: 20px; }
+h1 { font-size: 1.4rem; text-align: center; }
+button { font: inherit; cursor: pointer; border: none; border-radius: 12px; }
+
+.grade { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; margin-bottom: 8px; background: #fff; border: 2px solid transparent; }
+.grade.active { border-color: #3b6cf6; }
+.g-name { width: 50px; font-weight: bold; text-align: left; }
+.g-bar { flex: 1; height: 8px; background: #e3e7f0; border-radius: 4px; overflow: hidden; }
+.g-bar i { display: block; height: 100%; background: #34c38f; }
+.g-num { width: 50px; font-size: .85rem; color: #666; }
+
+.opt { display: block; margin: 12px 0; }
+.btns { display: flex; gap: 10px; }
+.main-btn { flex: 1; padding: 16px; background: #3b6cf6; color: #fff; font-size: 1.05rem; }
+.sub-btn { padding: 10px 14px; background: #e3e7f0; }
+.link { background: none; color: #999; margin-top: 24px; font-size: .85rem; }
+
+.progress { text-align: center; color: #666; }
+.card { position: relative; height: 240px; margin: 16px 0; perspective: 800px; }
+.card .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 16px; box-shadow: 0 4px 12px #0001; font-size: 2rem; font-weight: bold; backface-visibility: hidden; transition: transform .4s; padding: 16px; text-align: center; }
+.card .back { transform: rotateY(180deg); color: #3b6cf6; font-size: 1.6rem; }
+.card.flipped .front { transform: rotateY(180deg); }
+.card.flipped .back { transform: rotateY(360deg); }
+.hint { text-align: center; color: #999; font-size: .85rem; }
+.ok { background: #34c38f; }
+.ng { background: #f06a6a; }
+
+.word { text-align: center; font-size: 2.2rem; font-weight: bold; margin: 24px 0; }
+.choice { display: block; width: 100%; padding: 14px; margin-bottom: 10px; background: #fff; font-size: 1.1rem; }
+.choice.correct { background: #34c38f; color: #fff; }
+.choice.wrong { background: #f06a6a; color: #fff; }
+.score { text-align: center; font-size: 3rem; font-weight: bold; color: #3b6cf6; }
+
+.meaning { font-size: 1.8rem; color: #3b6cf6; }
+.spell-input { width: 100%; padding: 14px; font-size: 1.4rem; text-align: center; border: 2px solid #d0d6e4; border-radius: 12px; margin-bottom: 10px; }
+.feedback { text-align: center; font-size: 1.3rem; font-weight: bold; min-height: 1.6em; }
+.feedback.good { color: #34c38f; }
+.feedback.bad { color: #f06a6a; }
+.row2 { margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📘 英検 単語トレーニング</h1>
+
+  <!-- ホーム -->
+  <section id="home" class="view">
+    <div id="grades"></div>
+    <label class="opt"><input type="checkbox" id="onlyWeak" checked> まだ覚えていない単語だけ</label>
+    <label class="opt"><input type="checkbox" id="weakFirst" checked> 苦手な単語を優先して出す</label>
+    <label class="opt">問題数
+      <select id="count">
+        <option value="10">10問</option>
+        <option value="30" selected>30問</option>
+        <option value="50">50問</option>
+        <option value="100">100問</option>
+        <option value="9999">全部</option>
+      </select>
+    </label>
+    <div class="btns">
+      <button id="startCard" class="main-btn">🃏 単語カード</button>
+      <button id="startSpell" class="main-btn">⌨️ つづり</button>
+    </div>
+    <div class="btns row2">
+      <button id="startQuiz" class="main-btn">✏️ 4択 英→日</button>
+      <button id="startQuizJa" class="main-btn">✏️ 4択 日→英</button>
+    </div>
+    <button id="reset" class="link">記録をリセット</button>
+  </section>
+
+  <!-- 単語カード -->
+  <section id="cardView" class="view" hidden>
+    <p id="cardProgress" class="progress"></p>
+    <div id="card" class="card">
+      <div id="cardFront" class="face front"></div>
+      <div id="cardBack" class="face back"></div>
+    </div>
+    <p class="hint">カードをタップで意味を表示</p>
+    <div class="btns">
+      <button id="speakBtn" class="sub-btn">🔊</button>
+      <button id="dontKnowBtn" class="main-btn ng">まだ</button>
+      <button id="knowBtn" class="main-btn ok">覚えた</button>
+    </div>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- 4択クイズ -->
+  <section id="quizView" class="view" hidden>
+    <p id="quizProgress" class="progress"></p>
+    <div id="quizWord" class="word"></div>
+    <div id="choices"></div>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- つづり -->
+  <section id="spellView" class="view" hidden>
+    <p id="spellProgress" class="progress"></p>
+    <div id="spellMeaning" class="word meaning"></div>
+    <p id="spellHint" class="hint"></p>
+    <form id="spellForm">
+      <input id="spellInput" class="spell-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="btns">
+        <button type="button" id="spellHintBtn" class="sub-btn">💡</button>
+        <button type="submit" class="main-btn">こたえる</button>
+      </div>
+    </form>
+    <p id="spellFeedback" class="feedback"></p>
+    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="view" hidden>
+    <p class="progress">結果</p>
+    <div id="resultScore" class="score"></div>
+    <div class="btns">
+      <button id="again" class="main-btn">もう一回</button>
+      <button class="home main-btn sub-btn">ホーム</button>
+    </div>
+  </section>
+</main>
+<script>
+// 英検 級別単語データ（"英単語|意味" 形式）
+// 単語を追加するときは該当する級の配列に1行足すだけでOK
+const WORDS = {
+  "5級": `apple|りんご
+book|本
+cat|ねこ
+dog|いぬ
+eat|食べる
+family|家族
+friend|友だち
+happy|幸せな
+house|家
+morning|朝
+music|音楽
+school|学校
+sister|姉・妹
+brother|兄・弟
+teacher|先生
+water|水
+window|窓
+Monday|月曜日
+summer|夏
+winter|冬
+play|遊ぶ・（スポーツを）する
+study|勉強する
+swim|泳ぐ
+write|書く
+read|読む
+big|大きい
+small|小さい
+new|新しい
+old|古い・年をとった
+color|色
+bag|かばん
+ball|ボール
+bed|ベッド
+bike|自転車
+bird|鳥
+blue|青い
+box|箱
+boy|男の子
+bread|パン
+breakfast|朝食
+bus|バス
+cake|ケーキ
+camera|カメラ
+car|車
+chair|いす
+child|子ども
+city|市・都市
+class|クラス・授業
+clock|置き時計
+cold|寒い・冷たい
+come|来る
+computer|コンピューター
+cook|料理する
+cup|カップ
+cute|かわいい
+dance|踊る
+day|日
+desk|机
+dinner|夕食
+door|ドア
+draw|（線で絵を）描く
+drink|飲む
+egg|たまご
+English|英語
+evening|夕方
+father|父
+fish|魚
+flower|花
+food|食べ物
+fruit|果物
+game|ゲーム・試合
+garden|庭
+girl|女の子
+go|行く
+good|よい
+green|緑の
+guitar|ギター
+hand|手
+hat|（ふちのある）帽子
+have|持っている
+help|手伝う
+home|家・家庭
+hot|暑い・熱い
+hungry|おなかがすいた
+juice|ジュース
+kitchen|台所
+know|知っている
+like|好きだ
+listen|聞く
+live|住む
+long|長い
+look|見る
+lunch|昼食
+make|作る
+milk|牛乳
+mother|母
+mountain|山
+name|名前
+night|夜
+notebook|ノート
+open|開ける
+park|公園
+pen|ペン
+pencil|えんぴつ
+piano|ピアノ
+picture|絵・写真
+rain|雨
+red|赤い
+rice|ごはん・米
+room|部屋
+run|走る
+sea|海
+see|見える・会う
+sing|歌う
+sleep|眠る
+snow|雪
+soccer|サッカー
+song|歌
+speak|話す
+spring|春
+stand|立つ
+student|生徒
+sunny|晴れた
+table|テーブル
+tall|背が高い
+tennis|テニス
+today|今日
+tomorrow|明日
+train|電車
+tree|木
+use|使う
+walk|歩く
+want|ほしい
+wash|洗う
+watch|見る・腕時計
+week|週
+white|白い
+year|年
+young|若い
+zoo|動物園
+yesterday|昨日
+fall|秋
+birthday|誕生日
+favorite|お気に入りの
+afternoon|午後
+animal|動物
+answer|答え・答える
+apron|エプロン
+arm|うで
+aunt|おば
+baby|赤ちゃん
+banana|バナナ
+bank|銀行
+baseball|野球
+basketball|バスケットボール
+bath|風呂
+beach|浜辺
+bear|クマ
+beautiful|美しい
+black|黒い
+boat|ボート
+body|体
+bookstore|本屋
+bottle|びん
+bowl|おわん
+brown|茶色の
+brush|ブラシ・みがく
+buy|買う
+calendar|カレンダー
+cap|（ふちのない）帽子
+cards|トランプ
+carrot|ニンジン
+chicken|ニワトリ・鶏肉
+chocolate|チョコレート
+clean|そうじする・きれいな
+close|閉める
+club|クラブ・部
+coat|コート
+coffee|コーヒー
+comic|マンガ
+cookie|クッキー
+cool|すずしい・かっこいい
+country|国
+cow|牛
+dad|お父さん
+date|日付
+daughter|娘
+doctor|医者
+doll|人形
+dolphin|イルカ
+easy|簡単な
+elephant|ゾウ
+eraser|消しゴム
+eye|目
+face|顔
+farm|農場
+fast|速い・速く
+fine|元気な・晴れた
+floor|床
+fly|飛ぶ
+foot|足
+fork|フォーク
+Friday|金曜日
+get|手に入れる
+give|与える
+glass|コップ
+glove|手袋
+grandmother|祖母
+grape|ブドウ
+hair|かみの毛
+head|頭
+hear|聞こえる
+here|ここに
+homework|宿題
+horse|馬
+hour|1時間
+ice|氷
+jacket|上着
+jump|跳ぶ
+key|かぎ
+lemon|レモン
+letter|手紙・文字
+library|図書館
+lion|ライオン
+little|小さい
+map|地図
+math|数学・算数
+meat|肉
+month|月（暦）
+moon|月
+mouth|口
+movie|映画
+newspaper|新聞
+nice|すてきな
+nose|鼻
+nurse|看護師
+orange|オレンジ
+page|ページ
+paper|紙
+party|パーティー
+peach|モモ
+phone|電話
+pilot|パイロット
+pink|ピンク色の
+pizza|ピザ
+plane|飛行機
+pool|プール
+post office|郵便局
+potato|ジャガイモ
+put|置く
+question|質問
+quiz|クイズ
+rabbit|ウサギ
+racket|ラケット
+radio|ラジオ
+rainy|雨の
+ride|乗る
+river|川
+ruler|定規
+salad|サラダ
+Saturday|土曜日
+say|言う
+science|理科
+shirt|シャツ
+shoe|くつ
+shop|店
+short|短い・背が低い
+sit|すわる
+skate|スケートをする
+ski|スキーをする
+sky|空
+snowy|雪の降る
+sock|くつした
+son|息子
+soup|スープ
+spoon|スプーン
+stamp|切手
+star|星
+station|駅
+stop|止まる
+store|店
+strawberry|イチゴ
+street|通り
+sugar|砂糖
+Sunday|日曜日
+sweater|セーター
+swimming|水泳
+talk|話す
+tea|お茶
+telephone|電話
+tiger|トラ
+time|時間
+town|町
+toy|おもちゃ
+T-shirt|Tシャツ
+Thursday|木曜日
+Tuesday|火曜日
+uncle|おじ
+under|～の下に
+very|とても
+violin|バイオリン
+volleyball|バレーボール
+wall|かべ
+Wednesday|水曜日
+weekend|週末
+when|いつ
+where|どこに
+who|だれ
+why|なぜ
+yellow|黄色の`,
+  "4級": `airport|空港
+because|なぜなら
+believe|信じる
+borrow|借りる
+build|建てる
+busy|忙しい
+different|違った
+early|早く
+enjoy|楽しむ
+famous|有名な
+forget|忘れる
+future|未来
+hospital|病院
+interesting|おもしろい
+invite|招待する
+museum|博物館
+popular|人気のある
+remember|覚えている
+strong|強い
+tired|疲れた
+travel|旅行する
+umbrella|かさ
+weather|天気
+wait|待つ
+village|村
+dangerous|危険な
+across|横切って
+already|すでに
+arrive|到着する
+artist|芸術家
+bakery|パン屋
+begin|始める
+bridge|橋
+camp|キャンプする
+carry|運ぶ
+catch|捕まえる
+change|変える
+cheap|安い
+cloudy|くもりの
+contest|コンテスト
+corner|角
+dictionary|辞書
+dream|夢
+during|～の間に
+else|ほかに
+empty|空の
+enough|十分な
+event|行事
+exam|試験
+expensive|高価な
+fail|失敗する
+festival|祭り
+finish|終える
+foreign|外国の
+free|ひまな・無料の
+full|いっぱいの
+glad|うれしい
+grandfather|祖父
+heavy|重い
+hobby|趣味
+hope|望む
+idea|考え
+important|重要な
+job|仕事
+join|参加する
+kind|親切な・種類
+lake|湖
+late|遅れた・遅く
+laugh|笑う
+leave|去る・出発する
+lend|貸す
+lose|失う・負ける
+lucky|幸運な
+meet|会う
+message|伝言
+minute|分
+miss|乗り遅れる・恋しく思う
+money|お金
+move|動く・引っ越す
+need|必要とする
+news|ニュース
+order|注文する
+paint|（絵の具で）描く
+pass|手渡す・合格する
+person|人
+plan|計画
+practice|練習する
+present|プレゼント
+problem|問題
+quiet|静かな
+ready|準備ができた
+restaurant|レストラン
+return|戻る・返す
+rich|金持ちの
+road|道路
+season|季節
+sell|売る
+send|送る
+should|～すべきだ
+show|見せる
+sick|病気の
+sometimes|ときどき
+soon|まもなく
+speech|スピーチ
+start|始める
+stay|滞在する
+story|物語
+sure|確信して
+surprised|驚いた
+team|チーム
+ticket|切符
+together|いっしょに
+tonight|今夜
+trip|旅行
+try|試す
+turn|曲がる
+understand|理解する
+visit|訪れる
+win|勝つ
+worry|心配する
+wrong|間違った
+uniform|制服
+grade|学年・成績
+schedule|予定
+hurry|急ぐ
+actor|俳優
+address|住所
+adult|大人
+again|再び
+age|年齢
+ago|～前に
+air|空気
+alone|ひとりで
+also|～もまた
+always|いつも
+angry|怒った
+another|もう1つの
+anything|何か
+anyone|だれか
+around|～のまわりに
+art|芸術・美術
+ask|たずねる
+away|離れて
+bad|悪い
+band|バンド
+bathroom|浴室・トイレ
+become|～になる
+before|～の前に
+beginner|初心者
+behind|～の後ろに
+between|～の間に
+blanket|毛布
+born|生まれた
+both|両方
+bottom|底
+break|こわす・休けい
+bright|明るい
+bring|持ってくる
+call|電話する・呼ぶ
+capital|首都
+careful|注意深い
+castle|城
+ceiling|天井
+center|中心
+chance|機会
+choose|選ぶ
+classmate|同級生
+climb|登る
+clothes|衣服
+cloud|雲
+coin|硬貨
+college|大学
+concert|コンサート
+continue|続ける
+convenience store|コンビニ
+cousin|いとこ
+crowded|混雑した
+cry|泣く・さけぶ
+culture|文化
+cut|切る
+dark|暗い
+decide|決める
+delicious|とてもおいしい
+department store|デパート
+die|死ぬ
+difficult|難しい
+dish|皿・料理
+doghouse|犬小屋
+drive|運転する
+driver|運転手
+drop|落とす
+each|それぞれの
+ear|耳
+east|東
+education|教育
+elementary school|小学校
+end|終わり
+engineer|技術者
+enter|入る
+everyone|みんな
+example|例
+excited|わくわくした
+exciting|わくわくさせる
+explain|説明する
+fan|ファン・扇風機
+far|遠くに
+farmer|農家の人
+feel|感じる
+fever|熱
+field|野原・分野
+find|見つける
+fire|火・火事
+flight|飛行・便
+follow|ついて行く
+forest|森
+fun|楽しみ
+gate|門
+gift|贈り物
+grass|草
+ground|地面
+group|グループ
+grow|育つ・育てる
+guest|客
+half|半分
+hang|かける・つるす
+headache|頭痛
+healthy|健康な
+history|歴史
+hold|持つ・開催する
+hole|穴
+holiday|休日
+hometown|故郷
+hurt|傷つける・痛む
+ill|病気の
+instead|代わりに
+interested|興味がある
+introduce|紹介する
+island|島
+kid|子ども
+land|陸地・着陸する
+language|言語
+last|最後の・この前の
+later|あとで
+learn|学ぶ
+lesson|授業
+light|光・軽い
+line|線・列
+lot|たくさん
+low|低い
+machine|機械
+magazine|雑誌
+mail|郵便
+member|メンバー
+menu|メニュー
+middle|真ん中
+mind|気にする
+model|模型
+moment|瞬間
+most|最も
+nature|自然
+near|～の近くに
+neighbor|近所の人
+nervous|緊張して
+noise|物音
+north|北
+nothing|何も～ない
+office|会社・事務所
+online|オンラインで
+only|～だけ
+outside|外で
+own|自分自身の
+pet|ペット
+pick|つむ・選ぶ
+place|場所
+plant|植物
+player|選手
+pocket|ポケット
+police|警察
+poor|貧しい・かわいそうな
+post|投稿する・郵便
+prize|賞
+program|番組
+proud|誇りに思う
+puppy|子犬
+race|競走
+rainbow|にじ
+reach|着く
+real|本当の
+reason|理由
+report|報告
+rest|休息
+ring|鳴る・指輪
+rule|規則
+safe|安全な
+same|同じ
+save|救う・貯める
+scared|こわがって
+scarf|スカーフ
+seat|座席
+sightseeing|観光
+sign|標識・署名する
+simple|簡単な
+size|大きさ
+smell|においがする
+smile|ほほえむ
+someday|いつか
+someone|だれか
+sound|音・～に聞こえる
+south|南
+special|特別な
+spend|過ごす
+stadium|競技場
+stair|階段
+steak|ステーキ
+straight|まっすぐに
+stranger|見知らぬ人
+strange|奇妙な
+subject|教科
+subway|地下鉄
+supermarket|スーパー
+surprise|驚かせる
+taste|味がする
+taxi|タクシー
+tell|伝える・話す
+test|テスト
+thing|もの・こと
+think|思う
+thirsty|のどがかわいた
+tour|見学・旅行
+toward|～の方へ
+traffic|交通
+until|～まで
+vacation|休暇
+vegetable|野菜
+view|ながめ
+voice|声
+volunteer|ボランティア
+war|戦争
+warm|暖かい
+way|道・方法
+west|西
+wide|広い
+wish|願う
+without|～なしで
+wonderful|すばらしい
+word|単語
+world|世界`,
+  "3級": `abroad|海外へ
+accident|事故
+agree|賛成する
+area|地域
+army|軍隊
+belong|所属する
+collect|集める
+discover|発見する
+environment|環境
+experience|経験
+government|政府
+health|健康
+national|国の
+prepare|準備する
+protect|守る
+receive|受け取る
+wonder|不思議に思う
+actually|実際に
+advice|助言
+afraid|恐れて
+against|～に反対して
+alive|生きている
+allow|許す
+amazing|驚くべき
+among|～の間で
+ancient|古代の
+announce|発表する
+anyway|とにかく
+appear|現れる
+attend|出席する
+audience|観客
+avoid|避ける
+award|賞
+bake|（パンなどを）焼く
+battery|電池
+brave|勇敢な
+breathe|呼吸する
+career|経歴・職業
+century|世紀
+certain|確かな
+character|登場人物・性格
+company|会社
+condition|状態
+correct|正しい
+cost|（費用が）かかる
+customer|客
+data|データ
+deep|深い
+design|デザイン
+dentist|歯医者
+direction|方向
+disappear|消える
+earth|地球
+electricity|電気
+energy|エネルギー
+except|～を除いて
+fact|事実
+factory|工場
+fight|戦う
+fix|修理する
+gather|集める
+global|地球規模の
+goal|目標
+guess|推測する
+habit|習慣
+human|人間
+imagine|想像する
+information|情報
+invent|発明する
+kill|殺す
+law|法律
+lie|横たわる・うそ
+lift|持ち上げる
+loud|大声の
+manager|管理者
+mean|意味する
+medicine|薬
+million|100万
+mistake|間違い
+ocean|大洋
+offer|申し出る
+pain|痛み
+perform|演じる
+pollution|汚染
+power|力
+price|価格
+promise|約束する
+public|公共の
+quickly|すばやく
+recycle|リサイクルする
+research|研究
+respect|尊敬する
+scientist|科学者
+share|共有する
+shape|形
+silent|静かな
+skill|技術
+society|社会
+space|宇宙・空間
+spread|広がる
+support|支える
+survive|生き残る
+temperature|温度
+throw|投げる
+tradition|伝統
+wild|野生の
+worth|価値がある
+able|できる
+absent|欠席の
+activity|活動
+add|加える
+adventure|冒険
+advise|助言する
+aloud|声に出して
+although|～だけれども
+amusement park|遊園地
+anybody|だれか
+apartment|アパート
+appreciate|感謝する
+architect|建築家
+attack|攻撃する
+attract|引きつける
+average|平均
+awake|目が覚めて
+background|背景
+balloon|風船
+bar|棒
+basement|地下室
+bat|コウモリ・バット
+battle|戦い
+bee|ハチ
+beef|牛肉
+beginning|始まり
+bell|ベル
+below|～の下に
+beside|～のそばに
+bill|請求書・紙幣
+bite|かむ
+blind|目の見えない
+blood|血
+boil|ゆでる・沸騰する
+bone|骨
+boring|退屈な
+boss|上司
+brain|脳
+branch|枝・支店
+bug|虫
+burn|燃える
+button|ボタン
+cancel|取り消す
+captain|キャプテン・船長
+cash|現金
+celebrate|祝う
+chef|料理長
+chemistry|化学
+chest|胸
+chopsticks|はし
+clerk|店員
+clever|かしこい
+coach|コーチ
+coast|海岸
+communicate|意思を伝える
+compare|比べる
+complete|完成させる
+contact|連絡する
+control|管理する
+cotton|綿
+cover|おおう
+crayon|クレヨン
+create|創造する
+crowd|群衆
+cure|治す
+curry|カレー
+daily|毎日の
+damage|損害
+dead|死んでいる
+deal|取り引き
+death|死
+degree|度
+department|部門
+desert|砂漠
+dessert|デザート
+diary|日記
+discuss|話し合う
+dinosaur|恐竜
+distance|距離
+double|2倍の
+download|ダウンロードする
+dress|ドレス
+drum|太鼓
+dry|乾いた
+earthquake|地震
+effort|努力
+either|どちらか
+elevator|エレベーター
+emergency|緊急
+encourage|励ます
+entrance|入口
+envelope|封筒
+equal|等しい
+escape|逃げる
+especially|特に
+everywhere|どこでも
+exactly|正確に
+excellent|すばらしい
+exchange|交換する
+exercise|運動
+exit|出口
+expect|予想する
+fair|公平な
+fashion|流行
+fear|恐れ
+feeling|感情
+fill|満たす
+final|最後の
+finally|ついに
+flag|旗
+flat|平らな
+flour|小麦粉
+fold|折りたたむ
+form|形・用紙
+freeze|凍る
+fresh|新鮮な
+friendly|親しみやすい
+frog|カエル
+furniture|家具
+gas|ガス
+gentle|やさしい
+gesture|身ぶり
+ghost|幽霊
+goods|商品
+grandparent|祖父母
+greet|あいさつする
+guide|案内する
+gym|体育館
+hall|ホール・会館
+handle|取り扱う
+heart|心臓・心
+heat|熱
+helpful|役に立つ
+hero|英雄
+hide|隠す・隠れる
+hill|丘
+honest|正直な
+host|主催者
+however|しかしながら
+hug|抱きしめる
+huge|巨大な
+hunt|狩る
+improve|向上させる
+include|含む
+indoor|屋内の
+insect|昆虫
+inside|内側に
+international|国際的な
+interview|面接・インタビュー
+invention|発明
+journey|旅
+judge|判断する
+kindness|親切
+king|王
+knife|ナイフ
+knock|ノックする
+lady|婦人
+lamp|ランプ
+leader|指導者
+leaf|葉
+less|より少ない
+level|水準
+lock|かぎをかける
+lonely|さびしい
+luck|運
+main|主な
+marry|結婚する
+match|試合
+material|材料
+meal|食事
+memory|記憶・思い出
+metal|金属
+mirror|鏡
+modern|現代の
+monkey|サル
+mostly|たいてい
+movement|動き
+nation|国家
+neck|首
+northern|北の
+novel|小説
+object|物体
+officer|警官・役人
+operation|手術
+opinion|意見
+oil|油
+patient|患者
+peace|平和
+perfect|完ぺきな
+pick up|拾う・迎えに行く
+planet|惑星
+pleasure|喜び
+plastic|プラスチック
+pocket money|おこづかい
+poem|詩
+pot|なべ・つぼ
+pour|注ぐ
+president|大統領・社長
+pretty|かわいい・かなり
+print|印刷する
+produce|生産する
+professional|プロの
+project|計画
+purpose|目的
+quality|品質
+queen|女王
+raise|上げる・育てる
+rather|むしろ
+recipe|レシピ
+relax|くつろぐ
+repair|修理する
+repeat|くり返す
+reply|返事
+rescue|救助する
+reservation|予約
+roof|屋根
+round|丸い
+sale|販売・特売
+salt|塩
+sand|砂
+secret|秘密
+sense|感覚
+serious|深刻な・まじめな
+set|置く・セット
+shake|振る
+shine|輝く
+shower|シャワー
+silver|銀
+similar|似ている
+sink|沈む・流し
+smart|かしこい
+soft|やわらかい
+soldier|兵士
+solve|解決する
+sour|すっぱい
+spot|場所・地点
+stage|舞台
+statue|像
+steal|盗む
+step|段階・一歩
+sticker|シール
+storm|あらし
+successful|成功した
+suddenly|突然
+sweet|あまい
+symbol|象徴
+system|制度・体系
+tear|涙
+tool|道具
+tourist|観光客
+trouble|困ったこと
+truth|真実
+type|種類・打つ
+unique|独特な
+universe|宇宙
+useful|役に立つ
+usual|いつもの
+wake|目を覚ます
+wallet|財布
+wave|波・手を振る
+wear|着ている
+whole|全体の
+wing|つばさ
+wise|賢明な
+wood|木材
+yet|まだ`,
+  "準2級": `ability|能力
+advantage|利点
+calm|落ち着いた
+complain|不満を言う
+develop|発達させる
+effect|効果
+equipment|装置・備品
+influence|影響
+local|地元の
+recently|最近
+reduce|減らす
+suggest|提案する
+accept|受け入れる
+achieve|達成する
+actual|実際の
+admire|称賛する
+advertise|宣伝する
+afford|余裕がある
+aim|目指す
+amount|量
+apply|申し込む
+argue|議論する
+arrange|手配する
+attention|注意
+author|著者
+available|利用できる
+aware|気づいて
+behavior|行動
+benefit|利益
+billion|10億
+blame|責める
+board|板・乗り込む
+broadcast|放送する
+cause|原因・引き起こす
+challenge|挑戦
+charity|慈善
+chemical|化学の
+citizen|市民
+climate|気候
+community|地域社会
+competition|競争
+concern|心配・関心
+consider|よく考える
+contain|含む
+convenient|便利な
+crop|作物
+current|現在の
+decrease|減少する
+definitely|確かに
+deliver|配達する
+depend|頼る
+describe|描写する
+destroy|破壊する
+disease|病気
+earn|稼ぐ
+economy|経済
+electric|電気の
+employ|雇う
+enable|可能にする
+entire|全体の
+exist|存在する
+expert|専門家
+extra|余分な
+factor|要因
+fee|料金
+figure|数字・人物
+forecast|予報
+former|以前の
+fuel|燃料
+gain|得る
+graduate|卒業する
+harm|害
+identify|特定する
+increase|増加する
+industry|産業
+injure|けがをさせる
+instrument|楽器・器具
+issue|問題
+limit|制限する
+method|方法
+negative|否定的な
+notice|気づく
+occur|起こる
+period|期間
+positive|肯定的な
+prevent|防ぐ
+private|個人の
+process|過程
+realize|気づく・実現する
+recommend|勧める
+refuse|断る
+regular|定期的な
+rely|頼る
+remove|取り除く
+replace|取り替える
+require|必要とする
+resource|資源
+response|反応
+result|結果
+rise|上がる
+separate|分ける
+species|（生物の）種
+supply|供給する
+survey|調査
+technology|技術
+upset|動揺した
+waste|むだにする
+absolutely|まったく・その通り
+access|利用・接続
+account|口座・説明
+accurate|正確な
+admit|認める
+advance|進歩
+agency|代理店
+agriculture|農業
+alarm|警報
+alien|宇宙人・外国の
+annoy|いらいらさせる
+anxious|心配して
+apologize|謝る
+appearance|外見
+appointment|予約・約束
+approach|近づく
+article|記事
+artificial|人工の
+attach|取り付ける
+attitude|態度
+automatic|自動の
+balance|釣り合い
+basic|基本的な
+behave|ふるまう
+bend|曲げる
+beyond|～を越えて
+bitter|苦い
+bloom|咲く
+border|国境
+bother|悩ませる
+brand|銘柄
+brief|短い
+budget|予算
+cancer|がん
+capture|捕らえる
+carbon|炭素
+cell|細胞
+ceremony|式典
+certainly|確かに
+chain|くさり・チェーン店
+charge|料金・充電する
+cheat|だます
+check|確認する
+childhood|子ども時代
+claim|主張する
+classical|古典的な
+client|顧客
+coal|石炭
+collection|収集
+comfortable|快適な
+commercial|コマーシャル
+common|共通の・よくある
+compete|競争する
+confuse|混乱させる
+connect|つなぐ
+continent|大陸
+contrast|対照
+cooperate|協力する
+costume|衣装
+cough|せき
+courage|勇気
+crash|衝突する
+crime|犯罪
+critical|重大な
+cruel|残酷な
+cultural|文化の
+custom|習慣
+deal with|対処する
+debate|討論
+define|定義する
+delay|遅らせる
+dependent|頼っている
+deposit|預金
+desire|願望
+detail|詳細
+device|装置
+diet|食事・ダイエット
+direct|直接の
+disagree|反対する
+display|展示する
+distant|遠い
+donate|寄付する
+due|予定で・期限で
+eager|熱心な
+efficient|効率的な
+elderly|年配の
+element|要素
+emotion|感情
+employee|従業員
+enemy|敵
+engine|エンジン
+enormous|巨大な
+entertain|楽しませる
+error|誤り
+essay|小論文
+establish|設立する
+eventually|最終的に
+exact|正確な
+examine|調べる
+exhibition|展示会
+explore|探検する
+export|輸出する
+express|表現する
+extinct|絶滅した
+fake|偽物の
+familiar|よく知られた
+fat|脂肪
+feature|特徴
+female|女性の
+fiction|小説・作り話
+financial|金融の
+flavor|風味
+flood|洪水
+focus|集中する
+force|強制する・力
+fortunately|幸運にも
+found|設立する
+frankly|率直に
+freedom|自由
+frequently|頻繁に
+gene|遺伝子
+generation|世代
+grain|穀物
+gradually|徐々に
+guard|警備員
+guilty|有罪の
+hardly|ほとんど～ない
+harvest|収穫
+hire|雇う
+honor|名誉
+household|家庭
+ideal|理想的な
+ignore|無視する
+illness|病気
+image|印象・画像
+import|輸入する
+impress|感動させる
+income|収入
+independent|独立した
+individual|個人
+inform|知らせる
+ingredient|材料
+inspire|奮い立たせる
+install|設置する
+intelligent|知的な
+invest|投資する
+item|品目
+journalist|記者
+lack|不足
+laboratory|実験室
+latest|最新の
+lecture|講義
+license|免許
+male|男性の
+manage|何とかする・管理する
+manner|方法・作法
+measure|測る
+medical|医療の
+mention|言及する
+mental|精神の
+mild|穏やかな
+military|軍の
+mix|混ぜる
+mood|気分
+muscle|筋肉
+narrow|狭い
+native|母国の
+nearly|ほとんど
+nutrition|栄養
+obey|従う
+ordinary|普通の
+organize|組織する
+origin|起源
+otherwise|さもなければ
+oxygen|酸素
+participate|参加する
+passenger|乗客
+permit|許可する
+physical|身体の
+plenty|たくさん
+population|人口
+predict|予測する
+prefer|～の方を好む
+pressure|圧力
+probably|たぶん
+profit|利益
+progress|進歩
+properly|適切に
+purchase|購入する
+rapid|急速な
+rare|珍しい
+rate|割合
+raw|生の
+recognize|認識する
+recover|回復する
+region|地域
+relationship|関係
+religion|宗教
+rent|借りる・賃料
+represent|代表する
+request|要求
+retire|退職する
+reward|報酬
+risk|危険
+role|役割
+route|道筋
+sample|見本
+satisfy|満足させる
+scene|場面
+scholarship|奨学金
+search|探す
+section|部分
+security|安全
+seek|探し求める
+sensitive|敏感な
+serve|（食事を）出す・仕える
+shortage|不足
+signal|信号
+site|場所・サイト
+slightly|わずかに
+source|源
+spirit|精神
+stable|安定した
+strict|厳しい
+structure|構造
+suffer|苦しむ
+suitable|適した
+surface|表面
+surround|囲む
+target|目標
+task|仕事・課題
+tax|税金
+theory|理論
+threat|脅威
+tiny|ちっぽけな
+transport|輸送する
+treat|扱う・治療する
+trend|傾向
+typical|典型的な
+unless|～でない限り
+valuable|貴重な
+vehicle|乗り物
+victim|犠牲者
+violent|暴力的な
+wealth|富
+weigh|重さがある
+wildlife|野生生物
+worldwide|世界的な`,
+  "2級": `abandon|放棄する
+adapt|適応する
+annual|年1回の
+anxiety|不安
+apparent|明らかな
+assume|想定する
+attempt|試みる
+capable|能力がある
+consume|消費する
+contribute|貢献する
+crucial|極めて重要な
+decline|減少する・断る
+demand|需要・要求する
+eliminate|取り除く
+emphasize|強調する
+estimate|見積もる
+evidence|証拠
+expand|拡大する
+generate|生み出す
+investigate|調査する
+maintain|維持する
+obtain|得る
+reliable|信頼できる
+significant|重要な・著しい
+sufficient|十分な
+urge|強く促す
+abuse|乱用
+academic|学問の
+acquire|習得する
+adequate|十分な
+advocate|主張する
+aggressive|攻撃的な
+alternative|代わりの
+analyze|分析する
+approve|承認する
+arise|生じる
+aspect|側面
+authority|権威・当局
+barrier|障壁
+behalf|代わり・利益
+bias|偏見
+boost|高める
+burden|負担
+candidate|候補者
+cease|やめる
+circumstance|状況
+cite|引用する
+colleague|同僚
+commit|犯す・約束する
+compensate|補償する
+component|部品・構成要素
+comprehensive|包括的な
+conduct|行う
+conflict|対立
+consequence|結果
+conservation|保護
+considerable|かなりの
+constant|絶えない
+controversy|論争
+convince|納得させる
+criticize|批判する
+deliberately|わざと
+democracy|民主主義
+deny|否定する
+deserve|値する
+detect|発見する
+diminish|減らす
+discipline|規律
+dispose|処分する
+distinguish|区別する
+diverse|多様な
+domestic|国内の
+dominate|支配する
+drought|干ばつ
+emerge|現れる
+enhance|高める
+ensure|確実にする
+evaluate|評価する
+exaggerate|誇張する
+exceed|超える
+exhaust|使い果たす
+explicit|明白な
+exploit|利用する
+facility|施設
+flexible|柔軟な
+fundamental|基本的な
+genuine|本物の
+guarantee|保証する
+hesitate|ためらう
+implement|実行する
+impose|課す
+incentive|動機
+inevitable|避けられない
+inherit|受け継ぐ
+initial|最初の
+innovation|革新
+insist|主張する
+intend|意図する
+interpret|解釈する
+legal|法律の
+mature|成熟した
+moderate|適度な
+modify|修正する
+motivate|動機づける
+neglect|怠る
+numerous|多数の
+occupy|占める
+oppose|反対する
+outcome|結果
+perceive|知覚する
+persuade|説得する
+potential|潜在的な
+precise|正確な
+priority|優先事項
+prohibit|禁止する
+promote|促進する
+pursue|追求する
+reform|改革
+regulate|規制する
+reject|拒絶する
+release|放つ・発売する
+remarkable|注目すべき
+restore|回復させる
+reveal|明らかにする
+rural|田舎の
+severe|厳しい
+substitute|代用する
+sustainable|持続可能な
+tendency|傾向
+transform|変える
+vary|異なる
+vital|不可欠な
+abstract|抽象的な
+absorb|吸収する
+abundant|豊富な
+accommodate|収容する
+accompany|同行する
+accomplish|成し遂げる
+accumulate|蓄積する
+accuse|非難する・告発する
+acknowledge|認める
+adjust|調整する
+administration|管理・政権
+adopt|採用する
+affect|影響を与える
+alter|変える
+ambition|野心
+ample|十分な
+anticipate|予期する
+apparently|どうやら
+appeal|訴える
+appliance|家電製品
+appoint|任命する
+appropriate|適切な
+architecture|建築
+assess|評価する
+asset|資産
+assign|割り当てる
+assist|手伝う
+associate|結びつける
+atmosphere|大気・雰囲気
+attain|達成する
+awkward|気まずい
+ban|禁止する
+bankrupt|破産した
+beneficial|有益な
+breakthrough|大発見
+brilliant|見事な
+casual|気軽な
+cautious|用心深い
+chronic|慢性の
+civilization|文明
+clarify|明確にする
+collapse|崩壊する
+commute|通勤する
+compatible|互換性のある
+complicated|複雑な
+comply|従う
+compose|構成する
+concentrate|集中する
+confess|告白する
+confident|自信がある
+confirm|確認する
+confront|立ち向かう
+consent|同意
+consist|成る
+constitute|構成する
+construct|建設する
+consult|相談する
+contemporary|現代の
+context|文脈
+contract|契約
+contradict|矛盾する
+convert|変換する
+crisis|危機
+criticism|批判
+cultivate|耕す
+curious|好奇心の強い
+decade|10年間
+dedicate|ささげる
+deficit|赤字
+delicate|繊細な
+dense|密集した
+deprive|奪う
+derive|由来する
+despite|～にもかかわらず
+determine|決定する
+devote|ささげる
+digest|消化する
+dimension|次元・寸法
+disaster|災害
+disorder|障害・混乱
+dispute|論争
+distribute|分配する
+disturb|邪魔する
+donation|寄付
+drastic|思い切った
+durable|耐久性のある
+ecology|生態学
+economical|経済的な
+elaborate|入念な
+eligible|資格のある
+embrace|受け入れる
+emission|排出
+endangered|絶滅危惧の
+enforce|施行する
+enroll|登録する
+entitle|権利を与える
+equivalent|同等の
+erase|消す
+essential|不可欠な
+ethnic|民族の
+evolve|進化する
+excessive|過度の
+exclude|除外する
+exhibit|展示する
+expense|費用
+expose|さらす
+extend|延長する
+extinction|絶滅
+fatigue|疲労
+feasible|実行可能な
+fertile|肥えた
+flourish|栄える
+fragile|壊れやすい
+frustrate|いら立たせる
+function|機能
+fund|資金
+grant|与える・補助金
+grasp|つかむ・理解する
+habitat|生息地
+hazard|危険
+humid|湿気の多い
+identical|同一の
+illustrate|説明する
+immigrant|移民
+immune|免疫のある
+impact|影響
+incident|出来事・事件
+indicate|示す
+infection|感染
+inquire|問い合わせる
+insight|洞察
+inspect|検査する
+instinct|本能
+institution|機関
+insurance|保険
+intense|強烈な
+interfere|干渉する
+invade|侵略する
+isolate|孤立させる
+landscape|風景
+launch|開始する・発射する
+lessen|減らす
+likewise|同様に
+liquid|液体
+literature|文学
+manufacture|製造する
+massive|巨大な
+merit|長所
+minimum|最小限
+mission|任務
+mobile|移動式の
+monitor|監視する
+mutual|相互の
+negotiate|交渉する
+nevertheless|それにもかかわらず
+nonetheless|それでもなお
+notion|考え
+nuclear|核の
+objective|目的・客観的な
+obligation|義務
+obvious|明らかな
+odd|奇妙な
+offend|怒らせる
+operate|操作する・手術する
+organic|有機の
+outstanding|際立った
+overcome|克服する
+overlook|見落とす
+overwhelm|圧倒する
+permanent|永久的な
+pesticide|殺虫剤
+phenomenon|現象
+portion|部分
+possess|所有する
+poverty|貧困
+practical|実用的な
+preserve|保存する
+presume|推定する
+prior|前の
+productive|生産的な
+proportion|割合
+prospect|見込み
+protest|抗議する
+psychology|心理学
+punish|罰する
+qualify|資格を与える
+quote|引用する
+radical|根本的な
+range|範囲
+reasonable|手頃な・合理的な
+recall|思い出す
+recruit|募集する
+refer|言及する
+reflect|反映する
+register|登録する
+reinforce|強化する
+relevant|関係のある
+reluctant|気が進まない
+remedy|治療法
+renewable|再生可能な
+renovate|改修する
+reputation|評判
+resemble|似ている
+reserve|予約する
+resident|住民
+resist|抵抗する
+resolve|解決する
+restrict|制限する
+retain|保持する
+revenue|収入
+revise|改訂する
+scarce|乏しい
+scheme|計画
+secure|確保する
+sufficiently|十分に
+superior|優れた
+suspect|疑う
+sympathy|同情
+temporary|一時的な
+thrive|繁栄する
+tolerate|我慢する
+trait|特徴
+transfer|移す・乗り換える
+transparent|透明な
+trigger|引き起こす
+ultimately|最終的に
+undergo|経験する
+unprecedented|前例のない
+utilize|利用する
+vague|あいまいな
+verify|確かめる
+virtue|美徳
+withdraw|引き出す・撤退する
+witness|目撃する`,
+};
+
+// "word|meaning" 文字列 → オブジェクト配列に変換
+const WORD_LIST = Object.fromEntries(
+  Object.entries(WORDS).map(([grade, text]) => [
+    grade,
+    text.trim().split("\n").map((line) => {
+      const [en, ja] = line.split("|");
+      return { en, ja, grade };
+    }),
+  ])
+);
+</script>
+<script>
+// 覚えた単語・間違えた単語の記録
+// localStorage に保存。使えない環境（プレビュー等）ではメモリ上だけで記録する
+const Storage = {
+  KEY: "eiken-progress",
+  cache: null,
+  load() {
+    if (!this.cache) {
+      try { this.cache = JSON.parse(localStorage.getItem(this.KEY)) || {}; }
+      catch { this.cache = {}; }
+    }
+    return this.cache;
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.cache)); } catch {}
+  },
+  get(en) { return this.load()[en] || { ok: 0, ng: 0 }; },
+  record(en, correct) {
+    const data = this.load();
+    const r = data[en] || { ok: 0, ng: 0 };
+    correct ? r.ok++ : r.ng++;
+    data[en] = r;
+    this.save();
+  },
+  isMastered(en) { const r = this.get(en); return r.ok >= 2 && r.ok > r.ng; },
+  reset() {
+    this.cache = {};
+    try { localStorage.removeItem(this.KEY); } catch {}
+  },
+};
+</script>
+<script>
+// 画面制御
+const $ = (sel) => document.querySelector(sel);
+const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+const state = { grade: "5級", mode: "card", queue: [], index: 0, score: 0 };
+
+// ---------- 発音 ----------
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+// ---------- ホーム ----------
+function renderHome() {
+  const grades = Object.keys(WORD_LIST);
+  $("#grades").innerHTML = grades.map((g) => {
+    const list = WORD_LIST[g];
+    const done = list.filter((w) => Storage.isMastered(w.en)).length;
+    const pct = Math.round((done / list.length) * 100);
+    return `<button class="grade ${g === state.grade ? "active" : ""}" data-grade="${g}">
+      <span class="g-name">${g}</span>
+      <span class="g-bar"><i style="width:${pct}%"></i></span>
+      <span class="g-num">${done}/${list.length}</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".grade").forEach((b) =>
+    b.addEventListener("click", () => { state.grade = b.dataset.grade; renderHome(); })
+  );
+  show("home");
+}
+
+function start(mode) {
+  state.mode = mode;
+  let list = WORD_LIST[state.grade];
+  if ($("#onlyWeak").checked) list = list.filter((w) => !Storage.isMastered(w.en));
+  if (list.length === 0) { alert("この級はすべて覚えました！🎉"); return; }
+  if ($("#weakFirst").checked) list = sortByWeakness(list);
+  else list = shuffle(list);
+  state.queue = list.slice(0, Number($("#count").value));
+  state.index = 0;
+  state.score = 0;
+  ({ card: renderCard, quiz: renderQuiz, quizJa: renderQuiz, spell: renderSpell })[mode]();
+}
+
+// 苦手度：間違えた回数が多いほど・正解が少ないほど高い。まだ出ていない単語は中くらい
+function weakness(en) {
+  const r = Storage.get(en);
+  if (r.ok + r.ng === 0) return 1;
+  return r.ng * 2 - r.ok;
+}
+
+// 苦手な順に並べる（同じ苦手度の中ではランダム）
+function sortByWeakness(list) {
+  return shuffle(list).sort((a, b) => weakness(b.en) - weakness(a.en));
+}
+
+// ---------- 単語カード ----------
+function renderCard() {
+  const w = state.queue[state.index];
+  $("#card").classList.remove("flipped");
+  $("#cardFront").textContent = w.en;
+  $("#cardBack").textContent = w.ja;
+  $("#cardProgress").textContent = `${state.index + 1} / ${state.queue.length}`;
+  speak(w.en);
+  show("cardView");
+}
+
+function answerCard(known) {
+  Storage.record(state.queue[state.index].en, known);
+  if (known) state.score++;
+  next(renderCard);
+}
+
+// ---------- 4択クイズ（quiz: 英→日 / quizJa: 日→英） ----------
+function renderQuiz() {
+  const w = state.queue[state.index];
+  const jaToEn = state.mode === "quizJa";
+  const pool = WORD_LIST[state.grade].filter((x) => x.en !== w.en);
+  const choices = shuffle([w, ...shuffle(pool).slice(0, 3)]);
+  $("#quizWord").textContent = jaToEn ? w.ja : w.en;
+  $("#quizWord").classList.toggle("meaning", jaToEn);
+  $("#quizProgress").textContent = `${state.index + 1} / ${state.queue.length}`;
+  $("#choices").innerHTML = choices
+    .map((c) => `<button class="choice" data-en="${c.en}">${jaToEn ? c.en : c.ja}</button>`).join("");
+  document.querySelectorAll(".choice").forEach((b) =>
+    b.addEventListener("click", () => answerQuiz(b, w))
+  );
+  if (!jaToEn) speak(w.en);
+  show("quizView");
+}
+
+function answerQuiz(btn, w) {
+  const correct = btn.dataset.en === w.en;
+  document.querySelectorAll(".choice").forEach((b) => {
+    b.disabled = true;
+    if (b.dataset.en === w.en) b.classList.add("correct");
+  });
+  if (!correct) btn.classList.add("wrong");
+  if (state.mode === "quizJa") speak(w.en);
+  Storage.record(w.en, correct);
+  if (correct) state.score++;
+  setTimeout(() => next(renderQuiz), correct ? 600 : 1400);
+}
+
+// ---------- つづり ----------
+function renderSpell() {
+  const w = state.queue[state.index];
+  state.hintLevel = 1;
+  $("#spellMeaning").textContent = w.ja;
+  $("#spellProgress").textContent = `${state.index + 1} / ${state.queue.length}`;
+  $("#spellFeedback").textContent = "";
+  $("#spellFeedback").className = "feedback";
+  $("#spellInput").value = "";
+  $("#spellInput").disabled = false;
+  updateSpellHint();
+  show("spellView");
+  $("#spellInput").focus();
+}
+
+// ヒント：最初の文字＋文字数（💡を押すと1文字ずつ増える）
+function updateSpellHint() {
+  const en = state.queue[state.index].en;
+  const n = Math.min(state.hintLevel, en.length);
+  $("#spellHint").textContent = en.slice(0, n) + " _".repeat(en.length - n) + `（${en.length}文字）`;
+}
+
+function answerSpell(e) {
+  e.preventDefault();
+  if ($("#spellInput").disabled) return;
+  const w = state.queue[state.index];
+  const correct = $("#spellInput").value.trim().toLowerCase() === w.en.toLowerCase();
+  $("#spellInput").disabled = true;
+  $("#spellFeedback").textContent = correct ? "⭕ 正解！" : `❌ 正解は ${w.en}`;
+  $("#spellFeedback").classList.add(correct ? "good" : "bad");
+  Storage.record(w.en, correct);
+  if (correct) state.score++;
+  speak(w.en);
+  setTimeout(() => next(renderSpell), correct ? 900 : 2000);
+}
+
+// ---------- 共通 ----------
+function next(render) {
+  state.index++;
+  if (state.index < state.queue.length) render();
+  else {
+    $("#resultScore").textContent = `${state.score} / ${state.queue.length}`;
+    show("result");
+  }
+}
+
+function show(id) {
+  document.querySelectorAll(".view").forEach((v) => v.hidden = v.id !== id);
+}
+
+// ---------- イベント ----------
+$("#startCard").onclick = () => start("card");
+$("#startQuiz").onclick = () => start("quiz");
+$("#startQuizJa").onclick = () => start("quizJa");
+$("#startSpell").onclick = () => start("spell");
+$("#spellForm").onsubmit = answerSpell;
+$("#spellHintBtn").onclick = () => { state.hintLevel++; updateSpellHint(); };
+$("#card").onclick = () => $("#card").classList.toggle("flipped");
+$("#speakBtn").onclick = (e) => { e.stopPropagation(); speak(state.queue[state.index].en); };
+$("#knowBtn").onclick = () => answerCard(true);
+$("#dontKnowBtn").onclick = () => answerCard(false);
+$("#again").onclick = () => start(state.mode);
+document.querySelectorAll(".home").forEach((b) => b.onclick = renderHome);
+$("#reset").onclick = () => { if (confirm("記録をリセットしますか？")) { Storage.reset(); renderHome(); } };
+
+renderHome();
+</script>
+</body>
+</html>

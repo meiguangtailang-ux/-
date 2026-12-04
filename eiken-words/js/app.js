@@ -37,10 +37,24 @@ function start(mode) {
   let list = WORD_LIST[state.grade];
   if ($("#onlyWeak").checked) list = list.filter((w) => !Storage.isMastered(w.en));
   if (list.length === 0) { alert("この級はすべて覚えました！🎉"); return; }
-  state.queue = shuffle(list).slice(0, Number($("#count").value));
+  if ($("#weakFirst").checked) list = sortByWeakness(list);
+  else list = shuffle(list);
+  state.queue = list.slice(0, Number($("#count").value));
   state.index = 0;
   state.score = 0;
-  ({ card: renderCard, quiz: renderQuiz, spell: renderSpell })[mode]();
+  ({ card: renderCard, quiz: renderQuiz, quizJa: renderQuiz, spell: renderSpell })[mode]();
+}
+
+// 苦手度：間違えた回数が多いほど・正解が少ないほど高い。まだ出ていない単語は中くらい
+function weakness(en) {
+  const r = Storage.get(en);
+  if (r.ok + r.ng === 0) return 1;
+  return r.ng * 2 - r.ok;
+}
+
+// 苦手な順に並べる（同じ苦手度の中ではランダム）
+function sortByWeakness(list) {
+  return shuffle(list).sort((a, b) => weakness(b.en) - weakness(a.en));
 }
 
 // ---------- 単語カード ----------
@@ -60,19 +74,21 @@ function answerCard(known) {
   next(renderCard);
 }
 
-// ---------- 4択クイズ ----------
+// ---------- 4択クイズ（quiz: 英→日 / quizJa: 日→英） ----------
 function renderQuiz() {
   const w = state.queue[state.index];
+  const jaToEn = state.mode === "quizJa";
   const pool = WORD_LIST[state.grade].filter((x) => x.en !== w.en);
   const choices = shuffle([w, ...shuffle(pool).slice(0, 3)]);
-  $("#quizWord").textContent = w.en;
+  $("#quizWord").textContent = jaToEn ? w.ja : w.en;
+  $("#quizWord").classList.toggle("meaning", jaToEn);
   $("#quizProgress").textContent = `${state.index + 1} / ${state.queue.length}`;
   $("#choices").innerHTML = choices
-    .map((c) => `<button class="choice" data-en="${c.en}">${c.ja}</button>`).join("");
+    .map((c) => `<button class="choice" data-en="${c.en}">${jaToEn ? c.en : c.ja}</button>`).join("");
   document.querySelectorAll(".choice").forEach((b) =>
     b.addEventListener("click", () => answerQuiz(b, w))
   );
-  speak(w.en);
+  if (!jaToEn) speak(w.en);
   show("quizView");
 }
 
@@ -83,6 +99,7 @@ function answerQuiz(btn, w) {
     if (b.dataset.en === w.en) b.classList.add("correct");
   });
   if (!correct) btn.classList.add("wrong");
+  if (state.mode === "quizJa") speak(w.en);
   Storage.record(w.en, correct);
   if (correct) state.score++;
   setTimeout(() => next(renderQuiz), correct ? 600 : 1400);
@@ -141,6 +158,7 @@ function show(id) {
 // ---------- イベント ----------
 $("#startCard").onclick = () => start("card");
 $("#startQuiz").onclick = () => start("quiz");
+$("#startQuizJa").onclick = () => start("quizJa");
 $("#startSpell").onclick = () => start("spell");
 $("#spellForm").onsubmit = answerSpell;
 $("#spellHintBtn").onclick = () => { state.hintLevel++; updateSpellHint(); };
