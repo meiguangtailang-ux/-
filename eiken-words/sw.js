@@ -1,6 +1,6 @@
 // オフラインでも使えるようにするための service worker
 // 方式：キャッシュをすぐ返しつつ、裏で最新版を取りに行く（次に開いたとき反映）
-const CACHE = "eiken-v1";
+const CACHE = "eiken-v2";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/style.css",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",

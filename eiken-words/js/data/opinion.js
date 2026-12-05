@@ -37,6 +37,20 @@ const OPINION_DATA = {
       modelJa: "私の好きな教科は英語です。第一に、外国の人と話したいからです。第二に、英語の先生は親切で、授業が楽しいからです。",
       phrases: ["My favorite … is …", "First, …", "Second, …", "I want to …"],
     },
+    {
+      question: "Which do you like better, reading books or watching movies?",
+      ja: "あなたは本を読むのと映画を見るのでは、どちらが好きですか。",
+      model: "I like reading books better. First, I can read books anywhere, for example, on the train. Second, books often tell me more about the characters' feelings than movies.",
+      modelJa: "私は本を読むほうが好きです。第一に、本は電車の中など、どこでも読めます。第二に、本は映画よりも登場人物の気持ちをくわしく教えてくれることが多いです。",
+      phrases: ["I like A better.","for example, …","First, …","Second, …"],
+    },
+    {
+      question: "Do you want to live in a big city in the future?",
+      ja: "あなたは将来、大都市に住みたいですか。",
+      model: "Yes, I do. First, there are many stores and restaurants in big cities. Second, trains and buses are very convenient, so I can go to many places easily.",
+      modelJa: "はい、住みたいです。第一に、大都市にはたくさんの店やレストランがあります。第二に、電車やバスがとても便利なので、いろいろな場所へ簡単に行けます。",
+      phrases: ["Yes, I do. / No, I don't.","First, …","Second, …","so …"],
+    },
   ],
   "準2級": [
     {
@@ -67,6 +81,20 @@ const OPINION_DATA = {
       modelJa: "よい考えだと思います。第一に、生徒は学校の外での活動にもっと時間を使えます。たとえば、ボランティアをしたりサマーキャンプに参加したりできます。第二に、最近の夏はとても暑いです。暑い中学校へ行くより、家にいるほうが生徒にとって安全です。",
       phrases: ["I think it is a good idea.", "For example, …", "these days", "A is safer than B."],
     },
+    {
+      question: "Do you think it is better for people to live in the countryside than in cities?",
+      ja: "人々は都市より田舎に住むほうがよいと思いますか。",
+      model: "Yes, I think so. First, the air and water are cleaner in the countryside. People can live a healthier life there. Second, houses are cheaper and bigger than in cities. Families can have more space for their children to play. For these reasons, I think living in the countryside is better.",
+      modelJa: "はい、そう思います。第一に、田舎は空気や水がきれいです。人々はより健康的な生活を送れます。第二に、家が都市より安くて広いです。家族は子どもが遊ぶための広い場所を持てます。これらの理由から、田舎に住むほうがよいと思います。",
+      phrases: ["Yes, I think so.","A is cleaner than B.","First, …","Second, …","For these reasons, …"],
+    },
+    {
+      question: "Should students learn how to cook at school?",
+      ja: "生徒は学校で料理のしかたを学ぶべきですか。",
+      model: "I think students should learn how to cook at school. First, cooking is a skill they will need when they live alone in the future. Second, they can learn about healthy food while they cook. This knowledge will help them choose good meals every day. For these reasons, I think it is a good idea.",
+      modelJa: "生徒は学校で料理のしかたを学ぶべきだと思います。第一に、料理は将来ひとり暮らしをするときに必要な技術です。第二に、料理をしながら健康的な食べ物について学べます。この知識は毎日よい食事を選ぶのに役立つでしょう。これらの理由から、よい考えだと思います。",
+      phrases: ["I think … should …","a skill they will need","while …","This knowledge will help …"],
+    },
   ],
   "2級": [
     {
@@ -96,6 +124,20 @@ const OPINION_DATA = {
       model: "I think high school students should be required to do volunteer work. First, volunteer work gives students a chance to learn about society. For example, by helping elderly people or cleaning parks, they can understand the problems in their community. Through these experiences, they can also feel how happy it is to help others. Second, students can develop important skills such as communication and teamwork. These skills will be useful when they go to university or start working. For these reasons, I believe volunteer work should be required.",
       modelJa: "高校生はボランティア活動を義務づけられるべきだと思います。第一に、ボランティア活動は生徒に社会について学ぶ機会を与えます。たとえば、高齢者を手伝ったり公園を掃除したりすることで、地域の問題を理解できます。こうした経験を通して、人を助ける喜びも感じられます。第二に、生徒はコミュニケーションやチームワークのような大切な能力を伸ばせます。これらの能力は大学へ行ったり働き始めたりするときに役立つでしょう。これらの理由から、ボランティア活動は義務にするべきだと思います。",
       phrases: ["should be required to …", "gives … a chance to …", "such as …", "These skills will be useful …"],
+    },
+    {
+      question: "Do you think that people will travel to space for vacations in the future?",
+      ja: "将来、人々は休暇で宇宙旅行をするようになると思いますか。",
+      model: "I think people will travel to space for vacations in the future. First, technology is developing very quickly. Some private companies have already sent ordinary people into space, and the cost of space travel is likely to go down. Second, many people want to have special experiences that they cannot have on Earth. Seeing our planet from space would be an unforgettable memory. Many people would pay a lot of money for such an experience. For these reasons, I believe space travel will become a popular way to spend a vacation.",
+      modelJa: "将来、人々は休暇で宇宙旅行をするようになると思います。第一に、技術がとても速く発展しています。いくつかの民間企業はすでに一般の人を宇宙へ送っており、宇宙旅行の費用は下がりそうです。第二に、多くの人は地球ではできない特別な経験をしたいと思っています。宇宙から地球を見ることは忘れられない思い出になるでしょう。多くの人がそのような経験に大金を払うでしょう。これらの理由から、宇宙旅行は休暇の過ごし方として人気になると思います。",
+      phrases: ["is likely to …","experiences that …","would be …","For these reasons, I believe …"],
+    },
+    {
+      question: "Some people say that students should use tablets instead of paper textbooks. Do you agree with this opinion?",
+      ja: "生徒は紙の教科書の代わりにタブレットを使うべきだと言う人がいます。あなたはこの意見に賛成ですか。",
+      model: "I disagree with this opinion. First, looking at a screen for a long time is bad for students' eyes. Many students already use smartphones a lot at home, so they should rest their eyes at school. Using tablets all day may also make them feel tired. Second, it is easier to remember information when we read it on paper. Students can also write notes directly in their textbooks and review them later. For these reasons, I think paper textbooks are better for students.",
+      modelJa: "私はこの意見に反対です。第一に、長時間画面を見ることは生徒の目に悪いです。多くの生徒はすでに家でスマートフォンをたくさん使っているので、学校では目を休めるべきです。一日中タブレットを使うと疲れてしまうこともあります。第二に、紙で読むほうが情報を覚えやすいです。生徒は教科書に直接メモを書き込み、あとで復習することもできます。これらの理由から、紙の教科書のほうが生徒にとってよいと思います。",
+      phrases: ["I disagree with this opinion.","is bad for …","it is easier to …","For these reasons, I think …"],
     },
   ],
 };
