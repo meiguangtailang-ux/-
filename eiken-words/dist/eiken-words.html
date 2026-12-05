@@ -2,217 +2,381 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>英検トレーニング</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>英検トレーニング｜5級〜2級の単語・文法・ライティング</title>
+<meta name="description" content="英検5級〜2級の単語・文法・ライティングを練習できる無料の学習アプリ。単語カード、4択、つづり、並べ替え、穴埋め、英作文。">
+<meta name="theme-color" content="#2563eb">
+<meta property="og:title" content="英検トレーニング">
+<meta property="og:description" content="英検5級〜2級の単語・文法・ライティングを練習できる無料の学習アプリ">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMjU2M2ViIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdjM2FlZCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYmcpIi8+CiAgPCEtLSA157Sa4oaSMue0muOBrjXmrrXjga7pmo7mrrUgLS0+CiAgPGcgZmlsbD0iI2ZmZiI+CiAgICA8cmVjdCB4PSI4NiIgIHk9IjMzMiIgd2lkdGg9IjU2IiBoZWlnaHQ9Ijk0IiAgcng9IjE0IiBmaWxsPSIjMTZhMzRhIi8+CiAgICA8cmVjdCB4PSIxNTYiIHk9IjI5MiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjEzNCIgcng9IjE0IiBmaWxsPSIjMDg5MWIyIi8+CiAgICA8cmVjdCB4PSIyMjYiIHk9IjI0NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjE4MCIgcng9IjE0IiBmaWxsPSIjNjBhNWZhIi8+CiAgICA8cmVjdCB4PSIyOTYiIHk9IjE5NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjIzMCIgcng9IjE0IiBmaWxsPSIjYzRiNWZkIi8+CiAgICA8cmVjdCB4PSIzNjYiIHk9IjE0MCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI4NiIgcng9IjE0IiBmaWxsPSIjZmI5MjNjIi8+CiAgPC9nPgogIDwhLS0g5pifIC0tPgogIDxwYXRoIGZpbGw9IiNmZGUwNDciIGQ9Ik0zOTQgNTJsMTMgMjcgMjkgNC0yMSAyMCA1IDI5LTI2LTE0LTI2IDE0IDUtMjktMjEtMjAgMjktNHoiLz4KICA8cmVjdCB4PSI4NiIgeT0iNDI2IiB3aWR0aD0iMzM2IiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjkiLz4KPC9zdmc+Cg==" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英検トレ">
 <style>
-/* ===== 基本 ===== */
+/* =========================================================
+   英検トレーニング スタイル
+   --accent は選んでいる級の色（JSで切り替え）
+   ========================================================= */
 :root {
-  --accent: #16a34a;          /* 選んでいる級の色（JSで切り替え） */
-  --bg: #f5f7fb;
-  --card: #fff;
-  --text: #1f2937;
+  --accent: #16a34a;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--card));
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --line: #e5e7eb;
+  --text: #111827;
   --muted: #6b7280;
   --ok: #16a34a;
   --ng: #e11d48;
   --think: #d97706;
-  --radius: 14px;
-  --shadow: 0 2px 10px rgba(15, 23, 42, .07);
+  --note-bg: #fffbeb;
+  --note-line: #fcd34d;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 16px rgba(15, 23, 42, .06);
+  color-scheme: light;
 }
-* { box-sizing: border-box; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1420;
+    --card: #1a2130;
+    --line: #2b3447;
+    --text: #e5e9f2;
+    --muted: #94a0b8;
+    --note-bg: #2a2414;
+    --note-line: #7c6420;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }  /* display 指定より hidden を優先 */
+html { scroll-behavior: smooth; }
 body {
-  margin: 0; color: var(--text);
-  font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--bg)) 0, var(--bg) 260px);
-  min-height: 100vh; transition: background .3s;
+  margin: 0; color: var(--text); background: var(--bg);
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  line-height: 1.5; min-height: 100vh;
+  background-image: radial-gradient(ellipse 120% 320px at 50% -60px, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
+  background-repeat: no-repeat; transition: background-color .3s;
 }
-main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
-h1 { font-size: 1.35rem; text-align: center; margin: 4px 0 16px; }
-button { font: inherit; cursor: pointer; border: none; border-radius: var(--radius); color: inherit; }
+main { max-width: 560px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 48px; }
+button { font: inherit; cursor: pointer; border: none; border-radius: var(--radius); color: inherit; background: none; }
 button:disabled { cursor: default; }
-select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 2px; }
+select {
+  font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text);
+}
+.view { animation: fade-in .25s ease; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ===== ヘッダー ===== */
+.app-bar { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 800; letter-spacing: .02em; }
+.logo img { border-radius: 10px; box-shadow: var(--shadow); }
+.streak {
+  padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem;
+  background: var(--card); color: var(--muted); box-shadow: var(--shadow);
+}
+.streak.on { color: #ea580c; }
+
+/* ===== ダッシュボード ===== */
+.dash {
+  display: grid; grid-template-columns: 1fr 120px; gap: 12px; align-items: end;
+  padding: 16px; background: var(--card); border-radius: 20px; box-shadow: var(--shadow);
+}
+.dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dash-stats div { display: flex; flex-direction: column; }
+.dash-stats b { font-size: 1.6rem; line-height: 1.1; color: var(--accent); }
+.dash-stats small { font-size: .72rem; color: var(--muted); }
+.week-chart { display: flex; gap: 5px; align-items: flex-end; height: 56px; }
+.wk { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.wk i { display: block; width: 100%; margin-top: auto; border-radius: 4px; background: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.wk.today i { background: var(--accent); }
+.wk span { font-size: .62rem; color: var(--muted); margin-top: 2px; }
+
+.section-title { font-size: .85rem; color: var(--muted); font-weight: 700; margin: 18px 4px 8px; }
 
 /* ===== 級えらび ===== */
-.grades { display: grid; gap: 6px; }
+.grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
 .grade {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-  background: var(--card); border: 2px solid transparent; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 2px 8px; border-radius: 14px;
+  background: var(--card); box-shadow: var(--shadow); border: 2px solid transparent;
+  transition: transform .15s, border-color .15s;
 }
-.grade .g-name {
-  width: 64px; padding: 3px 0; border-radius: 999px; text-align: center; font-weight: 700; font-size: .9rem;
-  color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff);
+.grade:active { transform: scale(.96); }
+.grade.active { border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--card)); }
+.g-name { font-weight: 800; color: var(--c); font-size: .88rem; white-space: nowrap; }
+.g-ring {
+  --p: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0);
 }
-.grade.active { border-color: var(--c); }
-.grade.active .g-name { background: var(--c); color: #fff; }
-.g-bar { flex: 1; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
-.g-bar i { display: block; height: 100%; background: var(--c); transition: width .4s; }
-.g-num { width: 64px; text-align: right; font-size: .8rem; color: var(--muted); }
+.g-ring span {
+  width: 33px; height: 33px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); font-size: .64rem; font-weight: 700; color: var(--muted);
+}
+.g-num { font-size: .74rem; font-weight: 700; }
+.g-num small { color: var(--muted); font-weight: 400; }
 
 /* ===== タブ ===== */
-.tabs { display: flex; gap: 4px; margin: 16px 0 12px; padding: 4px; background: #e5e7eb; border-radius: var(--radius); }
-.tab { flex: 1; padding: 10px 2px; background: transparent; font-weight: 600; color: var(--muted); font-size: .88rem; white-space: nowrap; }
-.tab.active { background: #fff; color: var(--accent); box-shadow: var(--shadow); }
+.tabs {
+  display: flex; gap: 4px; margin: 18px 0 12px; padding: 4px;
+  background: color-mix(in srgb, var(--line) 70%, transparent); border-radius: var(--radius);
+  position: sticky; top: 6px; z-index: 5; backdrop-filter: blur(8px);
+}
+.tab { flex: 1; padding: 10px 2px; font-weight: 700; color: var(--muted); font-size: .88rem; white-space: nowrap; border-radius: 12px; }
+.tab.active { background: var(--card); color: var(--accent); box-shadow: var(--shadow); }
 
 /* ===== モードボタン ===== */
 .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mode-grid.one { grid-template-columns: 1fr; }
 .mode {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px;
-  background: var(--card); box-shadow: var(--shadow); text-align: left;
-  border-left: 5px solid var(--accent); transition: transform .1s;
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px;
+  background: var(--card); box-shadow: var(--shadow); text-align: left; overflow: hidden;
+  transition: transform .12s;
 }
-.mode:active { transform: scale(.97); }
-.m-icon { font-size: 1.5rem; }
-.mode b { font-size: 1.02rem; }
-.mode small { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.mode::after {
+  content: ""; position: absolute; right: -24px; bottom: -24px; width: 80px; height: 80px; border-radius: 50%;
+  background: var(--accent); opacity: .08;
+}
+.mode:not(:disabled):active { transform: scale(.97); }
+.mode:disabled { opacity: .45; }
+.m-icon {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 6px; font-size: 1.3rem;
+  border-radius: 12px; background: var(--accent-soft);
+}
+.mode b { font-size: 1rem; }
+.mode small { color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.m-count {
+  position: absolute; top: 12px; right: 12px; font-size: .7rem; font-weight: 700;
+  color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px;
+}
 
 /* ===== 文法チップ ===== */
 .points { margin-top: 14px; }
-.points-label { font-size: .8rem; color: var(--muted); margin: 6px 0; }
+.points-label { font-size: .78rem; color: var(--muted); margin: 6px 2px; }
 .point {
-  display: inline-block; margin: 0 6px 6px 0; padding: 6px 12px; font-size: .85rem;
-  background: color-mix(in srgb, var(--accent) 10%, #fff); color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, #fff); border-radius: 999px;
+  display: inline-block; margin: 0 6px 6px 0; padding: 6px 12px; font-size: .82rem;
+  background: var(--accent-soft); color: var(--accent); border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
 }
 .point.active { background: var(--accent); color: #fff; }
 
 /* ===== 設定 ===== */
 .settings {
-  margin-top: 16px; padding: 12px 14px; background: var(--card); border-radius: var(--radius);
-  box-shadow: var(--shadow); display: grid; gap: 8px; font-size: .92rem;
+  margin-top: 16px; padding: 4px 16px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.opt { display: block; margin: 10px 0; }
-.desc { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+.settings summary { padding: 10px 0; cursor: pointer; font-weight: 700; font-size: .92rem; }
+.settings label { display: block; padding: 8px 0; border-top: 1px solid var(--line); font-size: .92rem; }
+.settings .row, .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; vertical-align: -3px; }
+.desc { color: var(--muted); font-size: .88rem; line-height: 1.7; }
+.footer { margin-top: 24px; font-size: .72rem; color: var(--muted); line-height: 1.6; text-align: center; }
 
 /* ===== ボタン ===== */
-.btns { display: flex; gap: 10px; margin-top: 10px; }
-.main-btn { flex: 1; padding: 14px; background: var(--accent); color: #fff; font-size: 1.02rem; font-weight: 600; box-shadow: var(--shadow); }
+.btns { display: flex; gap: 10px; margin-top: 12px; }
+.main-btn {
+  flex: 1; padding: 14px; background: var(--accent); color: #fff; font-size: 1rem; font-weight: 700;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 70%, #000); transition: transform .08s, box-shadow .08s;
+}
+.main-btn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 70%, #000); }
 .main-btn:disabled { opacity: .4; }
-.sub-btn { padding: 12px 16px; background: #e5e7eb; }
-.main-btn.sub-btn { background: #e5e7eb; color: var(--text); }
-.ok { background: var(--ok); }
-.ng { background: var(--ng); }
+.main-btn.ok { background: var(--ok); box-shadow: 0 4px 0 #11803a; }
+.main-btn.ng { background: var(--ng); box-shadow: 0 4px 0 #a5153a; }
+.sub-btn { padding: 12px 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.main-btn.sub-btn { background: var(--card); color: var(--text); box-shadow: 0 4px 0 var(--line); }
 .wide { display: block; width: 100%; margin-top: 14px; }
-.next-btn { display: block; width: 100%; margin-top: 12px; }
-.link { display: block; margin: 20px auto 0; background: none; color: var(--muted); font-size: .85rem; }
-.link-btn { margin-top: 12px; padding: 10px 14px; background: none; color: var(--accent); font-weight: 600; }
+.next-btn { display: block; width: 100%; margin-top: 14px; }
+.install { margin-top: 16px; }
+.link { display: block; margin: 20px auto 0; color: var(--muted); font-size: .82rem; text-decoration: underline; }
+.link-btn { margin-top: 12px; padding: 8px 4px; color: var(--accent); font-weight: 700; }
+.link-btn.small { margin: 4px 0 0; padding: 0; font-size: .82rem; }
 .link-btn span { color: var(--muted); font-weight: 400; font-size: .85rem; }
 
 /* ===== 出題画面の上部 ===== */
-.q-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.q-grade { padding: 2px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 700; }
-.q-num { color: var(--muted); font-size: .9rem; }
-.q-bar { flex-basis: 100%; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; }
-.q-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
-.q-label { color: var(--muted); font-size: .9rem; margin: 12px 0 6px; text-align: center; }
+.q-head { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 10px; }
+.back-btn { width: 38px; height: 38px; background: var(--card); box-shadow: var(--shadow); font-size: 1.1rem; border-radius: 12px; }
+.q-grade { padding: 3px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 700; }
+.q-num { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.q-bar { flex-basis: 100%; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.q-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .35s; }
+.q-label { color: var(--muted); font-size: .88rem; margin: 12px 0 8px; text-align: center; }
 
 /* ===== 単語カード ===== */
-.card { position: relative; height: 230px; margin: 14px 0; perspective: 800px; cursor: pointer; }
+.card { position: relative; z-index: 1; height: 280px; margin: 14px 0; perspective: 1000px; cursor: pointer; }
 .card .face {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
-  background: var(--card); border-radius: 18px; box-shadow: var(--shadow); border-top: 6px solid var(--accent);
-  font-size: 2rem; font-weight: 700; text-align: center; backface-visibility: hidden; transition: transform .45s;
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 20px; background: var(--card); border-radius: 24px; box-shadow: var(--shadow);
+  font-size: 2.2rem; font-weight: 800; text-align: center; backface-visibility: hidden; transition: transform .5s cubic-bezier(.3, .7, .3, 1);
 }
-.card .back { transform: rotateY(180deg); color: var(--accent); font-size: 1.6rem; }
+.card .front { border-bottom: 6px solid var(--accent); }
+.card .back { transform: rotateY(180deg); font-size: 1rem; font-weight: 400; background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
 .card.flipped .front { transform: rotateY(180deg); }
 .card.flipped .back { transform: rotateY(360deg); }
-.hint { text-align: center; color: var(--muted); font-size: .88rem; }
+.back-ja { font-size: 1.7rem; font-weight: 800; color: var(--accent); }
+.hint { text-align: center; color: var(--muted); font-size: .86rem; }
+.hint.mono { font-family: ui-monospace, Menlo, monospace; font-size: 1.1rem; letter-spacing: .1em; color: var(--text); }
+
+/* ===== 例文 ===== */
+.example {
+  display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%;
+  padding: 12px; margin-top: 10px; background: var(--card); border-radius: 12px; border: 1px dashed var(--line);
+}
+.ex-en { font-size: 1rem; }
+.ex-en b { color: var(--accent); }
+.ex-ja2 { font-size: .85rem; color: var(--muted); }
 
 /* ===== 4択・穴埋め ===== */
-.word { text-align: center; font-size: 2.2rem; font-weight: 700; margin: 22px 0; }
+.word { text-align: center; font-size: 2.4rem; font-weight: 800; margin: 26px 0; word-break: break-word; }
 .meaning { font-size: 1.7rem; color: var(--accent); }
 .choice {
-  display: block; width: 100%; padding: 14px; margin-bottom: 10px; font-size: 1.08rem;
-  background: var(--card); box-shadow: var(--shadow); border: 2px solid transparent;
+  display: block; width: 100%; padding: 15px; margin-bottom: 10px; font-size: 1.06rem; font-weight: 600;
+  background: var(--card); box-shadow: var(--shadow); border: 2px solid transparent; transition: border-color .15s, transform .1s;
 }
 .choice:not(:disabled):hover { border-color: var(--accent); }
-.choice.correct { background: var(--ok); color: #fff; }
-.choice.wrong { background: var(--ng); color: #fff; }
+.choice:not(:disabled):active { transform: scale(.98); }
+.choice.correct { background: var(--ok); color: #fff; animation: pop .35s; }
+.choice.wrong { background: var(--ng); color: #fff; animation: shake .35s; opacity: .85; }
+@keyframes pop { 50% { transform: scale(1.04); } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .sentence {
-  padding: 18px; margin: 8px 0 14px; background: var(--card); border-radius: var(--radius);
-  box-shadow: var(--shadow); font-size: 1.2rem; line-height: 1.8; text-align: center;
+  padding: 20px; margin: 8px 0 14px; background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); font-size: 1.2rem; line-height: 1.9; text-align: center;
 }
-.blank { display: inline-block; min-width: 64px; padding: 0 6px; border-bottom: 3px solid var(--accent); color: var(--accent); font-weight: 700; }
-.blank.filled { background: color-mix(in srgb, var(--accent) 12%, #fff); border-radius: 6px 6px 0 0; }
+.blank { display: inline-block; min-width: 64px; padding: 0 6px; border-bottom: 3px solid var(--accent); color: var(--accent); font-weight: 800; }
+.blank.filled { background: var(--accent-soft); border-radius: 6px 6px 0 0; animation: pop .35s; }
 
 /* ===== 入力 ===== */
 .text-input {
-  width: 100%; padding: 14px; font: inherit; font-size: 1.25rem; text-align: center;
-  border: 2px solid #d1d5db; border-radius: var(--radius); background: #fff;
+  width: 100%; padding: 14px; font: inherit; font-size: 1.25rem; text-align: center; color: var(--text);
+  border: 2px solid var(--line); border-radius: var(--radius); background: var(--card);
 }
 .text-input:focus { outline: none; border-color: var(--accent); }
-.text-input.area { font-size: 1.05rem; text-align: left; resize: vertical; line-height: 1.6; }
-.feedback { text-align: center; font-size: 1.2rem; font-weight: 700; min-height: 1.6em; }
+.text-input.area { font-size: 1.05rem; text-align: left; resize: vertical; line-height: 1.7; }
+.feedback { text-align: center; font-size: 1.15rem; font-weight: 800; min-height: 1.6em; margin: 10px 0 0; }
 .feedback.good { color: var(--ok); }
 .feedback.bad { color: var(--ng); }
 
 /* ===== 並べ替え ===== */
 .ja-box {
-  padding: 16px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
-  font-size: 1.15rem; font-weight: 600; line-height: 1.6; border-left: 5px solid var(--accent);
+  padding: 16px 18px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  font-size: 1.12rem; font-weight: 700; line-height: 1.7; border-left: 6px solid var(--accent);
 }
 .tag {
-  display: inline-block; margin: 10px 0 6px; padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600;
-  background: color-mix(in srgb, var(--accent) 12%, #fff); color: var(--accent);
+  display: inline-block; margin: 10px 0 6px; padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent);
 }
 .slots {
-  min-height: 64px; margin: 8px 0; padding: 10px; border: 2px dashed color-mix(in srgb, var(--accent) 45%, #fff);
-  border-radius: var(--radius); background: #fff; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  min-height: 70px; margin: 8px 0; padding: 12px; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius); background: var(--card); display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
 }
-.placeholder { color: #9ca3af; font-size: .88rem; }
-.pool { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; justify-content: center; }
+.placeholder { color: var(--muted); font-size: .86rem; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; justify-content: center; }
 .chip {
-  padding: 9px 14px; font-size: 1.05rem; background: #fff; border: 2px solid #d1d5db; border-radius: 10px;
-  box-shadow: 0 2px 0 #d1d5db;
+  padding: 9px 14px; font-size: 1.05rem; font-weight: 600; background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+  box-shadow: 0 3px 0 var(--line); transition: transform .08s;
 }
-.chip:disabled { opacity: .25; box-shadow: none; }
-.chip.picked { border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
+.chip:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.chip:disabled { opacity: .2; box-shadow: none; }
+.chip.picked { border-color: var(--accent); box-shadow: 0 3px 0 var(--accent); }
 .chip.ok { background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: none; }
-.chip.ng { background: var(--ng); border-color: var(--ng); color: #fff; box-shadow: none; }
-.end-mark { font-size: 1.2rem; font-weight: 700; }
+.chip.ng { background: var(--ng); border-color: var(--ng); color: #fff; box-shadow: none; animation: shake .35s; }
+.end-mark { font-size: 1.2rem; font-weight: 800; }
 
 /* ===== 解説 ===== */
 .explain {
-  margin-top: 14px; padding: 16px; background: #fffbeb; border: 1px solid #fde68a;
-  border-left: 5px solid #f59e0b; border-radius: var(--radius); line-height: 1.6;
+  margin-top: 14px; padding: 16px; background: var(--note-bg); border: 1px solid var(--note-line);
+  border-left: 6px solid #f59e0b; border-radius: var(--radius); line-height: 1.7; animation: fade-in .3s;
 }
 .verdict { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; }
 .verdict.good { color: var(--ok); }
 .verdict.bad { color: var(--ng); }
 .verdict.think { color: var(--think); }
-.ex-label { font-size: .78rem; color: var(--muted); margin-top: 8px; }
+.ex-label { font-size: .76rem; color: var(--muted); margin-top: 10px; font-weight: 700; }
 .ex-mine { font-size: 1.05rem; }
 .w-ok { color: var(--ok); }
 .w-ng { color: var(--ng); text-decoration: underline wavy; }
-.ex-answer { display: flex; align-items: center; gap: 8px; font-size: 1.12rem; font-weight: 700; }
-.ex-ja { color: var(--muted); margin: 2px 0 4px 40px; }
+.ex-answer { display: flex; align-items: flex-start; gap: 8px; font-size: 1.1rem; font-weight: 700; }
+.ex-ja { color: var(--muted); margin: 2px 0 4px 44px; }
 .ex-point .tag { margin: 6px 0 2px; }
 .ex-text { margin: 6px 0 0; }
 .ex-alts { margin-top: 10px; font-size: .92rem; }
-.ex-alts summary { cursor: pointer; color: var(--accent); }
+.ex-alts summary { cursor: pointer; color: var(--accent); font-weight: 700; }
 .ex-alts div { padding: 2px 0 2px 12px; }
-.speak-mini { padding: 4px 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; font-size: .9rem; }
+.speak-mini { flex: none; padding: 4px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; font-size: .9rem; }
+
+/* ===== 意見を書く ===== */
+.question-box {
+  position: relative; padding: 22px 18px 14px; margin-top: 10px; background: var(--card);
+  border: 2px solid var(--text); border-radius: 12px; font-size: 1.12rem; font-weight: 700;
+}
+.question-box p { margin: 0; }
+.q-tag {
+  position: absolute; top: -12px; left: 14px; padding: 0 10px; background: var(--bg);
+  font-size: .78rem; font-weight: 800; letter-spacing: .1em;
+}
+.op-ja { margin-top: 6px !important; font-size: .92rem; font-weight: 400; color: var(--muted); }
+.op-guide { margin: 12px 0; padding: 12px 14px; background: var(--accent-soft); border-radius: 12px; font-size: .88rem; line-height: 1.8; }
+.op-phrases { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.phrase { padding: 3px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; font-size: .82rem; font-family: ui-monospace, Menlo, monospace; }
+.op-count { text-align: right; font-size: .85rem; color: var(--muted); margin-top: 4px; font-weight: 700; }
+.op-count.good { color: var(--ok); }
+.op-count.bad { color: var(--think); }
+.op-model { font-weight: 500; line-height: 1.7; }
+.checklist { display: grid; gap: 6px; margin: 4px 0 8px; }
+.check-item { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; }
 
 /* ===== 結果 ===== */
-.score { text-align: center; font-size: 3rem; font-weight: 800; color: var(--accent); }
-.result-msg { text-align: center; font-weight: 600; }
+.result-ring {
+  --p: 0; width: 180px; height: 180px; margin: 18px auto 8px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); animation: pop .5s;
+}
+.result-ring > div {
+  width: 146px; height: 146px; border-radius: 50%; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.result-ring b { font-size: 2.6rem; color: var(--accent); line-height: 1.1; }
+.result-ring span { color: var(--muted); font-weight: 700; }
+.result-msg { text-align: center; font-weight: 800; font-size: 1.1rem; }
 .miss {
-  display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin-bottom: 6px;
-  background: var(--card); border-radius: 10px; box-shadow: var(--shadow); border-left: 4px solid var(--ng);
+  display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin-bottom: 8px;
+  background: var(--card); border-radius: 12px; box-shadow: var(--shadow); border-left: 4px solid var(--ng);
 }
 .miss small { display: block; color: var(--muted); }
-#resultMisses { margin-top: 16px; }
+#resultMisses { margin-top: 18px; }
+
+/* ===== 紙ふぶき ===== */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+.confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2.4s ease-in forwards; }
+@keyframes fall { to { top: 105%; transform: rotate(720deg); } }
 
 /* ===== 単語の追加 ===== */
 #importFile { margin: 10px 0; font-size: .85rem; }
+#importView .row { margin: 10px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
+<div id="confetti" class="confetti" aria-hidden="true"></div>
 <main>
-  <h1>📘 英検トレーニング</h1>
-
   <!-- ===== ホーム ===== -->
   <section id="home" class="view">
+    <header class="app-bar">
+      <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMjU2M2ViIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdjM2FlZCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYmcpIi8+CiAgPCEtLSA157Sa4oaSMue0muOBrjXmrrXjga7pmo7mrrUgLS0+CiAgPGcgZmlsbD0iI2ZmZiI+CiAgICA8cmVjdCB4PSI4NiIgIHk9IjMzMiIgd2lkdGg9IjU2IiBoZWlnaHQ9Ijk0IiAgcng9IjE0IiBmaWxsPSIjMTZhMzRhIi8+CiAgICA8cmVjdCB4PSIxNTYiIHk9IjI5MiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjEzNCIgcng9IjE0IiBmaWxsPSIjMDg5MWIyIi8+CiAgICA8cmVjdCB4PSIyMjYiIHk9IjI0NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjE4MCIgcng9IjE0IiBmaWxsPSIjNjBhNWZhIi8+CiAgICA8cmVjdCB4PSIyOTYiIHk9IjE5NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjIzMCIgcng9IjE0IiBmaWxsPSIjYzRiNWZkIi8+CiAgICA8cmVjdCB4PSIzNjYiIHk9IjE0MCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI4NiIgcng9IjE0IiBmaWxsPSIjZmI5MjNjIi8+CiAgPC9nPgogIDwhLS0g5pifIC0tPgogIDxwYXRoIGZpbGw9IiNmZGUwNDciIGQ9Ik0zOTQgNTJsMTMgMjcgMjkgNC0yMSAyMCA1IDI5LTI2LTE0LTI2IDE0IDUtMjktMjEtMjAgMjktNHoiLz4KICA8cmVjdCB4PSI4NiIgeT0iNDI2IiB3aWR0aD0iMzM2IiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjkiLz4KPC9zdmc+Cg==" alt="" width="36" height="36"><span>英検トレーニング</span></div>
+      <span id="streak" class="streak">🔥 0日</span>
+    </header>
+
+    <div class="dash">
+      <div class="dash-stats">
+        <div><b id="todayCount">0</b><small>今日の問題</small></div>
+        <div><b id="todayRate">—</b><small>正答率</small></div>
+        <div><b id="streakDays">0</b><small>連続日数</small></div>
+      </div>
+      <div id="weekChart" class="week-chart"></div>
+    </div>
+
+    <h2 class="section-title">級をえらぶ</h2>
     <div id="grades" class="grades"></div>
 
     <nav class="tabs">
@@ -223,96 +387,103 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
 
     <div class="panel" data-panel="word">
       <div class="mode-grid">
-        <button class="mode" data-mode="card"><span class="m-icon">🃏</span><b>単語カード</b><small>めくって覚える</small></button>
-        <button class="mode" data-mode="spell"><span class="m-icon">⌨️</span><b>つづり</b><small>意味を見て書く</small></button>
-        <button class="mode" data-mode="quiz"><span class="m-icon">🇬🇧</span><b>4択 英→日</b><small>意味を選ぶ</small></button>
-        <button class="mode" data-mode="quizJa"><span class="m-icon">🇯🇵</span><b>4択 日→英</b><small>英単語を選ぶ</small></button>
+        <button class="mode" data-mode="card"><span class="m-icon">🃏</span><b>単語カード</b><small>めくって覚える・例文つき</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="spell"><span class="m-icon">⌨️</span><b>つづり</b><small>意味を見て書く</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="quiz"><span class="m-icon">🔤</span><b>4択 英→日</b><small>意味を選ぶ</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="quizJa"><span class="m-icon">🗾</span><b>4択 日→英</b><small>英単語を選ぶ</small><span class="m-count"></span></button>
       </div>
       <button id="openImport" class="link-btn">＋ 自分の単語を追加 <span id="customCount"></span></button>
     </div>
 
     <div class="panel" data-panel="grammar" hidden>
       <div class="mode-grid">
-        <button class="mode" data-mode="order"><span class="m-icon">🧩</span><b>並べ替え</b><small>単語を並べて文を作る</small></button>
-        <button class="mode" data-mode="fill"><span class="m-icon">🔤</span><b>穴埋め</b><small>（　）に入る語を選ぶ</small></button>
+        <button class="mode" data-mode="order"><span class="m-icon">🧩</span><b>並べ替え</b><small>単語を並べて文を作る</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="fill"><span class="m-icon">🕳️</span><b>穴埋め</b><small>（　）に入る語を選ぶ</small><span class="m-count"></span></button>
       </div>
       <div id="grammarPoints" class="points"></div>
     </div>
 
     <div class="panel" data-panel="writing" hidden>
-      <div class="mode-grid one">
-        <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳</b><small>日本語を見て英文を書く。使う文法・模範解答・解説つき</small></button>
+      <div class="mode-grid">
+        <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳</b><small>日本語を英文にする</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く</b><small>英検の英作文形式</small><span class="m-count"></span></button>
       </div>
       <div id="writingPoints" class="points"></div>
     </div>
 
-    <div class="settings">
+    <details class="settings">
+      <summary>⚙️ 出題の設定</summary>
       <label><input type="checkbox" id="onlyWeak" checked> まだ覚えていない問題だけ</label>
       <label><input type="checkbox" id="weakFirst" checked> 苦手な問題を優先</label>
-      <label>まちがえたら
+      <label class="row">まちがえたら
         <select id="retryMode">
           <option value="now" selected>その場でやり直す</option>
           <option value="later">最後にもう一回出す</option>
           <option value="off">やり直さない</option>
         </select>
       </label>
-      <label>問題数
+      <label class="row">問題数
         <select id="count">
           <option value="10">10問</option>
-          <option value="30" selected>30問</option>
+          <option value="20" selected>20問</option>
+          <option value="30">30問</option>
           <option value="50">50問</option>
           <option value="100">100問</option>
           <option value="9999">全部</option>
         </select>
       </label>
-    </div>
+    </details>
+
+    <button id="installBtn" class="main-btn wide install" hidden>📲 アプリとしてホーム画面に追加</button>
     <button id="reset" class="link">学習記録をリセット</button>
+    <footer class="footer">
+      ※ このアプリは個人が作った非公式の学習アプリで、公益財団法人 日本英語検定協会とは関係ありません。「英検」は同協会の登録商標です。
+    </footer>
   </section>
 
   <!-- ===== 単語カード ===== -->
   <section id="cardView" class="view" hidden>
-    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="card" class="card">
       <div id="cardFront" class="face front"></div>
       <div id="cardBack" class="face back"></div>
     </div>
-    <p class="hint">カードをタップで意味を表示</p>
+    <p class="hint">カードをタップでうら返す</p>
     <div class="btns">
       <button id="speakBtn" class="sub-btn">🔊</button>
       <button id="dontKnowBtn" class="main-btn ng">まだ</button>
       <button id="knowBtn" class="main-btn ok">覚えた</button>
     </div>
-    <button class="home link">← もどる</button>
   </section>
 
   <!-- ===== 4択 ===== -->
   <section id="quizView" class="view" hidden>
-    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="quizWord" class="word"></div>
     <div id="choices"></div>
     <p id="quizMsg" class="feedback bad"></p>
-    <button class="home link">← もどる</button>
+    <div id="quizExample"></div>
   </section>
 
   <!-- ===== つづり ===== -->
   <section id="spellView" class="view" hidden>
-    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="spellMeaning" class="word meaning"></div>
-    <p id="spellHint" class="hint"></p>
+    <p id="spellHint" class="hint mono"></p>
     <form id="spellForm">
-      <input id="spellInput" class="text-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="spellInput" class="text-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="英単語を入力">
       <div class="btns">
         <button type="button" id="spellHintBtn" class="sub-btn">💡</button>
         <button type="submit" class="main-btn">こたえる</button>
       </div>
     </form>
     <p id="spellFeedback" class="feedback"></p>
-    <button class="home link">← もどる</button>
+    <div id="spellExample"></div>
   </section>
 
   <!-- ===== 並べ替え ===== -->
   <section id="orderView" class="view" hidden>
-    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <p class="q-label">日本語に合うように並べ替えよう</p>
     <div id="orderJa" class="ja-box"></div>
     <div id="orderPoint" class="tag"></div>
@@ -320,29 +491,27 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
     <div id="orderPool" class="pool"></div>
     <p id="orderMsg" class="feedback bad"></p>
     <div class="btns">
-      <button id="orderReset" class="sub-btn">↺</button>
+      <button id="orderReset" class="sub-btn" aria-label="やり直す">↺</button>
       <button id="orderCheck" class="main-btn">こたえ合わせ</button>
     </div>
     <div id="orderExplain" class="explain" hidden></div>
     <button id="orderNext" class="main-btn next-btn" hidden>次へ →</button>
-    <button class="home link">← もどる</button>
   </section>
 
   <!-- ===== 穴埋め ===== -->
   <section id="fillView" class="view" hidden>
-    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <p class="q-label">（　）に入るものを選ぼう</p>
     <div id="fillQ" class="sentence"></div>
     <div id="fillChoices"></div>
     <p id="fillMsg" class="feedback bad"></p>
     <div id="fillExplain" class="explain" hidden></div>
     <button id="fillNext" class="main-btn next-btn" hidden>次へ →</button>
-    <button class="home link">← もどる</button>
   </section>
 
-  <!-- ===== ライティング ===== -->
+  <!-- ===== 和文英訳 ===== -->
   <section id="writeView" class="view" hidden>
-    <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <p class="q-label">次の日本語を英語にしよう</p>
     <div id="writeJa" class="ja-box"></div>
     <div id="writePoint" class="tag"></div>
@@ -359,13 +528,33 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
     </div>
     <button id="writeRetry" class="main-btn wide" hidden>✍️ 模範解答をかくして、もう一回書く</button>
     <button id="writeNext" class="main-btn next-btn" hidden>次へ →</button>
-    <button class="home link">← もどる</button>
+  </section>
+
+  <!-- ===== 意見を書く ===== -->
+  <section id="opinionView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">QUESTION について、あなたの考えとその理由を英語で書こう</p>
+    <div class="question-box">
+      <span class="q-tag">QUESTION</span>
+      <p id="opQuestion"></p>
+      <button id="opJaBtn" class="link-btn small">訳を見る</button>
+      <p id="opJa" class="op-ja" hidden></p>
+    </div>
+    <div id="opGuide" class="op-guide"></div>
+    <textarea id="opInput" class="text-input area" rows="7" autocapitalize="sentences" spellcheck="false" placeholder="I think …"></textarea>
+    <div id="opCount" class="op-count"></div>
+    <button id="opCheck" class="main-btn wide">書けた！見直す</button>
+    <div id="opExplain" class="explain" hidden></div>
+    <div id="opSelf" class="btns" hidden>
+      <button id="opSelfNg" class="main-btn ng">✕ 書き直す</button>
+      <button id="opSelfOk" class="main-btn ok">○ よく書けた</button>
+    </div>
+    <button id="opNext" class="main-btn next-btn" hidden>次へ →</button>
   </section>
 
   <!-- ===== 結果 ===== -->
   <section id="result" class="view" hidden>
-    <p class="q-label">結果</p>
-    <div id="resultScore" class="score"></div>
+    <div id="resultRing" class="result-ring"><div><b id="resultPct"></b><span id="resultScore"></span></div></div>
     <p id="resultMsg" class="result-msg"></p>
     <div class="btns">
       <button id="retryMisses" class="main-btn ng">まちがいだけ</button>
@@ -377,17 +566,14 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
 
   <!-- ===== 単語の追加 ===== -->
   <section id="importView" class="view" hidden>
-    <p class="q-label">自分の単語を追加</p>
-    <p class="desc">1行に1語、「英単語,意味」の形で書いてね。タブや | で区切ってもOK。<br>CSV / テキストファイルも読み込めます。</p>
-    <label class="opt">追加先
-      <select id="importGrade"></select>
-    </label>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>自分の単語を追加</b></div>
+    <p class="desc">1行に1語、「英単語,意味」の形で書いてね。タブや | で区切ってもOK。CSV / テキストファイルも読み込めます。</p>
+    <label class="row">追加先 <select id="importGrade"></select></label>
     <textarea id="importText" class="text-input area" rows="8" placeholder="apple,りんご&#10;beautiful,美しい"></textarea>
     <input type="file" id="importFile" accept=".csv,.txt,.tsv,text/plain">
     <button id="importBtn" class="main-btn wide">追加する</button>
     <p id="importMsg" class="feedback"></p>
     <button id="importClear" class="link">追加した単語をすべて削除</button>
-    <button class="home link">← もどる</button>
   </section>
 </main>
 
@@ -491,6 +677,63 @@ const Storage = {
 
 // 問題・単語ごとの記録キー
 const itemKey = (item) => item.id || item.en;
+</script>
+<script>
+// 日ごとの学習記録（連続日数・今日の回答数・正答率）
+const Stats = {
+  KEY: "eiken-stats",
+  cache: null,
+  load() {
+    if (!this.cache) {
+      try { this.cache = JSON.parse(localStorage.getItem(this.KEY)) || {}; }
+      catch { this.cache = {}; }
+    }
+    return this.cache;
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.cache)); } catch {}
+  },
+
+  // 端末の日付（YYYY-MM-DD）
+  dayKey(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  },
+
+  add(correct) {
+    const data = this.load();
+    const day = (data[this.dayKey()] ||= { n: 0, ok: 0 });
+    day.n++;
+    if (correct) day.ok++;
+    this.save();
+  },
+
+  today() { return this.load()[this.dayKey()] || { n: 0, ok: 0 }; },
+
+  // 今日（まだなら昨日）から何日続けて学習したか
+  streak() {
+    const data = this.load();
+    const d = new Date();
+    if (!data[this.dayKey(d)]) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (data[this.dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  },
+
+  // 直近7日の回答数（グラフ用）
+  week() {
+    const data = this.load();
+    return [...Array(7)].map((_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      return { label: "日月火水木金土"[d.getDay()], n: (data[this.dayKey(d)] || {}).n || 0 };
+    });
+  },
+
+  reset() {
+    this.cache = {};
+    try { localStorage.removeItem(this.KEY); } catch {}
+  },
+};
 </script>
 <script>
 // 英検 級別単語データ（"英単語|意味" 形式）
@@ -1152,106 +1395,320 @@ wish|願う
 without|～なしで
 wonderful|すばらしい
 word|単語
-world|世界`,
-  "3級": `abroad|海外へ
+world|世界
+able|できる
+above|～の上に
 accident|事故
-agree|賛成する
+act|演じる
+action|行動
+afraid|こわがって
+album|アルバム
+almost|ほとんど
+along|～に沿って
+among|～の間で
+amusement park|遊園地
+anime|アニメ
+anywhere|どこでも
+apartment|アパート
 area|地域
+art museum|美術館
+astronaut|宇宙飛行士
+athlete|運動選手
+attend|出席する
+autumn|秋
+backpack|リュックサック
+balcony|バルコニー
+barbecue|バーベキュー
+battery|電池
+bean|豆
+beef|牛肉
+belt|ベルト
+below|～の下に
+beside|～のそばに
+best|最もよい
+better|よりよい
+blow|吹く
+board|板・掲示板
+boil|ゆでる
+bookshelf|本棚
+boot|ブーツ
+bowling|ボウリング
+brave|勇敢な
+building|建物
+burn|焼ける
+businessman|実業家
+butter|バター
+butterfly|チョウ
+by the way|ところで
+cafeteria|食堂
+calm|落ち着いた
+cancel|中止する
+candy|キャンディー
+card|カード
+care|世話・気にかける
+cartoon|漫画・アニメ
+century|世紀
+champion|優勝者
+check|確認する
+cheese|チーズ
+chef|料理長
+chopsticks|はし
+church|教会
+clear|晴れた・はっきりした
+closed|閉まっている
+coach|コーチ
+collect|集める
+comedy|喜劇
+company|会社
+cooking|料理
+copy|写す
+costume|衣装
+cotton|綿
+cream|クリーム
+cross|渡る
+curry|カレー
+customer|客
+danger|危険
+dear|親愛なる
+degree|度
+dentist|歯医者
+department|部門・売り場
+design|デザイン
+dessert|デザート
+diary|日記
+dining room|食堂
+dinosaur|恐竜
+discount|割引
+doughnut|ドーナツ
+downtown|中心街
+dress|ドレス・服を着る
+drama|劇
+dry|乾いた
+earth|地球
+earthquake|地震
+elevator|エレベーター
+email|メール
+entrance|入口
+everything|すべてのもの
+exit|出口
+fact|事実
+fall down|転ぶ
+fashion|流行・ファッション
+fight|けんかする
+film|映画
+fireworks|花火
+flute|フルート
+fried|揚げた
+front|前
+furniture|家具
+gas station|ガソリンスタンド
+glasses|めがね
+goal|ゴール・目標
+gold|金
+golf|ゴルフ
+grandparent|祖父母
+greeting|あいさつ
+guide|案内人
+gym|体育館
+habit|習慣
+hall|会館
+hamburger|ハンバーガー
+hiking|ハイキング
+hill|丘
+hit|打つ
+host family|ホストファミリー
+hotel|ホテル
+housework|家事
+husband|夫
+ice cream|アイスクリーム
+information|情報
+inside|～の中で
+instrument|楽器
+internet|インターネット
+interview|インタビュー
+invent|発明する
+jam|ジャム
+jazz|ジャズ
+joke|冗談
+junior high school|中学校
+kitten|子ネコ
+knife|ナイフ
+lady|女性
+leaf|葉
+life|生活・命
+loud|大声の
+main|主な
+mall|ショッピングモール
+marathon|マラソン
+market|市場
+meal|食事
+medicine|薬
+meeting|会議
+memory|思い出
+mistake|まちがい
+musician|音楽家
+mystery|なぞ・推理小説
+next|次の
+noodle|めん
+note|メモ
+novel|小説
+ocean|海
+oil|油
+pain|痛み
+painter|画家
+pancake|パンケーキ
+parade|パレード
+parent|親
+parking|駐車
+passport|パスポート
+peace|平和
+perfect|完ぺきな
+photo|写真
+pie|パイ
+plastic|プラスチック
+playground|運動場
+pleasure|喜び
+pond|池
+pork|豚肉
+poster|ポスター
+prepare|準備する
+price|値段
+printer|プリンター
+project|計画・課題
+pumpkin|カボチャ
+puzzle|パズル
+quickly|すばやく
+rainy season|梅雨
+rock|岩
+roll|転がる
+rose|バラ
+sad|悲しい
+sandwich|サンドイッチ
+scientist|科学者
+score|得点
+secret|秘密
+shopping|買い物
+shy|恥ずかしがりの
+singer|歌手
+skiing|スキー
+sleepy|眠い
+slowly|ゆっくりと
+snack|おやつ
+softball|ソフトボール
+space|宇宙
+spaghetti|スパゲッティ
+sport|スポーツ
+square|広場・四角
+stage|舞台
+stationery|文房具
+stomachache|腹痛
+storm|あらし
+sunglasses|サングラス
+sushi|すし
+swimsuit|水着
+tablet|タブレット
+temple|寺
+tent|テント
+textbook|教科書
+theater|劇場
+toothache|歯痛
+tooth|歯
+top|頂上
+tour guide|ツアーガイド
+tournament|トーナメント
+towel|タオル
+tower|塔
+trumpet|トランペット
+turtle|カメ
+tunnel|トンネル
+twice|2回
+unlock|かぎを開ける
+useful|役に立つ
+usually|ふつうは
+video|動画
+waiter|ウェイター
+wake|目が覚める
+wallet|財布
+wedding|結婚式
+wife|妻
+wind|風
+windy|風の強い
+wing|つばさ
+winner|勝者
+wonder|～かなと思う
+wood|木材
+worker|働く人
+writer|作家
+yard|庭
+yogurt|ヨーグルト`,
+  "3級": `abroad|海外へ
+agree|賛成する
 army|軍隊
 belong|所属する
-collect|集める
 discover|発見する
 environment|環境
 experience|経験
 government|政府
 health|健康
 national|国の
-prepare|準備する
 protect|守る
 receive|受け取る
-wonder|不思議に思う
 actually|実際に
 advice|助言
-afraid|恐れて
 against|～に反対して
 alive|生きている
 allow|許す
 amazing|驚くべき
-among|～の間で
 ancient|古代の
 announce|発表する
 anyway|とにかく
 appear|現れる
-attend|出席する
 audience|観客
 avoid|避ける
 award|賞
 bake|（パンなどを）焼く
-battery|電池
-brave|勇敢な
 breathe|呼吸する
 career|経歴・職業
-century|世紀
 certain|確かな
 character|登場人物・性格
-company|会社
 condition|状態
 correct|正しい
 cost|（費用が）かかる
-customer|客
 data|データ
 deep|深い
-design|デザイン
-dentist|歯医者
 direction|方向
 disappear|消える
-earth|地球
 electricity|電気
 energy|エネルギー
 except|～を除いて
-fact|事実
 factory|工場
-fight|戦う
 fix|修理する
 gather|集める
 global|地球規模の
-goal|目標
 guess|推測する
-habit|習慣
 human|人間
 imagine|想像する
-information|情報
-invent|発明する
 kill|殺す
 law|法律
 lie|横たわる・うそ
 lift|持ち上げる
-loud|大声の
 manager|管理者
 mean|意味する
-medicine|薬
 million|100万
-mistake|間違い
-ocean|大洋
 offer|申し出る
-pain|痛み
 perform|演じる
 pollution|汚染
 power|力
-price|価格
 promise|約束する
 public|公共の
-quickly|すばやく
 recycle|リサイクルする
 research|研究
 respect|尊敬する
-scientist|科学者
 share|共有する
 shape|形
 silent|静かな
 skill|技術
 society|社会
-space|宇宙・空間
 spread|広がる
 support|支える
 survive|生き残る
@@ -1260,7 +1717,6 @@ throw|投げる
 tradition|伝統
 wild|野生の
 worth|価値がある
-able|できる
 absent|欠席の
 activity|活動
 add|加える
@@ -1268,9 +1724,7 @@ adventure|冒険
 advise|助言する
 aloud|声に出して
 although|～だけれども
-amusement park|遊園地
 anybody|だれか
-apartment|アパート
 appreciate|感謝する
 architect|建築家
 attack|攻撃する
@@ -1284,73 +1738,52 @@ basement|地下室
 bat|コウモリ・バット
 battle|戦い
 bee|ハチ
-beef|牛肉
 beginning|始まり
 bell|ベル
-below|～の下に
-beside|～のそばに
 bill|請求書・紙幣
 bite|かむ
 blind|目の見えない
 blood|血
-boil|ゆでる・沸騰する
 bone|骨
 boring|退屈な
 boss|上司
 brain|脳
 branch|枝・支店
 bug|虫
-burn|燃える
 button|ボタン
-cancel|取り消す
 captain|キャプテン・船長
 cash|現金
 celebrate|祝う
-chef|料理長
 chemistry|化学
 chest|胸
-chopsticks|はし
 clerk|店員
 clever|かしこい
-coach|コーチ
 coast|海岸
 communicate|意思を伝える
 compare|比べる
 complete|完成させる
 contact|連絡する
 control|管理する
-cotton|綿
 cover|おおう
 crayon|クレヨン
 create|創造する
 crowd|群衆
 cure|治す
-curry|カレー
 daily|毎日の
 damage|損害
 dead|死んでいる
 deal|取り引き
 death|死
-degree|度
-department|部門
 desert|砂漠
-dessert|デザート
-diary|日記
 discuss|話し合う
-dinosaur|恐竜
 distance|距離
 double|2倍の
 download|ダウンロードする
-dress|ドレス
 drum|太鼓
-dry|乾いた
-earthquake|地震
 effort|努力
 either|どちらか
-elevator|エレベーター
 emergency|緊急
 encourage|励ます
-entrance|入口
 envelope|封筒
 equal|等しい
 escape|逃げる
@@ -1360,10 +1793,8 @@ exactly|正確に
 excellent|すばらしい
 exchange|交換する
 exercise|運動
-exit|出口
 expect|予想する
 fair|公平な
-fashion|流行
 fear|恐れ
 feeling|感情
 fill|満たす
@@ -1378,24 +1809,18 @@ freeze|凍る
 fresh|新鮮な
 friendly|親しみやすい
 frog|カエル
-furniture|家具
 gas|ガス
 gentle|やさしい
 gesture|身ぶり
 ghost|幽霊
 goods|商品
-grandparent|祖父母
 greet|あいさつする
-guide|案内する
-gym|体育館
-hall|ホール・会館
 handle|取り扱う
 heart|心臓・心
 heat|熱
 helpful|役に立つ
 hero|英雄
 hide|隠す・隠れる
-hill|丘
 honest|正直な
 host|主催者
 however|しかしながら
@@ -1406,31 +1831,23 @@ improve|向上させる
 include|含む
 indoor|屋内の
 insect|昆虫
-inside|内側に
 international|国際的な
-interview|面接・インタビュー
 invention|発明
 journey|旅
 judge|判断する
 kindness|親切
 king|王
-knife|ナイフ
 knock|ノックする
-lady|婦人
 lamp|ランプ
 leader|指導者
-leaf|葉
 less|より少ない
 level|水準
 lock|かぎをかける
 lonely|さびしい
 luck|運
-main|主な
 marry|結婚する
 match|試合
 material|材料
-meal|食事
-memory|記憶・思い出
 metal|金属
 mirror|鏡
 modern|現代の
@@ -1440,19 +1857,13 @@ movement|動き
 nation|国家
 neck|首
 northern|北の
-novel|小説
 object|物体
 officer|警官・役人
 operation|手術
 opinion|意見
-oil|油
 patient|患者
-peace|平和
-perfect|完ぺきな
 pick up|拾う・迎えに行く
 planet|惑星
-pleasure|喜び
-plastic|プラスチック
 pocket money|おこづかい
 poem|詩
 pot|なべ・つぼ
@@ -1462,7 +1873,6 @@ pretty|かわいい・かなり
 print|印刷する
 produce|生産する
 professional|プロの
-project|計画
 purpose|目的
 quality|品質
 queen|女王
@@ -1480,7 +1890,6 @@ round|丸い
 sale|販売・特売
 salt|塩
 sand|砂
-secret|秘密
 sense|感覚
 serious|深刻な・まじめな
 set|置く・セット
@@ -1496,12 +1905,10 @@ soldier|兵士
 solve|解決する
 sour|すっぱい
 spot|場所・地点
-stage|舞台
 statue|像
 steal|盗む
 step|段階・一歩
 sticker|シール
-storm|あらし
 successful|成功した
 suddenly|突然
 sweet|あまい
@@ -1515,141 +1922,356 @@ truth|真実
 type|種類・打つ
 unique|独特な
 universe|宇宙
-useful|役に立つ
 usual|いつもの
-wake|目を覚ます
-wallet|財布
 wave|波・手を振る
 wear|着ている
 whole|全体の
-wing|つばさ
 wise|賢明な
-wood|木材
-yet|まだ`,
-  "準2級": `ability|能力
-advantage|利点
-calm|落ち着いた
-complain|不満を言う
-develop|発達させる
-effect|効果
-equipment|装置・備品
-influence|影響
-local|地元の
-recently|最近
-reduce|減らす
-suggest|提案する
+yet|まだ
+absolutely|まったく
 accept|受け入れる
 achieve|達成する
+advance|進む
+advertisement|広告
+affect|影響する
+aim|目標
+airline|航空会社
+amount|量
+anniversary|記念日
+anxious|心配して
+apologize|謝る
+apply|申し込む
+aquarium|水族館
+argue|口論する
+arrange|並べる・手配する
+arrest|逮捕する
+article|記事
+asleep|眠って
+astronomy|天文学
+attention|注意
+available|利用できる
+beauty|美しさ
+behavior|ふるまい
+benefit|利益
+birth|誕生
+bloom|咲く
+breath|息
+broadcast|放送する
+campaign|運動
+candle|ろうそく
+cartoonist|漫画家
+cause|原因・引き起こす
+celebration|祝賀
+cell phone|携帯電話
+challenge|挑戦
+championship|選手権
+charity|慈善
+cheer|応援する
+chemical|化学の
+childhood|子ども時代
+citizen|市民
+classical|クラシックの
+climate|気候
+comfortable|快適な
+common|共通の・よくある
+competition|競争・大会
+complain|不満を言う
+concert hall|コンサートホール
+connect|つなぐ
+consider|よく考える
+contain|含む
+convenient|便利な
+conversation|会話
+courage|勇気
+cultural|文化の
+custom|習慣
+deliver|配達する
+depend|頼る
+describe|説明する
+destroy|破壊する
+develop|発達させる
+difference|ちがい
+disagree|反対する
+disease|病気
+documentary|ドキュメンタリー
+donate|寄付する
+earn|かせぐ
+economy|経済
+effect|効果
+elderly|年配の
+electric|電気の
+electronic|電子の
+employee|従業員
+enemy|敵
+entire|全体の
+equipment|設備
+eventually|結局
+exhibition|展示会
+expert|専門家
+explore|探検する
+express|表現する
+familiar|よく知られた
+farming|農業
+favor|親切な行為
+female|女性
+field trip|校外学習
+figure|人物・数字
+fit|合う
+flight attendant|客室乗務員
+float|浮かぶ
+flood|洪水
+fluently|流ちょうに
+focus|集中する
+fossil|化石
+founder|創立者
+fuel|燃料
+gain|得る
+generation|世代
+gift shop|みやげ物店
+global warming|地球温暖化
+graduate|卒業する
+grocery store|食料品店
+growth|成長
+guard|警備員
+hardly|ほとんど～ない
+harmful|有害な
+height|高さ
+heritage|遺産
+homestay|ホームステイ
+honor|名誉
+humid|むし暑い
+ideal|理想的な
+illness|病気
+image|イメージ
+importance|重要性
+increase|増える
+independent|独立した
+industry|産業
+influence|影響
+injure|けがをさせる
+instruction|指示
+intelligent|頭のよい
+introduction|紹介
+item|品物
+jewelry|宝石類
+knowledge|知識
+lack|不足
+lawyer|弁護士
+lecture|講義
+license|免許
+limit|制限
+local|地元の
+location|場所
+male|男性
+manner|作法
+medal|メダル
+method|方法
+mix|混ぜる
+musical|ミュージカル
+natural|自然の
+nearby|近くの
+noisy|うるさい
+none|だれも～ない
+nursery|保育園
+nutrition|栄養
+organize|計画する
+original|元の・独創的な
+overseas|海外の
+owner|持ち主
+passenger|乗客
+peaceful|平和な
+per|～につき
+performance|上演・演技
+period|期間
+personal|個人的な
+photographer|写真家
+plenty|たくさん
+popularity|人気
+population|人口
+positive|前向きな
+possible|可能な
+powerful|強力な
+prefer|～の方を好む
+pressure|圧力
+probably|たぶん
+product|製品
+professor|教授
+provide|提供する
+publish|出版する
+rare|珍しい
+recent|最近の
+recommend|すすめる
+reduce|減らす
+relative|親せき
+remove|取り除く
+rent|借りる
+request|頼む
+result|結果
+review|復習する
+rise|上がる
+role|役割
+safety|安全
+satisfied|満足した
+seafood|海産物
+section|部分
+select|選ぶ
+service|サービス
+shortage|不足
+skin|皮膚
+solar|太陽の
+source|源
+souvenir|おみやげ
+spicy|からい
+staff|職員
+standard|標準
+strength|強さ
+stress|ストレス
+style|様式
+success|成功
+suggest|提案する
+supply|供給する
+surface|表面
+technology|技術
+theme park|テーマパーク
+thick|厚い
+thin|うすい・やせた
+thousand|1,000
+traffic jam|交通渋滞
+translate|翻訳する
+transportation|交通機関
+treat|扱う
+trend|流行
+twin|ふたご
+unfortunately|残念ながら
+unusual|ふつうでない
+various|さまざまな
+victory|勝利
+wildlife|野生生物
+worried|心配して
+basket|かご
+beach volleyball|ビーチバレー
+bicycle|自転車
+cafe|喫茶店
+case|場合・箱
+cheerful|元気のよい
+clothing|衣類
+dancer|ダンサー
+designer|デザイナー
+dolphin show|イルカショー
+elementary|初歩の
+everyday|毎日の
+excuse|言い訳
+fantastic|すばらしい
+fishing|釣り
+flavor|味
+forever|永遠に
+garbage|ごみ
+grow up|成長する
+hairdresser|美容師
+helmet|ヘルメット
+hunter|狩人
+jogging|ジョギング
+kindergarten|幼稚園
+laptop|ノートパソコン
+latest|最新の
+lifeguard|救助員
+magic|魔法
+mountain climbing|登山
+nobody|だれも～ない
+pianist|ピアニスト
+plate|皿
+pleasant|楽しい
+politely|ていねいに
+quietly|静かに
+rainforest|熱帯雨林
+restroom|トイレ
+retire|引退する
+rocket|ロケット
+sailing|ヨット遊び
+shrine|神社
+skating|スケート
+slide|すべる
+smartphone|スマートフォン
+snowman|雪だるま
+somewhere|どこかで
+spaceship|宇宙船
+speaker|話し手
+stairs|階段
+stew|シチュー
+stomach|胃
+suit|スーツ
+surfing|サーフィン
+sweets|あまいもの
+team member|チームの一員
+teenager|10代の若者
+terrible|ひどい
+tie|ネクタイ・結ぶ
+trainer|トレーナー
+upstairs|上の階へ
+website|ウェブサイト
+weight|重さ
+wheelchair|車いす
+worse|より悪い
+worst|最も悪い`,
+  "準2級": `ability|能力
+advantage|利点
+recently|最近
 actual|実際の
 admire|称賛する
 advertise|宣伝する
 afford|余裕がある
-aim|目指す
-amount|量
-apply|申し込む
-argue|議論する
-arrange|手配する
-attention|注意
 author|著者
-available|利用できる
 aware|気づいて
-behavior|行動
-benefit|利益
 billion|10億
 blame|責める
-board|板・乗り込む
-broadcast|放送する
-cause|原因・引き起こす
-challenge|挑戦
-charity|慈善
-chemical|化学の
-citizen|市民
-climate|気候
 community|地域社会
-competition|競争
 concern|心配・関心
-consider|よく考える
-contain|含む
-convenient|便利な
 crop|作物
 current|現在の
 decrease|減少する
 definitely|確かに
-deliver|配達する
-depend|頼る
-describe|描写する
-destroy|破壊する
-disease|病気
-earn|稼ぐ
-economy|経済
-electric|電気の
 employ|雇う
 enable|可能にする
-entire|全体の
 exist|存在する
-expert|専門家
 extra|余分な
 factor|要因
 fee|料金
-figure|数字・人物
 forecast|予報
 former|以前の
-fuel|燃料
-gain|得る
-graduate|卒業する
 harm|害
 identify|特定する
-increase|増加する
-industry|産業
-injure|けがをさせる
-instrument|楽器・器具
 issue|問題
-limit|制限する
-method|方法
 negative|否定的な
 notice|気づく
 occur|起こる
-period|期間
-positive|肯定的な
 prevent|防ぐ
 private|個人の
 process|過程
 realize|気づく・実現する
-recommend|勧める
 refuse|断る
 regular|定期的な
 rely|頼る
-remove|取り除く
 replace|取り替える
 require|必要とする
 resource|資源
 response|反応
-result|結果
-rise|上がる
 separate|分ける
 species|（生物の）種
-supply|供給する
 survey|調査
-technology|技術
 upset|動揺した
 waste|むだにする
-absolutely|まったく・その通り
 access|利用・接続
 account|口座・説明
 accurate|正確な
 admit|認める
-advance|進歩
 agency|代理店
 agriculture|農業
 alarm|警報
 alien|宇宙人・外国の
 annoy|いらいらさせる
-anxious|心配して
-apologize|謝る
 appearance|外見
 appointment|予約・約束
 approach|近づく
-article|記事
 artificial|人工の
 attach|取り付ける
 attitude|態度
@@ -1660,7 +2282,6 @@ behave|ふるまう
 bend|曲げる
 beyond|～を越えて
 bitter|苦い
-bloom|咲く
 border|国境
 bother|悩ませる
 brand|銘柄
@@ -1675,31 +2296,21 @@ certainly|確かに
 chain|くさり・チェーン店
 charge|料金・充電する
 cheat|だます
-check|確認する
-childhood|子ども時代
 claim|主張する
-classical|古典的な
 client|顧客
 coal|石炭
 collection|収集
-comfortable|快適な
 commercial|コマーシャル
-common|共通の・よくある
 compete|競争する
 confuse|混乱させる
-connect|つなぐ
 continent|大陸
 contrast|対照
 cooperate|協力する
-costume|衣装
 cough|せき
-courage|勇気
 crash|衝突する
 crime|犯罪
 critical|重大な
 cruel|残酷な
-cultural|文化の
-custom|習慣
 deal with|対処する
 debate|討論
 define|定義する
@@ -1711,42 +2322,28 @@ detail|詳細
 device|装置
 diet|食事・ダイエット
 direct|直接の
-disagree|反対する
 display|展示する
 distant|遠い
-donate|寄付する
 due|予定で・期限で
 eager|熱心な
 efficient|効率的な
-elderly|年配の
 element|要素
 emotion|感情
-employee|従業員
-enemy|敵
 engine|エンジン
 enormous|巨大な
 entertain|楽しませる
 error|誤り
 essay|小論文
 establish|設立する
-eventually|最終的に
 exact|正確な
 examine|調べる
-exhibition|展示会
-explore|探検する
 export|輸出する
-express|表現する
 extinct|絶滅した
 fake|偽物の
-familiar|よく知られた
 fat|脂肪
 feature|特徴
-female|女性の
 fiction|小説・作り話
 financial|金融の
-flavor|風味
-flood|洪水
-focus|集中する
 force|強制する・力
 fortunately|幸運にも
 found|設立する
@@ -1754,76 +2351,50 @@ frankly|率直に
 freedom|自由
 frequently|頻繁に
 gene|遺伝子
-generation|世代
 grain|穀物
 gradually|徐々に
-guard|警備員
 guilty|有罪の
-hardly|ほとんど～ない
 harvest|収穫
 hire|雇う
-honor|名誉
 household|家庭
-ideal|理想的な
 ignore|無視する
-illness|病気
-image|印象・画像
 import|輸入する
 impress|感動させる
 income|収入
-independent|独立した
 individual|個人
 inform|知らせる
 ingredient|材料
 inspire|奮い立たせる
 install|設置する
-intelligent|知的な
 invest|投資する
-item|品目
 journalist|記者
-lack|不足
 laboratory|実験室
-latest|最新の
-lecture|講義
-license|免許
-male|男性の
 manage|何とかする・管理する
-manner|方法・作法
 measure|測る
 medical|医療の
 mention|言及する
 mental|精神の
 mild|穏やかな
 military|軍の
-mix|混ぜる
 mood|気分
 muscle|筋肉
 narrow|狭い
 native|母国の
 nearly|ほとんど
-nutrition|栄養
 obey|従う
 ordinary|普通の
-organize|組織する
 origin|起源
 otherwise|さもなければ
 oxygen|酸素
 participate|参加する
-passenger|乗客
 permit|許可する
 physical|身体の
-plenty|たくさん
-population|人口
 predict|予測する
-prefer|～の方を好む
-pressure|圧力
-probably|たぶん
 profit|利益
 progress|進歩
 properly|適切に
 purchase|購入する
 rapid|急速な
-rare|珍しい
 rate|割合
 raw|生の
 recognize|認識する
@@ -1831,36 +2402,28 @@ recover|回復する
 region|地域
 relationship|関係
 religion|宗教
-rent|借りる・賃料
 represent|代表する
-request|要求
-retire|退職する
 reward|報酬
 risk|危険
-role|役割
 route|道筋
 sample|見本
 satisfy|満足させる
 scene|場面
 scholarship|奨学金
 search|探す
-section|部分
 security|安全
 seek|探し求める
 sensitive|敏感な
 serve|（食事を）出す・仕える
-shortage|不足
 signal|信号
 site|場所・サイト
 slightly|わずかに
-source|源
 spirit|精神
 stable|安定した
 strict|厳しい
 structure|構造
 suffer|苦しむ
 suitable|適した
-surface|表面
 surround|囲む
 target|目標
 task|仕事・課題
@@ -1869,8 +2432,6 @@ theory|理論
 threat|脅威
 tiny|ちっぽけな
 transport|輸送する
-treat|扱う・治療する
-trend|傾向
 typical|典型的な
 unless|～でない限り
 valuable|貴重な
@@ -1879,7 +2440,6 @@ victim|犠牲者
 violent|暴力的な
 wealth|富
 weigh|重さがある
-wildlife|野生生物
 worldwide|世界的な
 absence|不在・欠席
 academy|学園
@@ -1894,22 +2454,18 @@ adjust|調整する
 admission|入場・入学
 adopt|採用する・養子にする
 advanced|進んだ
-affect|影響する
 aid|援助
 aircraft|航空機
 alike|似ている
 amazed|驚いた
 ancestor|先祖
-anniversary|記念日
 announcement|発表
 annual|毎年の
 apparently|どうやら
 appeal|訴える
 approve|承認する
-arrest|逮捕する
 assist|手伝う
 assume|思い込む
-athlete|運動選手
 atmosphere|雰囲気・大気
 attempt|試みる
 attractive|魅力的な
@@ -1920,7 +2476,6 @@ baggage|手荷物
 ban|禁止する
 bargain|お買い得品
 beat|打つ・負かす
-beauty|美しさ
 besides|そのうえ
 bet|賭ける
 bless|祝福する
@@ -1931,13 +2486,10 @@ breed|繁殖させる
 bubble|泡
 bury|埋める
 calculate|計算する
-campaign|運動・キャンペーン
-candle|ろうそく
 capacity|容量・能力
 carefully|注意深く
 category|部類
 chat|おしゃべりする
-cheer|応援する
 circumstance|状況
 clinic|診療所
 clue|手がかり
@@ -1989,7 +2541,6 @@ dialogue|対話
 digital|デジタルの
 disabled|障がいのある
 disappoint|失望させる
-discount|割引
 distribute|配る
 divide|分ける
 domestic|国内の
@@ -2025,7 +2576,6 @@ fiber|繊維
 finance|財政
 firm|会社・かたい
 flexible|柔軟な
-fossil|化石
 frame|枠
 fund|資金
 gender|性別
@@ -2039,7 +2589,6 @@ guideline|指針
 habitat|生息地
 handy|便利な
 headquarters|本社
-heritage|遺産
 hesitate|ためらう
 highlight|強調する
 horizon|地平線
@@ -2056,7 +2605,6 @@ injury|けが
 innocent|無罪の・無邪気な
 insist|主張する
 instance|例
-instruction|指示
 insurance|保険
 intend|意図する
 investigate|調査する
@@ -2098,7 +2646,6 @@ opportunity|機会
 option|選択肢
 organic|有機の
 outdoor|屋外の
-overseas|海外へ
 owe|借りがある
 pace|速度
 pack|詰める
@@ -2128,7 +2675,6 @@ proof|証拠
 proper|適切な
 property|財産
 propose|提案する
-publish|出版する
 punish|罰する
 quantity|量
 range|範囲
@@ -2164,13 +2710,10 @@ shrink|縮む
 sight|視力・光景
 signature|署名
 slip|すべる
-solar|太陽の
 sophisticated|洗練された
 spill|こぼす
 split|分ける
 sponsor|後援者
-staff|職員
-standard|基準
 statement|声明
 status|地位
 steady|着実な
@@ -2225,33 +2768,161 @@ whatever|何でも
 widely|広く
 willing|進んで～する
 wisdom|知恵
-yield|生み出す`,
-  "2級": `abandon|放棄する
+yield|生み出す
+abuse|乱用
+accent|なまり
+accountant|会計士
+acid|酸
+addiction|中毒
+affair|事柄
+agreement|合意
+alcohol|アルコール
+alternative|代わりの
+amateur|アマチュア
+ambulance|救急車
+analyze|分析する
+angle|角度
 anxiety|不安
+apology|謝罪
+appetite|食欲
+applicant|応募者
+arrival|到着
+artificial intelligence|人工知能
+aspect|側面
+assignment|課題
+assistant|助手
+astronomer|天文学者
+atom|原子
+authority|権威
+autograph|サイン
+awful|ひどい
+backyard|裏庭
+biography|伝記
+biology|生物学
+bleed|出血する
+boarding|搭乗
+bore|退屈させる
+botanical garden|植物園
+bow|おじぎする
+brilliant|すばらしい
+brochure|パンフレット
+bulletin board|掲示板
+bump|ぶつかる
+bush|やぶ
+cabin|小屋
+cage|おり
+calorie|カロリー
+campus|キャンパス
+carbon dioxide|二酸化炭素
+cashier|レジ係
+cast|配役
+casual|ふだんの
+cattle|牛
+cave|洞窟
+certificate|証明書
+characteristic|特徴
+checkout|会計
+cheerleader|チアリーダー
+chemist|化学者
+chimpanzee|チンパンジー
+chip|かけら
+choir|合唱団
+civil|市民の
+climber|登山者
+closet|クローゼット
+colleague|同僚
+column|コラム
+commute|通勤する
+confident|自信のある
+congratulate|祝う
+conservation|保護
+contact lens|コンタクトレンズ
+contrary|反対の
+cooperation|協力
+council|議会
+coupon|クーポン
+courier|宅配業者
+cuisine|料理
+currency|通貨
+curtain|カーテン
+cushion|クッション
+debt|借金
+defend|守る
+delivery|配達
+dental|歯の
+deny|否定する
+depart|出発する
+depth|深さ
+digest|消化する
+diploma|卒業証書
+director|監督
+disaster|災害
+dislike|嫌う
+document|書類
+drought|干ばつ
+eco-friendly|環境にやさしい
+effective|効果的な
+election|選挙
+electronics|電子機器
+engineering|工学
+entertainment|娯楽
+entry|参加
+erase|消す
+evidence|証拠
+exhaust|排気ガス
+exhibit|展示する
+existence|存在
+expectation|期待
+experiment|実験
+facial|顔の
+faint|かすかな
+fare|運賃
+fitness|健康
+flu|インフルエンザ
+fortune|財産・運
+frequent|頻繁な
+frightened|おびえた
+frozen|凍った
+fur|毛皮
+garage|車庫
+geography|地理
+gravity|重力
+grocery|食料品
+harbor|港
+headphones|ヘッドホン
+heal|治る
+heater|暖房器具
+helicopter|ヘリコプター
+honesty|正直
+humor|ユーモア
+illustration|さし絵
+imagination|想像力
+inner|内側の
+instant|即席の
+intelligence|知能
+interior|内部
+invitation|招待状
+jail|刑務所
+jewel|宝石`,
+  "2級": `abandon|放棄する
 apparent|明らかな
 capable|能力がある
 consume|消費する
 crucial|極めて重要な
 decline|減少する・断る
 eliminate|取り除く
-evidence|証拠
 generate|生み出す
 maintain|維持する
 obtain|得る
 reliable|信頼できる
 significant|重要な・著しい
 urge|強く促す
-abuse|乱用
 academic|学問の
 acquire|習得する
 adequate|十分な
 advocate|主張する
 aggressive|攻撃的な
-alternative|代わりの
-analyze|分析する
 arise|生じる
-aspect|側面
-authority|権威・当局
 barrier|障壁
 behalf|代わり・利益
 bias|偏見
@@ -2259,26 +2930,21 @@ burden|負担
 candidate|候補者
 cease|やめる
 cite|引用する
-colleague|同僚
 compensate|補償する
 component|部品・構成要素
 comprehensive|包括的な
-conservation|保護
 considerable|かなりの
 constant|絶えない
 controversy|論争
 deliberately|わざと
-deny|否定する
 diminish|減らす
 discipline|規律
 dispose|処分する
 distinguish|区別する
 diverse|多様な
 dominate|支配する
-drought|干ばつ
 emerge|現れる
 exaggerate|誇張する
-exhaust|使い果たす
 explicit|明白な
 exploit|利用する
 fundamental|基本的な
@@ -2339,18 +3005,14 @@ awkward|気まずい
 bankrupt|破産した
 beneficial|有益な
 breakthrough|大発見
-brilliant|見事な
-casual|気軽な
 cautious|用心深い
 chronic|慢性の
 civilization|文明
 clarify|明確にする
-commute|通勤する
 compatible|互換性のある
 complicated|複雑な
 comply|従う
 confess|告白する
-confident|自信がある
 confirm|確認する
 confront|立ち向かう
 consent|同意
@@ -2369,9 +3031,7 @@ deprive|奪う
 derive|由来する
 despite|～にもかかわらず
 devote|ささげる
-digest|消化する
 dimension|次元・寸法
-disaster|災害
 disorder|障害・混乱
 dispute|論争
 disturb|邪魔する
@@ -2387,11 +3047,9 @@ enforce|施行する
 enroll|登録する
 entitle|権利を与える
 equivalent|同等の
-erase|消す
 essential|不可欠な
 excessive|過度の
 exclude|除外する
-exhibit|展示する
 expose|さらす
 extinction|絶滅
 fatigue|疲労
@@ -2404,7 +3062,6 @@ function|機能
 grant|与える・補助金
 grasp|つかむ・理解する
 hazard|危険
-humid|湿気の多い
 identical|同一の
 illustrate|説明する
 immigrant|移民
@@ -2497,8 +3154,6 @@ abolish|廃止する
 absurd|ばかげた
 accelerate|加速する
 accessible|利用しやすい
-accountant|会計士
-addiction|中毒
 administer|管理する
 admiration|称賛
 adolescent|青年期の
@@ -2512,8 +3167,6 @@ ally|同盟国
 ambiguous|あいまいな
 amend|修正する
 anonymous|匿名の
-apology|謝罪
-applicant|応募者
 appreciation|感謝・理解
 arbitrary|任意の
 archaeology|考古学
@@ -2523,14 +3176,12 @@ aspire|熱望する
 assembly|集会・組み立て
 assurance|保証
 astonish|驚かせる
-astronaut|宇宙飛行士
 attendance|出席
 attribute|～のせいにする
 authentic|本物の
 autonomous|自律した
 awareness|意識
 beforehand|前もって
-biology|生物学
 blossom|花
 bold|大胆な
 breakdown|故障・内訳
@@ -2539,17 +3190,10 @@ bulk|大部分
 bully|いじめる
 bureau|局
 calculation|計算
-calorie|カロリー
 capability|能力
-carbon dioxide|二酸化炭素
 casualty|死傷者
-cattle|牛
-certificate|証明書
-characteristic|特徴
 charitable|慈善の
-chemist|化学者
 cholesterol|コレステロール
-civil|市民の
 clarity|明快さ
 classify|分類する
 coincidence|偶然の一致
@@ -2585,7 +3229,6 @@ courageous|勇敢な
 coverage|報道
 credible|信頼できる
 crude|粗末な・原油の
-cuisine|料理
 curb|抑制する
 curriculum|教育課程
 cyber|サイバーの
@@ -2595,7 +3238,6 @@ deceive|だます
 decent|まともな
 deduct|差し引く
 defect|欠陥
-defend|守る
 deforestation|森林破壊
 delete|削除する
 deliberate|意図的な
@@ -2631,7 +3273,6 @@ duplicate|複製する
 dynamic|活動的な
 ecosystem|生態系
 editorial|社説
-electronic|電子の
 elegant|上品な
 embarrass|恥ずかしい思いをさせる
 emigrate|移住する
@@ -2678,7 +3319,6 @@ gadget|小型機器
 gallery|画廊
 glacier|氷河
 gratitude|感謝
-grocery|食料品
 gross|総計の
 guilt|罪悪感
 harsh|厳しい
@@ -2931,6 +3571,322 @@ const WORD_LIST = Object.fromEntries(
 );
 </script>
 <script>
+// 単語の例文データ（tools/merge_examples.py で追加）
+// キーは英単語（小文字）、値は [英語の例文, 日本語訳]
+const EXAMPLES = {
+  "afternoon": ["I play tennis in the afternoon.", "私は午後にテニスをします。"],
+  "animal": ["What animal do you like?", "どんな動物が好きですか。"],
+  "answer": ["Please answer the question.", "質問に答えてください。"],
+  "apple": ["I eat an apple every morning.", "私は毎朝りんごを食べます。"],
+  "apron": ["My mother is wearing an apron.", "母はエプロンをつけています。"],
+  "arm": ["He broke his arm.", "彼は腕の骨を折りました。"],
+  "aunt": ["My aunt lives in Kyoto.", "私のおばは京都に住んでいます。"],
+  "baby": ["The baby is sleeping.", "赤ちゃんが眠っています。"],
+  "bag": ["This is my bag.", "これは私のかばんです。"],
+  "ball": ["The boy is kicking a ball.", "男の子がボールをけっています。"],
+  "banana": ["I eat a banana every morning.", "私は毎朝バナナを食べます。"],
+  "bank": ["The bank is next to the post office.", "銀行は郵便局のとなりです。"],
+  "baseball": ["Do you like baseball?", "野球は好きですか。"],
+  "basketball": ["He is on the basketball team.", "彼はバスケットボール部に入っています。"],
+  "bath": ["I take a bath every night.", "私は毎晩お風呂に入ります。"],
+  "beach": ["We played on the beach.", "私たちは浜辺で遊びました。"],
+  "bear": ["I saw a bear at the zoo.", "動物園でクマを見ました。"],
+  "beautiful": ["The sunset is beautiful.", "夕日が美しい。"],
+  "bed": ["I go to bed at ten.", "私は10時に寝ます。"],
+  "big": ["That is a big dog.", "あれは大きな犬です。"],
+  "bike": ["I go to the park by bike.", "私は自転車で公園へ行きます。"],
+  "bird": ["A bird is singing in the tree.", "木の上で鳥が鳴いています。"],
+  "birthday": ["Happy birthday!", "お誕生日おめでとう！"],
+  "black": ["I have a black cat.", "私は黒いネコを飼っています。"],
+  "blue": ["The sky is blue.", "空は青い。"],
+  "boat": ["We went fishing by boat.", "私たちはボートで釣りに行きました。"],
+  "body": ["Exercise is good for your body.", "運動は体によい。"],
+  "book": ["This book is very interesting.", "この本はとてもおもしろい。"],
+  "bookstore": ["I bought this book at the bookstore.", "この本は本屋で買いました。"],
+  "bottle": ["I have a bottle of water.", "私は水を1本持っています。"],
+  "bowl": ["I ate a bowl of rice.", "ごはんを1杯食べました。"],
+  "box": ["What is in the box?", "箱の中には何がありますか。"],
+  "boy": ["That boy is my cousin.", "あの男の子は私のいとこです。"],
+  "bread": ["I eat bread for breakfast.", "私は朝食にパンを食べます。"],
+  "breakfast": ["What do you eat for breakfast?", "朝食に何を食べますか。"],
+  "brother": ["My brother plays baseball.", "私の兄は野球をします。"],
+  "brown": ["He has brown eyes.", "彼は茶色の目をしています。"],
+  "brush": ["I brush my teeth after meals.", "私は食後に歯をみがきます。"],
+  "bus": ["The bus is coming.", "バスが来ます。"],
+  "buy": ["I want to buy a new bag.", "新しいかばんを買いたい。"],
+  "cake": ["My mother made a cake.", "母がケーキを作りました。"],
+  "calendar": ["There is a calendar on the wall.", "かべにカレンダーがあります。"],
+  "camera": ["This camera is new.", "このカメラは新しい。"],
+  "cap": ["He is wearing a blue cap.", "彼は青い帽子をかぶっています。"],
+  "car": ["My father washes his car on Sunday.", "父は日曜日に車を洗います。"],
+  "cards": ["Let's play cards.", "トランプをしよう。"],
+  "carrot": ["Rabbits like carrots.", "ウサギはニンジンが好きです。"],
+  "cat": ["My cat is sleeping on the sofa.", "私のネコはソファで寝ています。"],
+  "chair": ["Please sit on this chair.", "このいすにすわってください。"],
+  "chicken": ["I like chicken curry.", "私はチキンカレーが好きです。"],
+  "child": ["The child is playing in the garden.", "その子どもは庭で遊んでいます。"],
+  "chocolate": ["I love chocolate.", "私はチョコレートが大好きです。"],
+  "city": ["Tokyo is a big city.", "東京は大きな都市です。"],
+  "class": ["We have six classes today.", "今日は授業が6時間あります。"],
+  "clean": ["I clean my room on Sunday.", "私は日曜日に部屋をそうじします。"],
+  "clock": ["The clock is on the wall.", "時計はかべにかかっています。"],
+  "close": ["Please close the window.", "窓を閉めてください。"],
+  "club": ["I am in the music club.", "私は音楽部に入っています。"],
+  "coat": ["It's cold. Wear your coat.", "寒いよ。コートを着て。"],
+  "coffee": ["My father drinks coffee.", "父はコーヒーを飲みます。"],
+  "cold": ["It is cold today.", "今日は寒い。"],
+  "color": ["What color do you like?", "何色が好きですか。"],
+  "come": ["Please come to my house.", "私の家に来てください。"],
+  "comic": ["I like reading comics.", "私はマンガを読むのが好きです。"],
+  "computer": ["I use a computer at home.", "私は家でコンピューターを使います。"],
+  "cook": ["My father cooks dinner on Sunday.", "父は日曜日に夕食を作ります。"],
+  "cookie": ["My sister made cookies.", "妹がクッキーを作りました。"],
+  "cool": ["It is cool today.", "今日はすずしい。"],
+  "country": ["Japan is a beautiful country.", "日本は美しい国です。"],
+  "cow": ["There are many cows on the farm.", "その農場には牛がたくさんいます。"],
+  "cup": ["I want a cup of tea.", "お茶が1杯ほしい。"],
+  "cute": ["Your dog is very cute.", "あなたの犬はとてもかわいい。"],
+  "dad": ["My dad is a cook.", "私のお父さんは料理人です。"],
+  "dance": ["She likes to dance.", "彼女は踊るのが好きです。"],
+  "date": ["What is the date today?", "今日は何日ですか。"],
+  "daughter": ["They have a daughter.", "彼らには娘が1人います。"],
+  "day": ["Have a nice day!", "よい一日を！"],
+  "desk": ["My notebook is on the desk.", "私のノートは机の上にあります。"],
+  "dinner": ["We eat dinner at seven.", "私たちは7時に夕食を食べます。"],
+  "doctor": ["I want to be a doctor.", "私は医者になりたい。"],
+  "dog": ["I walk my dog in the park.", "私は公園で犬を散歩させます。"],
+  "doll": ["This doll is very old.", "この人形はとても古い。"],
+  "dolphin": ["Dolphins are smart animals.", "イルカはかしこい動物です。"],
+  "door": ["Please close the door.", "ドアを閉めてください。"],
+  "draw": ["I like to draw pictures.", "私は絵を描くのが好きです。"],
+  "drink": ["I drink milk every morning.", "私は毎朝牛乳を飲みます。"],
+  "easy": ["This question is easy.", "この問題は簡単です。"],
+  "eat": ["We eat lunch at school.", "私たちは学校で昼食を食べます。"],
+  "egg": ["I eat an egg for breakfast.", "朝食にたまごを食べます。"],
+  "elephant": ["Elephants are very big.", "ゾウはとても大きい。"],
+  "english": ["I like English.", "私は英語が好きです。"],
+  "eraser": ["Can I borrow your eraser?", "消しゴムを借りてもいいですか。"],
+  "evening": ["I do my homework in the evening.", "私は夕方に宿題をします。"],
+  "eye": ["She has big eyes.", "彼女は目が大きい。"],
+  "face": ["Wash your face.", "顔を洗いなさい。"],
+  "fall": ["The leaves are red in fall.", "秋には葉が赤くなります。"],
+  "family": ["There are four people in my family.", "私の家族は4人です。"],
+  "farm": ["My uncle has a farm.", "おじは農場を持っています。"],
+  "fast": ["That car is very fast.", "あの車はとても速い。"],
+  "father": ["My father is a doctor.", "私の父は医者です。"],
+  "favorite": ["What is your favorite food?", "あなたのお気に入りの食べ物は何ですか。"],
+  "fine": ["I'm fine, thank you.", "元気です、ありがとう。"],
+  "fish": ["I like fish.", "私は魚が好きです。"],
+  "floor": ["The book is on the floor.", "本が床の上にあります。"],
+  "flower": ["These flowers are beautiful.", "これらの花は美しい。"],
+  "fly": ["Birds can fly.", "鳥は飛ぶことができます。"],
+  "food": ["What food do you like?", "どんな食べ物が好きですか。"],
+  "foot": ["I go to school on foot.", "私は歩いて学校へ行きます。"],
+  "fork": ["Please use a fork.", "フォークを使ってください。"],
+  "friday": ["See you on Friday.", "金曜日に会おう。"],
+  "friend": ["Ken is my best friend.", "ケンは私の親友です。"],
+  "fruit": ["I like fruit very much.", "私は果物が大好きです。"],
+  "game": ["We won the game.", "私たちは試合に勝ちました。"],
+  "garden": ["There are many flowers in the garden.", "庭にたくさんの花があります。"],
+  "get": ["I get up at six.", "私は6時に起きます。"],
+  "girl": ["That girl is my sister.", "あの女の子は私の姉です。"],
+  "give": ["Give me the ball, please.", "ボールをください。"],
+  "glass": ["I drank a glass of milk.", "牛乳を1杯飲みました。"],
+  "glove": ["I lost my gloves.", "手袋をなくしました。"],
+  "go": ["I go to school at eight.", "私は8時に学校へ行きます。"],
+  "good": ["This is a good book.", "これはよい本です。"],
+  "grandmother": ["My grandmother is seventy.", "祖母は70歳です。"],
+  "grape": ["I like grapes.", "私はブドウが好きです。"],
+  "green": ["I have a green bag.", "私は緑のかばんを持っています。"],
+  "guitar": ["My brother plays the guitar.", "兄はギターを弾きます。"],
+  "hair": ["She has short hair.", "彼女は髪が短い。"],
+  "hand": ["Wash your hands.", "手を洗いなさい。"],
+  "happy": ["I am happy today.", "私は今日、幸せです。"],
+  "hat": ["He is wearing a hat.", "彼は帽子をかぶっています。"],
+  "have": ["I have two brothers.", "私には兄弟が2人います。"],
+  "head": ["My head hurts.", "頭が痛い。"],
+  "hear": ["Can you hear me?", "私の声が聞こえますか。"],
+  "help": ["Can you help me?", "手伝ってくれますか。"],
+  "here": ["Come here, please.", "こちらへ来てください。"],
+  "home": ["I am at home now.", "私は今、家にいます。"],
+  "homework": ["I have a lot of homework today.", "今日は宿題がたくさんあります。"],
+  "horse": ["He can ride a horse.", "彼は馬に乗れます。"],
+  "hot": ["It is hot today.", "今日は暑い。"],
+  "hour": ["I study for an hour every day.", "私は毎日1時間勉強します。"],
+  "house": ["My house is near the station.", "私の家は駅の近くにあります。"],
+  "hungry": ["I am hungry.", "おなかがすきました。"],
+  "ice": ["Ice is cold.", "氷は冷たい。"],
+  "jacket": ["This jacket is warm.", "この上着は暖かい。"],
+  "juice": ["I want some orange juice.", "オレンジジュースがほしい。"],
+  "jump": ["The cat jumped on the table.", "ネコがテーブルに飛び乗りました。"],
+  "key": ["Where is my key?", "私のかぎはどこ？"],
+  "kitchen": ["My mother is in the kitchen.", "母は台所にいます。"],
+  "know": ["I know that boy.", "私はあの男の子を知っています。"],
+  "lemon": ["I put lemon in my tea.", "紅茶にレモンを入れます。"],
+  "letter": ["I wrote a letter to my friend.", "友だちに手紙を書きました。"],
+  "library": ["I study in the library.", "私は図書館で勉強します。"],
+  "like": ["I like cats.", "私はネコが好きです。"],
+  "lion": ["The lion is sleeping.", "ライオンが眠っています。"],
+  "listen": ["Listen to me, please.", "私の話を聞いてください。"],
+  "little": ["I have a little sister.", "私には妹がいます。"],
+  "live": ["I live in Osaka.", "私は大阪に住んでいます。"],
+  "long": ["She has long hair.", "彼女は髪が長い。"],
+  "look": ["Look at this picture.", "この写真を見て。"],
+  "lunch": ["Let's have lunch.", "昼食を食べよう。"],
+  "make": ["I make breakfast every day.", "私は毎日朝食を作ります。"],
+  "map": ["Look at this map.", "この地図を見て。"],
+  "math": ["Math is my favorite subject.", "数学は私の好きな教科です。"],
+  "meat": ["I don't eat much meat.", "私は肉をあまり食べません。"],
+  "milk": ["I drink milk.", "私は牛乳を飲みます。"],
+  "monday": ["I have a piano lesson on Monday.", "月曜日にピアノのレッスンがあります。"],
+  "month": ["I visit my grandparents every month.", "私は毎月祖父母を訪ねます。"],
+  "moon": ["The moon is beautiful tonight.", "今夜は月がきれいです。"],
+  "morning": ["I get up early in the morning.", "私は朝早く起きます。"],
+  "mother": ["My mother is a nurse.", "私の母は看護師です。"],
+  "mountain": ["We climbed a mountain.", "私たちは山に登りました。"],
+  "mouth": ["Open your mouth.", "口を開けて。"],
+  "movie": ["Let's watch a movie.", "映画を見よう。"],
+  "music": ["I like music very much.", "私は音楽が大好きです。"],
+  "name": ["What is your name?", "あなたの名前は何ですか。"],
+  "new": ["I have a new bike.", "私は新しい自転車を持っています。"],
+  "newspaper": ["My grandfather reads the newspaper.", "祖父は新聞を読みます。"],
+  "nice": ["Nice to meet you.", "はじめまして。"],
+  "night": ["I watch TV at night.", "私は夜にテレビを見ます。"],
+  "nose": ["Elephants have long noses.", "ゾウは鼻が長い。"],
+  "notebook": ["This is my notebook.", "これは私のノートです。"],
+  "nurse": ["My aunt is a nurse.", "おばは看護師です。"],
+  "old": ["This temple is very old.", "この寺はとても古い。"],
+  "open": ["The shop opens at ten.", "その店は10時に開きます。"],
+  "orange": ["I want an orange.", "オレンジがほしい。"],
+  "page": ["Open your books to page ten.", "教科書の10ページを開いて。"],
+  "paper": ["I need some paper.", "紙が少し必要です。"],
+  "park": ["Let's go to the park.", "公園へ行こう。"],
+  "party": ["We had a party last night.", "昨夜パーティーをしました。"],
+  "peach": ["This peach is sweet.", "このモモはあまい。"],
+  "pen": ["May I use your pen?", "あなたのペンを使ってもいいですか。"],
+  "pencil": ["I have three pencils.", "私はえんぴつを3本持っています。"],
+  "phone": ["I talked with her on the phone.", "彼女と電話で話しました。"],
+  "piano": ["She plays the piano well.", "彼女はピアノを上手に弾きます。"],
+  "picture": ["Look at this picture.", "この絵を見て。"],
+  "pilot": ["He wants to be a pilot.", "彼はパイロットになりたい。"],
+  "pink": ["She has a pink bag.", "彼女はピンクのかばんを持っています。"],
+  "pizza": ["Let's eat pizza for lunch.", "昼食にピザを食べよう。"],
+  "plane": ["I went to Okinawa by plane.", "飛行機で沖縄へ行きました。"],
+  "play": ["Let's play tennis after school.", "放課後テニスをしよう。"],
+  "pool": ["We swim in the pool in summer.", "夏はプールで泳ぎます。"],
+  "post office": ["Where is the post office?", "郵便局はどこですか。"],
+  "potato": ["I like potato salad.", "私はポテトサラダが好きです。"],
+  "put": ["Put your bag here.", "かばんをここに置いて。"],
+  "question": ["May I ask a question?", "質問してもいいですか。"],
+  "quiz": ["We had a quiz in math class.", "数学の授業で小テストがありました。"],
+  "rabbit": ["The rabbit has long ears.", "ウサギは耳が長い。"],
+  "racket": ["This is my new tennis racket.", "これは私の新しいテニスラケットです。"],
+  "radio": ["My grandfather listens to the radio.", "祖父はラジオを聞きます。"],
+  "rain": ["We had a lot of rain today.", "今日は雨がたくさん降りました。"],
+  "rainy": ["It is rainy today.", "今日は雨です。"],
+  "read": ["My father reads the newspaper every morning.", "父は毎朝新聞を読みます。"],
+  "red": ["I like red apples.", "私は赤いりんごが好きです。"],
+  "rice": ["We eat rice every day.", "私たちは毎日ごはんを食べます。"],
+  "ride": ["Can you ride a bike?", "自転車に乗れますか。"],
+  "river": ["We swam in the river.", "私たちは川で泳ぎました。"],
+  "room": ["This is my room.", "ここは私の部屋です。"],
+  "ruler": ["I need a ruler.", "定規が必要です。"],
+  "run": ["He runs fast.", "彼は速く走ります。"],
+  "salad": ["I made a salad.", "私はサラダを作りました。"],
+  "saturday": ["I go shopping on Saturday.", "私は土曜日に買い物に行きます。"],
+  "say": ["What did you say?", "何と言いましたか。"],
+  "school": ["I go to school by bus.", "私はバスで学校へ行きます。"],
+  "science": ["I like science.", "私は理科が好きです。"],
+  "sea": ["I like swimming in the sea.", "私は海で泳ぐのが好きです。"],
+  "see": ["I can see Mt. Fuji from here.", "ここから富士山が見えます。"],
+  "shirt": ["He is wearing a white shirt.", "彼は白いシャツを着ています。"],
+  "shoe": ["These shoes are new.", "このくつは新しい。"],
+  "shop": ["This shop sells shoes.", "この店はくつを売っています。"],
+  "short": ["My hair is short.", "私の髪は短い。"],
+  "sing": ["Let's sing a song.", "歌を歌おう。"],
+  "sister": ["My sister is ten years old.", "私の妹は10歳です。"],
+  "sit": ["Please sit down.", "すわってください。"],
+  "skate": ["We skate in winter.", "私たちは冬にスケートをします。"],
+  "ski": ["I ski in Nagano every winter.", "私は毎年冬に長野でスキーをします。"],
+  "sky": ["The sky is clear today.", "今日は空が晴れわたっています。"],
+  "sleep": ["I sleep eight hours every night.", "私は毎晩8時間眠ります。"],
+  "small": ["My room is small.", "私の部屋は小さい。"],
+  "snow": ["There is a lot of snow in Hokkaido.", "北海道には雪がたくさんあります。"],
+  "snowy": ["It was snowy yesterday.", "昨日は雪でした。"],
+  "soccer": ["We play soccer after school.", "私たちは放課後サッカーをします。"],
+  "sock": ["I need new socks.", "新しいくつしたが必要です。"],
+  "son": ["Their son is a pilot.", "彼らの息子はパイロットです。"],
+  "song": ["This is my favorite song.", "これは私のお気に入りの歌です。"],
+  "soup": ["This soup is hot.", "このスープは熱い。"],
+  "speak": ["Do you speak English?", "あなたは英語を話しますか。"],
+  "spoon": ["Eat the soup with a spoon.", "スープはスプーンで飲んで。"],
+  "spring": ["Cherry blossoms are beautiful in spring.", "春には桜がきれいです。"],
+  "stamp": ["I collect stamps.", "私は切手を集めています。"],
+  "stand": ["Please stand up.", "立ってください。"],
+  "star": ["We can see many stars tonight.", "今夜はたくさんの星が見えます。"],
+  "station": ["Let's meet at the station.", "駅で会いましょう。"],
+  "stop": ["Stop talking, please.", "話すのをやめてください。"],
+  "store": ["The store opens at nine.", "その店は9時に開きます。"],
+  "strawberry": ["I like strawberry jam.", "私はイチゴジャムが好きです。"],
+  "street": ["There are many shops on this street.", "この通りにはたくさんの店があります。"],
+  "student": ["I am a junior high school student.", "私は中学生です。"],
+  "study": ["I study English every day.", "私は毎日英語を勉強します。"],
+  "sugar": ["Do you want sugar in your coffee?", "コーヒーに砂糖を入れますか。"],
+  "summer": ["We go to the sea in summer.", "夏には海へ行きます。"],
+  "sunday": ["I go to church on Sunday.", "私は日曜日に教会へ行きます。"],
+  "sunny": ["It is sunny today.", "今日は晴れています。"],
+  "sweater": ["This sweater is warm.", "このセーターは暖かい。"],
+  "swim": ["Can you swim?", "あなたは泳げますか。"],
+  "swimming": ["I like swimming.", "私は水泳が好きです。"],
+  "t-shirt": ["I bought a T-shirt.", "Tシャツを買いました。"],
+  "table": ["The cake is on the table.", "ケーキはテーブルの上にあります。"],
+  "talk": ["Let's talk about our summer vacation.", "夏休みについて話そう。"],
+  "tall": ["My father is tall.", "父は背が高い。"],
+  "tea": ["Would you like some tea?", "お茶はいかがですか。"],
+  "teacher": ["Ms. Sato is our English teacher.", "佐藤先生は私たちの英語の先生です。"],
+  "telephone": ["The telephone is ringing.", "電話が鳴っています。"],
+  "tennis": ["I play tennis on Saturday.", "私は土曜日にテニスをします。"],
+  "thursday": ["We have P.E. on Thursday.", "木曜日に体育があります。"],
+  "tiger": ["Tigers are strong.", "トラは強い。"],
+  "time": ["What time is it now?", "今何時ですか。"],
+  "today": ["What day is it today?", "今日は何曜日ですか。"],
+  "tomorrow": ["See you tomorrow.", "また明日。"],
+  "town": ["My town is small.", "私の町は小さい。"],
+  "toy": ["The child is playing with a toy.", "その子はおもちゃで遊んでいます。"],
+  "train": ["I go to school by train.", "私は電車で学校へ行きます。"],
+  "tree": ["There is a big tree in the park.", "公園に大きな木があります。"],
+  "tuesday": ["I have a piano lesson on Tuesday.", "火曜日にピアノのレッスンがあります。"],
+  "uncle": ["My uncle lives in Canada.", "おじはカナダに住んでいます。"],
+  "under": ["The cat is under the table.", "ネコはテーブルの下にいます。"],
+  "use": ["Can I use your phone?", "あなたの電話を使ってもいいですか。"],
+  "very": ["Thank you very much.", "どうもありがとうございます。"],
+  "violin": ["She plays the violin.", "彼女はバイオリンを弾きます。"],
+  "volleyball": ["We play volleyball in P.E. class.", "体育の授業でバレーボールをします。"],
+  "walk": ["I walk to school.", "私は歩いて学校へ行きます。"],
+  "wall": ["There is a picture on the wall.", "かべに絵がかかっています。"],
+  "want": ["I want a new bike.", "新しい自転車がほしい。"],
+  "wash": ["I wash the dishes after dinner.", "夕食後にお皿を洗います。"],
+  "watch": ["I watch TV after dinner.", "夕食後にテレビを見ます。"],
+  "water": ["Can I have some water?", "水をもらえますか。"],
+  "wednesday": ["Today is Wednesday.", "今日は水曜日です。"],
+  "week": ["I have a test next week.", "来週テストがあります。"],
+  "weekend": ["What do you do on weekends?", "週末は何をしますか。"],
+  "when": ["When is your birthday?", "あなたの誕生日はいつですか。"],
+  "where": ["Where do you live?", "あなたはどこに住んでいますか。"],
+  "white": ["The cat is white.", "そのネコは白い。"],
+  "who": ["Who is that girl?", "あの女の子はだれですか。"],
+  "why": ["Why are you sad?", "なぜ悲しいのですか。"],
+  "window": ["Please open the window.", "窓を開けてください。"],
+  "winter": ["It snows a lot in winter.", "冬には雪がたくさん降ります。"],
+  "write": ["Please write your name here.", "ここに名前を書いてください。"],
+  "year": ["I am thirteen years old.", "私は13歳です。"],
+  "yellow": ["Bananas are yellow.", "バナナは黄色い。"],
+  "yesterday": ["It was rainy yesterday.", "昨日は雨でした。"],
+  "young": ["My teacher is young.", "私の先生は若い。"],
+  "zoo": ["We went to the zoo last Sunday.", "この前の日曜日、動物園へ行きました。"]
+};
+</script>
+<script>
 // 文法問題データ
 // fill : 穴埋め。q の「( )」に入る語を choices から選ぶ（a が正解）
 // order: 並べ替え。en の単語をバラバラにして並べ直す
@@ -2948,6 +3904,14 @@ const GRAMMAR_DATA = {
       { q: "( ) you like dogs? — Yes, I do.", choices: ["Do", "Does", "Are", "Is"], a: "Do", ja: "あなたは犬が好きですか。— はい、好きです。", point: "一般動詞の疑問文", explain: "like は一般動詞なので Do で始める。主語が3人称単数なら Does。" },
       { q: "( ) careful. The road is wet.", choices: ["Be", "Are", "Is", "Do"], a: "Be", ja: "気をつけて。道がぬれています。", point: "命令文", explain: "命令文は動詞の原形で始める。be動詞の原形は Be。" },
       { q: "This is ( ) pen. It's not yours.", choices: ["my", "me", "I", "mine"], a: "my", ja: "これは私のペンです。あなたのではありません。", point: "代名詞", explain: "名詞（pen）の前には「～の」を表す my。mine は「私のもの」で後ろに名詞をつけない。" },
+      { q: "Those ( ) my books.", choices: ["is","am","are","be"], a: "are", ja: "あれらは私の本です。", point: "be動詞", explain: "Those（あれら）は複数なので are。" },
+      { q: "( ) your sister like music?", choices: ["Do","Does","Is","Are"], a: "Does", ja: "あなたのお姉さんは音楽が好きですか。", point: "一般動詞の疑問文", explain: "主語 your sister は3人称単数なので Does。そのあとの動詞は原形 like。" },
+      { q: "I don't ( ) a pet.", choices: ["have","has","having","to have"], a: "have", ja: "私はペットを飼っていません。", point: "一般動詞の否定文", explain: "don't / doesn't のあとは動詞の原形。" },
+      { q: "( ) are you? — I'm twelve.", choices: ["How old","How much","How many","How long"], a: "How old", ja: "あなたは何歳ですか。— 12歳です。", point: "疑問詞 how", explain: "年齢は How old でたずねる。" },
+      { q: "Let's ( ) to the park.", choices: ["go","goes","going","went"], a: "go", ja: "公園へ行こう。", point: "Let's ～", explain: "Let's のあとは動詞の原形で「～しよう」。" },
+      { q: "My birthday is ( ) May 5.", choices: ["on","in","at","for"], a: "on", ja: "私の誕生日は5月5日です。", point: "前置詞（時）", explain: "日付には on。月だけなら in May。" },
+      { q: "This is a picture of ( ).", choices: ["he","his","him","he's"], a: "him", ja: "これは彼の写真です。", point: "代名詞", explain: "of などの前置詞のあとは「～を・～に」の形（目的格）の him。" },
+      { q: "( ) does your father go to work? — By car.", choices: ["How","What","Who","Which"], a: "How", ja: "お父さんはどうやって仕事に行きますか。— 車で。", point: "疑問詞 how", explain: "手段・方法は How でたずねる。" },
     ],
     order: [
       { en: "Do you like music?", ja: "あなたは音楽が好きですか。", point: "一般動詞の疑問文", explain: "Do + 主語 + 動詞の原形 ～? の語順。" },
@@ -2958,6 +3922,14 @@ const GRAMMAR_DATA = {
       { en: "I am reading a book now.", ja: "私は今、本を読んでいます。", point: "現在進行形", explain: "am + reading（ing 形）で「読んでいる」。" },
       { en: "How many cats do you have?", ja: "あなたはネコを何匹飼っていますか。", point: "疑問詞 how", explain: "How many + 複数名詞 を最初に置き、そのあとは疑問文の語順。" },
       { en: "He does not eat breakfast.", ja: "彼は朝食を食べません。", point: "三単現のs", explain: "主語が3人称単数の否定文は does not + 動詞の原形（eats にしない）。" },
+      { en: "Where is my bag?", ja: "私のかばんはどこですか。", point: "疑問詞", explain: "Where + is + 主語 ～? で「～はどこですか」。" },
+      { en: "Let's play soccer after school.", ja: "放課後サッカーをしよう。", point: "Let's ～", explain: "Let's + 動詞の原形 ～。時を表す語句は最後。" },
+      { en: "My mother is cooking dinner now.", ja: "母は今、夕食を作っています。", point: "現在進行形", explain: "is + cooking で「作っている」。" },
+      { en: "Which do you like, dogs or cats?", ja: "犬とネコ、どちらが好きですか。", point: "疑問詞", explain: "Which ～, A or B? で「AとBのどちらが～」。" },
+      { en: "I don't have any brothers.", ja: "私には兄弟が1人もいません。", point: "一般動詞の否定文", explain: "否定文の any で「1人も（1つも）～ない」。" },
+      { en: "Don't run in the classroom.", ja: "教室で走ってはいけません。", point: "命令文", explain: "Don't + 動詞の原形で「～してはいけない」。" },
+      { en: "Can I use this computer?", ja: "このコンピューターを使ってもいいですか。", point: "助動詞 can", explain: "Can I ～? で「～してもいいですか」と許可を求める。" },
+      { en: "Whose notebook is this?", ja: "これはだれのノートですか。", point: "疑問詞", explain: "Whose + 名詞 を文の最初に置く。" },
     ],
   },
   "4級": {
@@ -2972,6 +3944,14 @@ const GRAMMAR_DATA = {
       { q: "I was ( ) a bath when you called me.", choices: ["take", "took", "taking", "takes"], a: "taking", ja: "あなたが電話してきたとき、私はお風呂に入っていました。", point: "過去進行形", explain: "was / were + ing 形で「（そのとき）～していた」。" },
       { q: "This flower is the most ( ) of all.", choices: ["beautiful", "beautifuler", "beautifulest", "more beautiful"], a: "beautiful", ja: "この花はすべての中でいちばん美しい。", point: "最上級", explain: "長い単語の最上級は the most + 原級。most のあとはそのままの形。" },
       { q: "Please call me ( ) you get home.", choices: ["when", "but", "or", "so"], a: "when", ja: "家に着いたら電話してください。", point: "接続詞", explain: "when は「～するとき」。文と文をつなぐ。" },
+      { q: "Did you ( ) the movie last night?", choices: ["watch","watched","watching","watches"], a: "watch", ja: "昨夜その映画を見ましたか。", point: "過去形", explain: "Did で始まる疑問文では、動詞は原形にもどす。" },
+      { q: "I'm going ( ) visit Kyoto next week.", choices: ["to","for","at","and"], a: "to", ja: "来週京都を訪れるつもりです。", point: "未来（be going to）", explain: "be going to + 動詞の原形。" },
+      { q: "This bag is ( ) expensive than that one.", choices: ["much","more","most","very"], a: "more", ja: "このかばんはあのかばんより高い。", point: "比較級", explain: "長い形容詞（expensive）の比較級は more + 原級。" },
+      { q: "She stopped ( ) TV and went to bed.", choices: ["watch","watched","watching","to watching"], a: "watching", ja: "彼女はテレビを見るのをやめて寝ました。", point: "動名詞", explain: "stop ～ing で「～するのをやめる」。" },
+      { q: "I have some homework ( ) today.", choices: ["do","to do","doing","did"], a: "to do", ja: "今日はやるべき宿題があります。", point: "不定詞（形容詞）", explain: "名詞 + to + 動詞の原形で「～すべき…」と名詞を説明する。" },
+      { q: "You ( ) not eat in the library.", choices: ["must","have","are","do"], a: "must", ja: "図書館で食べてはいけません。", point: "助動詞 must", explain: "must not で「～してはいけない」（禁止）。" },
+      { q: "If it ( ) tomorrow, we'll stay home.", choices: ["rains","will rain","rained","raining"], a: "rains", ja: "明日雨なら、家にいます。", point: "接続詞", explain: "if（もし～なら）の中では、未来のことでも現在形を使う。" },
+      { q: "Ken can run as ( ) as his brother.", choices: ["fast","faster","fastest","more fast"], a: "fast", ja: "ケンはお兄さんと同じくらい速く走れます。", point: "as ～ as", explain: "as と as の間は原級（そのままの形）。" },
     ],
     order: [
       { en: "I am going to visit my grandmother.", ja: "私は祖母を訪ねるつもりです。", point: "未来（be going to）", explain: "be going to + 動詞の原形で「～するつもり」。" },
@@ -2982,6 +3962,14 @@ const GRAMMAR_DATA = {
       { en: "Were you watching TV at that time?", ja: "あなたはそのときテレビを見ていましたか。", point: "過去進行形", explain: "過去進行形の疑問文は Were / Was を主語の前に出す。" },
       { en: "There is a park near my house.", ja: "私の家の近くに公園があります。", point: "There is / are", explain: "There is + 単数名詞 + 場所 の順。" },
       { en: "My bag is bigger than yours.", ja: "私のかばんはあなたのより大きい。", point: "比較級", explain: "比較級 + than ～ で「～より…」。big は g を重ねて bigger。" },
+      { en: "What were you doing at that time?", ja: "そのときあなたは何をしていましたか。", point: "過去進行形", explain: "What + were + 主語 + ～ing? の語順。" },
+      { en: "Will you help me with my homework?", ja: "宿題を手伝ってくれませんか。", point: "未来（will）", explain: "Will you ～? で「～してくれませんか」と頼む。" },
+      { en: "Which season do you like the best?", ja: "どの季節がいちばん好きですか。", point: "最上級", explain: "like ～ the best で「～がいちばん好き」。" },
+      { en: "I went to the library to study.", ja: "私は勉強するために図書館へ行きました。", point: "不定詞（目的）", explain: "to + 動詞の原形で「～するために」。" },
+      { en: "Shall we go shopping tomorrow?", ja: "明日買い物に行きませんか。", point: "助動詞 shall", explain: "Shall we ～? で「（いっしょに）～しませんか」。" },
+      { en: "There were many people in the park.", ja: "公園にはたくさんの人がいました。", point: "There is / are", explain: "過去で複数なので There were。" },
+      { en: "Playing tennis is a lot of fun.", ja: "テニスをするのはとても楽しい。", point: "動名詞", explain: "動名詞（～ing）は「～すること」として主語になる。" },
+      { en: "You don't have to get up early tomorrow.", ja: "明日は早く起きる必要はありません。", point: "have to", explain: "don't have to で「～する必要はない」。must not（禁止）とのちがいに注意。" },
     ],
   },
   "3級": {
@@ -2996,6 +3984,14 @@ const GRAMMAR_DATA = {
       { q: "I have lived here ( ) 2015.", choices: ["since", "for", "from", "during"], a: "since", ja: "私は2015年からここに住んでいます。", point: "現在完了（継続）", explain: "始まった時点には since、期間（3年間など）には for。" },
       { q: "The letter ( ) by Mary was long.", choices: ["write", "wrote", "written", "writing"], a: "written", ja: "メアリーが書いた手紙は長かった。", point: "分詞（後置修飾）", explain: "過去分詞が後ろから名詞を説明して「～された…」。" },
       { q: "I don't know what ( ) next.", choices: ["to do", "doing", "do", "did"], a: "to do", ja: "次に何をすればよいかわかりません。", point: "疑問詞 + to", explain: "what to do で「何をすればよいか」。how to なら「～のしかた」。" },
+      { q: "Have you finished your homework ( )?", choices: ["yet","already","ever","just"], a: "yet", ja: "もう宿題は終わりましたか。", point: "現在完了（完了）", explain: "疑問文・否定文の「もう／まだ」は yet。肯定文の「もう」は already。" },
+      { q: "How long ( ) you lived in Tokyo?", choices: ["have","did","are","do"], a: "have", ja: "あなたはどのくらい東京に住んでいますか。", point: "現在完了（継続）", explain: "How long have you + 過去分詞 ～? で期間をたずねる。" },
+      { q: "Is this book ( ) in English?", choices: ["write","wrote","written","writing"], a: "written", ja: "この本は英語で書かれていますか。", point: "受け身", explain: "be動詞 + 過去分詞。write の過去分詞は written。" },
+      { q: "This is the bus ( ) goes to the airport.", choices: ["which","who","what","where"], a: "which", ja: "これは空港へ行くバスです。", point: "関係代名詞", explain: "前の名詞（the bus）が物なので which（that でもよい）。" },
+      { q: "Please tell me ( ) to get to the station.", choices: ["how","what","who","which"], a: "how", ja: "駅への行き方を教えてください。", point: "疑問詞 + to", explain: "how to + 動詞の原形で「～のしかた」。" },
+      { q: "I asked my brother ( ) me.", choices: ["help","to help","helping","helped"], a: "to help", ja: "私は兄に手伝ってくれるよう頼みました。", point: "want 人 to …", explain: "ask + 人 + to + 動詞の原形で「（人）に～するよう頼む」。" },
+      { q: "The game was very ( ).", choices: ["excite","excited","exciting","excites"], a: "exciting", ja: "その試合はとてもわくわくするものだった。", point: "分詞（形容詞）", explain: "「（物が）わくわくさせる」は exciting、「（人が）わくわくした」は excited。" },
+      { q: "My father is the ( ) in my family.", choices: ["tall","taller","tallest","most tall"], a: "tallest", ja: "父は家族の中でいちばん背が高い。", point: "最上級", explain: "the + 形容詞 est で「いちばん～」。" },
     ],
     order: [
       { en: "Have you ever seen a koala?", ja: "あなたは今までにコアラを見たことがありますか。", point: "現在完了（経験）", explain: "Have + 主語 + ever + 過去分詞 ～? で経験をたずねる。" },
@@ -3006,6 +4002,14 @@ const GRAMMAR_DATA = {
       { en: "The news made me happy.", ja: "その知らせは私を幸せにしました。", point: "make A B", explain: "make + 人 + 形容詞で「（人）を～にする」。" },
       { en: "I have already finished my homework.", ja: "私はもう宿題を終えました。", point: "現在完了（完了）", explain: "have + already + 過去分詞で「もう～した」。" },
       { en: "Do you know who made this cake?", ja: "だれがこのケーキを作ったか知っていますか。", point: "間接疑問", explain: "who が主語なので who + 動詞 の順がそのまま入る。" },
+      { en: "I have never been to Okinawa.", ja: "私は一度も沖縄に行ったことがありません。", point: "現在完了（経験）", explain: "have never + 過去分詞で「一度も～したことがない」。" },
+      { en: "The book was written by a famous writer.", ja: "その本は有名な作家によって書かれた。", point: "受け身", explain: "was + 過去分詞 + by ～。" },
+      { en: "She is the girl who can speak French.", ja: "彼女はフランス語を話せる女の子です。", point: "関係代名詞", explain: "the girl を who + 動詞 ～ で後ろから説明する。" },
+      { en: "I don't know where she lives.", ja: "私は彼女がどこに住んでいるか知りません。", point: "間接疑問", explain: "where + 主語 + 動詞 のふつうの語順。" },
+      { en: "It is difficult for me to swim.", ja: "私にとって泳ぐことは難しい。", point: "It is ～ for A to …", explain: "It is + 形容詞 + for 人 + to …。" },
+      { en: "Look at the boy playing the guitar.", ja: "ギターを弾いている男の子を見て。", point: "分詞（後置修飾）", explain: "playing the guitar が the boy を後ろから説明する。" },
+      { en: "My friends call me Ken.", ja: "友だちは私をケンと呼びます。", point: "call A B", explain: "call + 人 + 名前で「（人）を～と呼ぶ」。" },
+      { en: "How long have you been waiting here?", ja: "ここでどのくらい待っているのですか。", point: "現在完了進行形", explain: "have been + ～ing で「ずっと～している」。" },
     ],
   },
   "準2級": {
@@ -3020,6 +4024,14 @@ const GRAMMAR_DATA = {
       { q: "You should have ( ) the doctor earlier.", choices: ["see", "saw", "seen", "seeing"], a: "seen", ja: "もっと早く医者に診てもらうべきだったのに。", point: "助動詞 + have + 過去分詞", explain: "should have + 過去分詞で「～すべきだったのに（しなかった）」。" },
       { q: "It has been raining ( ) three days.", choices: ["for", "since", "during", "while"], a: "for", ja: "3日間ずっと雨が降り続いています。", point: "現在完了進行形", explain: "期間を表すときは for。three days は期間。" },
       { q: "I'm looking forward to ( ) you.", choices: ["see", "seeing", "saw", "be seen"], a: "seeing", ja: "あなたに会えるのを楽しみにしています。", point: "動名詞", explain: "look forward to の to は前置詞なので、後ろは ing 形。" },
+      { q: "If I ( ) you, I would tell her the truth.", choices: ["am","were","be","had"], a: "were", ja: "もし私があなたなら、彼女に本当のことを言うだろう。", point: "仮定法過去", explain: "If I were you で「もし私があなたなら」。アドバイスの決まった言い方。" },
+      { q: "I remember the day ( ) we first met.", choices: ["when","where","which","what"], a: "when", ja: "私たちが初めて会った日を覚えている。", point: "関係副詞", explain: "時（the day）を説明し、後ろが完全な文なので when。" },
+      { q: "She had her hair ( ) yesterday.", choices: ["cut","to cut","cutting","cuts"], a: "cut", ja: "彼女は昨日、髪を切ってもらった。", point: "使役動詞", explain: "have + 物 + 過去分詞で「～してもらう」。cut の過去分詞は cut。" },
+      { q: "I had never seen snow ( ) I came to Japan.", choices: ["until","since","during","while"], a: "until", ja: "日本に来るまで雪を見たことがなかった。", point: "過去完了", explain: "過去のある時点（came）までの経験は had + 過去分詞。until は「～まで」。" },
+      { q: "This is ( ) I wanted to say.", choices: ["what","which","that","who"], a: "what", ja: "これが私の言いたかったことです。", point: "関係代名詞 what", explain: "what = the thing(s) which「～すること・もの」。" },
+      { q: "He was ( ) tired that he couldn't walk.", choices: ["so","too","very","such"], a: "so", ja: "彼はとても疲れていて歩けなかった。", point: "so ～ that …", explain: "so + 形容詞 + that …。such は such a + 名詞 のときに使う。" },
+      { q: "I saw him ( ) the street.", choices: ["cross","to cross","crossed","crosses"], a: "cross", ja: "私は彼が通りを渡るのを見た。", point: "知覚動詞", explain: "see + 人 + 動詞の原形（または ～ing）。" },
+      { q: "You must ( ) been tired after the long trip.", choices: ["have","had","be","having"], a: "have", ja: "長旅のあとで疲れていたにちがいない。", point: "助動詞 + have + 過去分詞", explain: "must have + 過去分詞で「～したにちがいない」（過去の推量）。" },
     ],
     order: [
       { en: "I wish I could speak French.", ja: "フランス語を話せたらいいのに。", point: "仮定法（I wish）", explain: "I wish + 主語 + 過去形（could など）で、今かなわない願いを表す。" },
@@ -3030,6 +4042,14 @@ const GRAMMAR_DATA = {
       { en: "Not knowing what to say, I kept silent.", ja: "何を言えばよいかわからなかったので、私は黙っていた。", point: "分詞構文", explain: "ing 形で文を始めて「～なので」。否定は not を ing の前に置く。" },
       { en: "This book is easy enough for children to read.", ja: "この本は子どもが読めるくらい簡単です。", point: "enough to …", explain: "形容詞 + enough + for 人 + to …で「（人）が…できるほど～」。" },
       { en: "I don't know what he wants.", ja: "彼が何をほしがっているかわかりません。", point: "間接疑問", explain: "what + 主語 + 動詞（he wants）のふつうの語順。" },
+      { en: "If I had a car, I would drive to the sea.", ja: "車があれば、海まで運転するのに。", point: "仮定法過去", explain: "If + 過去形, 主語 + would + 動詞の原形。" },
+      { en: "Tell me what you want for your birthday.", ja: "誕生日に何がほしいか教えて。", point: "間接疑問", explain: "what + 主語 + 動詞 のふつうの語順。" },
+      { en: "This is the house where my grandfather lived.", ja: "これは祖父が住んでいた家です。", point: "関係副詞", explain: "場所 + where + 文で「～が…する場所」。" },
+      { en: "My mother made me wash the dishes.", ja: "母は私に皿を洗わせた。", point: "使役動詞", explain: "make + 人 + 動詞の原形で「（人）に～させる」。" },
+      { en: "Seen from the sky, the island looks like a heart.", ja: "空から見ると、その島はハートのように見える。", point: "分詞構文", explain: "過去分詞で始まる分詞構文は「～されると」の意味。" },
+      { en: "I had already eaten lunch when he came.", ja: "彼が来たとき、私はもう昼食を食べていた。", point: "過去完了", explain: "過去（came）より前に完了していたことは had + 過去分詞。" },
+      { en: "The question was too difficult for me to answer.", ja: "その質問は難しすぎて私には答えられなかった。", point: "too ～ to …", explain: "too + 形容詞 + for 人 + to …。" },
+      { en: "She seems to have been sick.", ja: "彼女は病気だったようだ。", point: "不定詞（完了形）", explain: "seem to have + 過去分詞で「（以前）～だったようだ」。" },
     ],
   },
   "2級": {
@@ -3044,6 +4064,14 @@ const GRAMMAR_DATA = {
       { q: "( ) your help, I could not have finished the work.", choices: ["Without", "With", "Unless", "Except"], a: "Without", ja: "あなたの助けがなければ、仕事を終えられなかった。", point: "仮定法（without）", explain: "Without ～ で「～がなければ」。If it had not been for ～ と同じ意味。" },
       { q: "I visited Kyoto, ( ) is famous for its old temples.", choices: ["which", "that", "where", "what"], a: "which", ja: "私は京都を訪れたが、そこは古い寺で有名だ。", point: "関係代名詞（非制限用法）", explain: "カンマのあとで補足説明するときは which（that は使えない）。後ろに主語がないので where ではない。" },
       { q: "It is high time you ( ) to bed.", choices: ["go", "went", "will go", "have gone"], a: "went", ja: "もう寝る時間ですよ。", point: "仮定法（It is time）", explain: "It is (high) time + 主語 + 過去形で「もう～してもよいころだ」。" },
+      { q: "Had I known the truth, I ( ) have told you.", choices: ["will","would","can","shall"], a: "would", ja: "真実を知っていたら、あなたに伝えていただろう。", point: "仮定法（倒置）", explain: "If I had known の if を省くと Had I known の倒置になる。主節は would have + 過去分詞。" },
+      { q: "It is necessary that he ( ) the meeting.", choices: ["attend","attends","attended","will attend"], a: "attend", ja: "彼がその会議に出席することが必要だ。", point: "仮定法現在", explain: "necessary / important などのあとの that 節では動詞の原形（should + 原形）を使う。" },
+      { q: "Not only ( ) the test, but she also got the top score.", choices: ["she passed","did she pass","she did pass","passed she"], a: "did she pass", ja: "彼女は試験に合格しただけでなく、最高点も取った。", point: "倒置", explain: "Not only が文頭に来ると、後ろは疑問文の語順になる。" },
+      { q: "( ) happens, I will support you.", choices: ["Whatever","However","Whenever","Wherever"], a: "Whatever", ja: "何が起ころうとも、私はあなたを支える。", point: "譲歩（whatever）", explain: "Whatever + 動詞で「何が～しても」。" },
+      { q: "( ) from a distance, the rock looks like a face.", choices: ["Seeing","Seen","To see","Saw"], a: "Seen", ja: "遠くから見ると、その岩は顔のように見える。", point: "分詞構文", explain: "岩は「見られる」側なので過去分詞 Seen。" },
+      { q: "I'd rather you ( ) smoke here.", choices: ["don't","didn't","won't","not"], a: "didn't", ja: "ここではタバコを吸わないでほしい。", point: "仮定法（would rather）", explain: "would rather + 主語 + 過去形で「（人に）～してほしい」。" },
+      { q: "The village, ( ) I visited last year, is famous for its hot springs.", choices: ["which","where","what","that"], a: "which", ja: "その村は、私が去年訪れたのだが、温泉で有名だ。", point: "関係代名詞（非制限用法）", explain: "visited の目的語がないので関係代名詞 which。カンマのあとに that は使えない。" },
+      { q: "He is ( ) a genius as Einstein.", choices: ["no more","no less","not so much","no longer"], a: "no less", ja: "彼はアインシュタインに劣らぬ天才だ。", point: "比較の慣用表現", explain: "no less ～ than / as … で「…に劣らず～」。" },
     ],
     order: [
       { en: "I wish I had listened to his advice.", ja: "彼の助言を聞いておけばよかった。", point: "仮定法（I wish）", explain: "I wish + had + 過去分詞で、過去にしなかったことへの後悔。" },
@@ -3054,6 +4082,14 @@ const GRAMMAR_DATA = {
       { en: "No other student in my class is taller than Ken.", ja: "私のクラスでケンより背の高い生徒はいない。", point: "比較（最上級の意味）", explain: "No other + 単数名詞 ～ 比較級 than … で「…ほど～なものはない」＝最上級の意味。" },
       { en: "Little did I know that he was sick.", ja: "彼が病気だとは少しも知らなかった。", point: "倒置", explain: "Little を文頭に出すと did I know のように疑問文の語順になる。" },
       { en: "The problem is too difficult for me to solve.", ja: "その問題は難しすぎて私には解けない。", point: "too ～ to …", explain: "too + 形容詞 + for 人 + to …で「～すぎて（人）は…できない」。" },
+      { en: "Without your advice, I would have failed.", ja: "あなたの助言がなければ、私は失敗していただろう。", point: "仮定法（without）", explain: "Without ～ = If it had not been for ～。主節は would have + 過去分詞。" },
+      { en: "It is you that are responsible for this.", ja: "これに責任があるのはあなただ。", point: "強調構文", explain: "It is + 強調したい語 + that … 。" },
+      { en: "Only then did I realize my mistake.", ja: "そのとき初めて、私は自分のまちがいに気づいた。", point: "倒置", explain: "Only + 時を表す語句 が文頭に来ると倒置（did I realize）が起こる。" },
+      { en: "She left the room without saying a word.", ja: "彼女は一言も言わずに部屋を出た。", point: "動名詞", explain: "without + ～ing で「～せずに」。" },
+      { en: "All things considered, the plan was a success.", ja: "すべてを考えると、その計画は成功だった。", point: "分詞構文（独立）", explain: "主語が異なる分詞構文。All things considered は決まった言い方。" },
+      { en: "The more I learn, the less I know.", ja: "学べば学ぶほど、知らないことが増える。", point: "the 比較級, the 比較級", explain: "The + 比較級 ～, the + 比較級 …。" },
+      { en: "He speaks English as if he were a native speaker.", ja: "彼はまるでネイティブのように英語を話す。", point: "仮定法（as if）", explain: "as if + 主語 + were で「まるで～であるかのように」。" },
+      { en: "It goes without saying that health is important.", ja: "健康が大切なのは言うまでもない。", point: "動名詞の慣用表現", explain: "It goes without saying that … で「…は言うまでもない」。" },
     ],
   },
 };
@@ -3080,6 +4116,10 @@ const WRITING_DATA = {
     { ja: "これはだれのかばんですか。", en: "Whose bag is this?", alts: [], hint: "Whose bag", point: "疑問詞", explain: "Whose + 名詞 で「だれの～」。そのあとは is this? の疑問文の語順。" },
     { ja: "私たちは今、公園でサッカーをしています。", en: "We are playing soccer in the park now.", alts: ["Now we are playing soccer in the park.", "We are playing soccer in the park."], hint: "are playing / in the park", point: "現在進行形", explain: "are + playing で「している」。場所 → 時（now）の順に並べる。" },
     { ja: "私の母は英語の先生です。", en: "My mother is an English teacher.", alts: ["My mom is an English teacher.", "My mother is a teacher of English."], hint: "is / an English teacher", point: "be動詞", explain: "English が母音で始まるので a ではなく an。" },
+    { ja: "あなたはどこに住んでいますか。", en: "Where do you live?", alts: [], hint: "Where / live", point: "疑問詞", explain: "Where を最初に置き、do you live と疑問文の語順を続ける。" },
+    { ja: "私は日曜日にテニスをします。", en: "I play tennis on Sunday.", alts: ["I play tennis on Sundays.","On Sunday I play tennis.","On Sundays I play tennis."], hint: "play tennis / on Sunday", point: "前置詞（時）", explain: "曜日の前は on。毎週なら Sundays と複数にすることも多い。" },
+    { ja: "ここで写真をとってはいけません。", en: "Don't take pictures here.", alts: ["Do not take pictures here.","Don't take photos here.","You can't take pictures here."], hint: "Don't / take pictures", point: "命令文", explain: "Don't + 動詞の原形で「～してはいけない」。" },
+    { ja: "私の兄は毎日ギターを練習しています。", en: "My brother practices the guitar every day.", alts: ["My brother practices guitar every day.","My brother practices the guitar every day."], hint: "practices / every day", point: "三単現のs", explain: "主語 My brother は3人称単数なので practices。" },
   ],
   "4級": [
     { ja: "私は昨日、図書館で本を読みました。", en: "I read a book in the library yesterday.", alts: ["I read a book at the library yesterday.", "Yesterday I read a book in the library.", "Yesterday I read a book at the library.", "I read books in the library yesterday."], hint: "read（過去形も read）/ library / yesterday", point: "過去形", explain: "read の過去形はつづりが同じ read（発音は「レッド」）。" },
@@ -3088,6 +4128,10 @@ const WRITING_DATA = {
     { ja: "富士山は日本でいちばん高い山です。", en: "Mt. Fuji is the highest mountain in Japan.", alts: ["Mount Fuji is the highest mountain in Japan."], hint: "the highest / in Japan", point: "最上級", explain: "the + 形容詞 est で最上級。「～の中で」は場所・集団なら in。" },
     { ja: "私は音楽を聞くのが好きです。", en: "I like listening to music.", alts: ["I like to listen to music."], hint: "like / listening to", point: "動名詞・不定詞", explain: "like のあとは ing 形でも to 不定詞でもOK。listen のあとには to が必要。" },
     { ja: "雨が降っていたので、私は家にいました。", en: "I stayed home because it was raining.", alts: ["I stayed at home because it was raining.", "Because it was raining, I stayed home.", "Because it was raining, I stayed at home.", "It was raining, so I stayed home.", "It was raining, so I stayed at home."], hint: "stayed home / because", point: "接続詞", explain: "because + 理由。so を使って「雨だった、だから～」とも書ける。" },
+    { ja: "私は将来、外国に住みたいです。", en: "I want to live abroad in the future.", alts: ["I want to live in a foreign country in the future.","In the future, I want to live abroad.","I would like to live abroad in the future."], hint: "want to live / abroad", point: "不定詞（名詞）", explain: "want to + 動詞の原形。abroad は副詞なので前に in をつけない。" },
+    { ja: "このかばんはあのかばんより軽い。", en: "This bag is lighter than that one.", alts: ["This bag is lighter than that bag."], hint: "lighter than", point: "比較級", explain: "比較級 + than。同じ名詞のくり返しは one で表す。" },
+    { ja: "私が帰宅したとき、妹は寝ていました。", en: "My sister was sleeping when I came home.", alts: ["When I came home, my sister was sleeping.","My sister was sleeping when I got home.","When I got home, my sister was sleeping."], hint: "was sleeping / when", point: "過去進行形", explain: "過去のある時点でしていたことは was + ～ing。when でつなぐ。" },
+    { ja: "あなたは今日、宿題をしなければなりません。", en: "You have to do your homework today.", alts: ["You must do your homework today.","Today you have to do your homework."], hint: "have to / must", point: "have to", explain: "have to / must + 動詞の原形で「～しなければならない」。" },
   ],
   "3級": [
     { ja: "私は3年間ずっと英語を勉強しています。", en: "I have been studying English for three years.", alts: ["I have studied English for three years.", "I have been studying English for 3 years.", "I have studied English for 3 years."], hint: "have studied / for three years", point: "現在完了（継続）", explain: "過去から今まで続いていることは have + 過去分詞。期間は for。" },
@@ -3096,6 +4140,10 @@ const WRITING_DATA = {
     { ja: "公園で走っている少女は私の妹です。", en: "The girl running in the park is my sister.", alts: ["The girl who is running in the park is my sister.", "The girl that is running in the park is my sister."], hint: "The girl running in the park", point: "分詞（後置修飾）", explain: "running in the park が後ろから the girl を説明する。主語が長くなるので、動詞 is を見失わないように。" },
     { ja: "毎日運動することは大切です。", en: "It is important to exercise every day.", alts: ["Exercising every day is important.", "It is important to do exercise every day.", "It is important to get exercise every day.", "To exercise every day is important."], hint: "It is important to", point: "It is ～ to …", explain: "It を仮の主語にして、本当の主語 to ～ を後ろに回す。" },
     { ja: "私はこの機械の使い方を知りません。", en: "I don't know how to use this machine.", alts: ["I do not know how to use this machine."], hint: "how to use", point: "疑問詞 + to", explain: "how to + 動詞の原形で「～のしかた」。" },
+    { ja: "これは祖父が撮った写真です。", en: "This is a picture my grandfather took.", alts: ["This is a picture that my grandfather took.","This is a picture which my grandfather took.","This is a photo my grandfather took.","This is the picture my grandfather took."], hint: "a picture (that) my grandfather took", point: "関係代名詞（省略）", explain: "a picture のあとに「主語 + 動詞」を続けて説明する。" },
+    { ja: "その歌は世界中で歌われています。", en: "The song is sung all over the world.", alts: ["The song is sung around the world.","That song is sung all over the world."], hint: "is sung / all over the world", point: "受け身", explain: "sing の過去分詞は sung。「世界中で」は all over the world。" },
+    { ja: "私は彼女にもう一度来てほしい。", en: "I want her to come again.", alts: ["I would like her to come again."], hint: "want her to come", point: "want 人 to …", explain: "want + 人 + to + 動詞の原形。人の部分は目的格（her）。" },
+    { ja: "彼は先週からずっと病気です。", en: "He has been sick since last week.", alts: ["He has been ill since last week."], hint: "has been sick / since", point: "現在完了（継続）", explain: "状態の継続は have / has been。始まった時点は since。" },
   ],
   "準2級": [
     { ja: "もし時間があれば、あなたを手伝うのに。", en: "If I had time, I would help you.", alts: ["I would help you if I had time.", "If I had time, I could help you.", "I could help you if I had time.", "If I had some time, I would help you."], hint: "If I had / I would", point: "仮定法過去", explain: "今の事実（時間がない）と違う想像なので、If + 過去形, would + 原形。" },
@@ -3104,6 +4152,10 @@ const WRITING_DATA = {
     { ja: "私が駅に着いたとき、電車はすでに出発していた。", en: "When I got to the station, the train had already left.", alts: ["When I arrived at the station, the train had already left.", "The train had already left when I got to the station.", "The train had already left when I arrived at the station."], hint: "had already left", point: "過去完了", explain: "着いた（過去）より前に出発していたので had + 過去分詞。" },
     { ja: "健康のために、私は毎日歩いています。", en: "I walk every day for my health.", alts: ["I walk every day to stay healthy.", "I walk every day to keep healthy.", "For my health, I walk every day."], hint: "for my health / to stay healthy", point: "目的を表す表現", explain: "「～のために」は for + 名詞、または to + 動詞の原形で表せる。" },
     { ja: "その知らせを聞いて、私は驚いた。", en: "I was surprised to hear the news.", alts: ["I was surprised when I heard the news.", "The news surprised me."], hint: "was surprised to hear", point: "不定詞（感情の原因）", explain: "感情の形容詞 + to + 動詞の原形で「～して（感情）」。" },
+    { ja: "もっとお金があれば、新しいパソコンを買えるのに。", en: "If I had more money, I could buy a new computer.", alts: ["I could buy a new computer if I had more money.","If I had more money, I would buy a new computer.","I would buy a new computer if I had more money."], hint: "If I had / could buy", point: "仮定法過去", explain: "今の事実と違う想像。If + 過去形, could / would + 原形。" },
+    { ja: "これが私たちが初めて会った場所です。", en: "This is the place where we first met.", alts: ["This is where we first met.","This is the place where we met for the first time.","This is where we met for the first time."], hint: "the place where", point: "関係副詞", explain: "場所 + where + 主語 + 動詞。the place を省いて This is where … とも言える。" },
+    { ja: "父は私に車を運転させてくれた。", en: "My father let me drive his car.", alts: ["My father let me drive the car.","My dad let me drive his car.","My father allowed me to drive his car."], hint: "let me drive", point: "使役動詞", explain: "let + 人 + 動詞の原形で「～させてあげる」。allow 人 to でもOK。" },
+    { ja: "私は宿題を終えてからテレビを見た。", en: "I watched TV after I had finished my homework.", alts: ["I watched TV after I finished my homework.","After I finished my homework, I watched TV.","After I had finished my homework, I watched TV.","I watched TV after finishing my homework."], hint: "after I had finished", point: "過去完了", explain: "先に起きたことを had + 過去分詞で表せる（after があるので過去形でもOK）。" },
   ],
   "2級": [
     { ja: "もしもっと早く起きていたら、電車に間に合っただろう。", en: "If I had gotten up earlier, I would have caught the train.", alts: ["If I had got up earlier, I would have caught the train.", "If I had woken up earlier, I would have caught the train.", "I would have caught the train if I had gotten up earlier.", "I would have caught the train if I had got up earlier."], hint: "If I had gotten up / would have caught", point: "仮定法過去完了", explain: "過去の事実と違う想像は If + had + 過去分詞, would have + 過去分詞。" },
@@ -3112,6 +4164,10 @@ const WRITING_DATA = {
     { ja: "環境を守ることは私たち全員の責任だ。", en: "Protecting the environment is the responsibility of all of us.", alts: ["It is our responsibility to protect the environment.", "Protecting the environment is our responsibility.", "It is the responsibility of all of us to protect the environment.", "Protecting the environment is everyone's responsibility."], hint: "Protecting the environment / responsibility", point: "動名詞の主語", explain: "動名詞（ing 形）は文の主語になれる。It is ～ to … の形でもよい。" },
     { ja: "練習すればするほど、上手になる。", en: "The more you practice, the better you will become.", alts: ["The more you practice, the better you become.", "The more you practice, the better you get.", "The more you practice, the better you will get."], hint: "The more ～, the better …", point: "the 比較級, the 比較級", explain: "The + 比較級 + 主語 + 動詞, the + 比較級 + 主語 + 動詞。" },
     { ja: "その映画を見て初めて、私はその話の意味がわかった。", en: "It was not until I saw the movie that I understood the meaning of the story.", alts: ["Not until I saw the movie did I understand the meaning of the story.", "I did not understand the meaning of the story until I saw the movie."], hint: "It was not until ～ that …", point: "強調構文", explain: "It was not until ～ that … で「～して初めて…した」。" },
+    { ja: "あなたの助けがなかったら、私はその試験に合格できなかっただろう。", en: "Without your help, I could not have passed the exam.", alts: ["Without your help, I couldn't have passed the exam.","If it had not been for your help, I could not have passed the exam.","If you had not helped me, I could not have passed the exam.","I could not have passed the exam without your help."], hint: "Without / could not have passed", point: "仮定法（without）", explain: "Without ～ で「～がなかったら」。過去のことなので could not have + 過去分詞。" },
+    { ja: "その計画を実行するのは思ったより難しかった。", en: "Carrying out the plan was more difficult than I had expected.", alts: ["Carrying out the plan was more difficult than I expected.","It was more difficult to carry out the plan than I expected.","It was more difficult than I had expected to carry out the plan.","Carrying out the plan was harder than I expected."], hint: "carry out / than I expected", point: "動名詞の主語・比較", explain: "carry out は「実行する」。「思ったより」は than I (had) expected。" },
+    { ja: "多くの人が、オンライン授業は便利だと考えている。", en: "Many people think that online classes are convenient.", alts: ["Many people think online classes are convenient.","A lot of people think that online classes are convenient.","A lot of people think online classes are convenient.","Many people believe that online classes are convenient."], hint: "Many people think that", point: "接続詞 that", explain: "think (that) + 文で「～だと考える」。意見文でよく使う形。" },
+    { ja: "彼がその仕事を引き受けたのは驚きだった。", en: "It was surprising that he accepted the job.", alts: ["It was a surprise that he accepted the job.","It was surprising that he took the job.","It was a surprise that he took the job."], hint: "It was surprising that", point: "形式主語 it", explain: "It を仮の主語にして、that 以下を本当の主語として後ろに回す。" },
   ],
 };
 
@@ -3119,6 +4175,117 @@ const WRITING_DATA = {
 const WRITING = Object.entries(WRITING_DATA).flatMap(([grade, items]) =>
   items.map((it, i) => ({ ...it, grade, type: "write", id: `w-${grade}-${i}` }))
 );
+</script>
+<script>
+// 意見を書く問題（英検の英作文形式）
+// question: 英語の質問 / ja: 質問の訳 / min〜max: 目安の語数
+// model: 模範解答 / modelJa: 模範解答の訳 / phrases: 使える表現
+const OPINION_RULES = {
+  "3級": { min: 25, max: 35, guide: "自分の意見 → 理由を2つ（First, … Second, …）" },
+  "準2級": { min: 50, max: 60, guide: "意見 → 理由1（＋説明）→ 理由2（＋説明）→ まとめ" },
+  "2級": { min: 80, max: 100, guide: "意見 → 理由1（＋具体例）→ 理由2（＋具体例）→ まとめ（For these reasons, …）" },
+};
+
+const OPINION_DATA = {
+  "3級": [
+    {
+      question: "Which do you like better, summer or winter?",
+      ja: "あなたは夏と冬のどちらが好きですか。",
+      model: "I like summer better than winter. First, I can swim in the sea with my friends. Second, summer vacation is long, so I can travel with my family.",
+      modelJa: "私は冬より夏のほうが好きです。第一に、友だちと海で泳ぐことができます。第二に、夏休みは長いので家族と旅行ができます。",
+      phrases: ["I like A better than B.", "First, …", "Second, …", "so …（だから）"],
+    },
+    {
+      question: "What do you want to do this weekend?",
+      ja: "あなたは今週末に何をしたいですか。",
+      model: "I want to go to the library this weekend. I have two reasons. First, I like reading books. Second, I want to study for my math test there.",
+      modelJa: "私は今週末に図書館へ行きたいです。理由は2つあります。第一に、本を読むのが好きです。第二に、そこで数学のテストの勉強をしたいです。",
+      phrases: ["I want to …", "I have two reasons.", "First, …", "Second, …"],
+    },
+    {
+      question: "Do you like to eat at home or at restaurants?",
+      ja: "あなたは家で食べるのとレストランで食べるのでは、どちらが好きですか。",
+      model: "I like to eat at home. First, my mother is a very good cook, and her food is healthy. Second, I can relax and talk with my family at home.",
+      modelJa: "私は家で食べるのが好きです。第一に、母はとても料理が上手で、母の料理は健康的です。第二に、家ではくつろいで家族と話すことができます。",
+      phrases: ["I like to …", "First, …", "Second, …", "I can …"],
+    },
+    {
+      question: "What is your favorite subject at school?",
+      ja: "あなたの学校で好きな教科は何ですか。",
+      model: "My favorite subject is English. First, I want to talk with people from other countries. Second, our English teacher is kind, and her classes are fun.",
+      modelJa: "私の好きな教科は英語です。第一に、外国の人と話したいからです。第二に、英語の先生は親切で、授業が楽しいからです。",
+      phrases: ["My favorite … is …", "First, …", "Second, …", "I want to …"],
+    },
+  ],
+  "準2級": [
+    {
+      question: "Do you think it is good for students to have part-time jobs?",
+      ja: "学生がアルバイトをするのはよいことだと思いますか。",
+      model: "I think it is good for students to have part-time jobs. First, they can learn how to work with other people. This experience will help them in the future. Second, they can understand how hard it is to earn money. As a result, they will use money more carefully. For these reasons, I think it is a good idea.",
+      modelJa: "学生がアルバイトをするのはよいことだと思います。第一に、ほかの人といっしょに働く方法を学べます。この経験は将来役に立つでしょう。第二に、お金をかせぐことがどれほど大変かがわかります。その結果、お金をもっと大切に使うようになるでしょう。これらの理由から、よいことだと思います。",
+      phrases: ["I think (that) …", "First, …", "This will help them …", "Second, …", "As a result, …"],
+    },
+    {
+      question: "Do you think people should read paper books instead of e-books?",
+      ja: "人々は電子書籍ではなく紙の本を読むべきだと思いますか。",
+      model: "I do not think so. First, e-books are easy to carry. People can keep hundreds of books on one small device and read them anywhere. Second, e-books are often cheaper than paper books. Also, people can buy them online at any time, so they save time and money. For these reasons, I think e-books are better.",
+      modelJa: "私はそうは思いません。第一に、電子書籍は持ち運びが簡単です。小さな端末1つに何百冊も入れて、どこでも読むことができます。第二に、電子書籍は紙の本より安いことが多いです。また、いつでもオンラインで買えるので、時間とお金を節約できます。これらの理由から、電子書籍のほうがよいと思います。",
+      phrases: ["I do not think so.", "First, …", "Second, …", "Also, …", "so …"],
+    },
+    {
+      question: "Do you think more people will use bicycles in the future?",
+      ja: "将来、もっと多くの人が自転車を使うようになると思いますか。",
+      model: "Yes, I think so. First, riding a bicycle is good for our health. Many people want to exercise more, so they will choose bicycles for short trips. Second, bicycles do not produce any gas. People are becoming more interested in protecting the environment, so more people will use them. Bicycles will become more popular.",
+      modelJa: "はい、そう思います。第一に、自転車に乗ることは健康によいです。多くの人がもっと運動したいと思っているので、短い移動には自転車を選ぶでしょう。第二に、自転車は排気ガスを出しません。人々は環境を守ることにますます関心を持つようになっているので、もっと多くの人が自転車を使うでしょう。自転車はもっと人気になるでしょう。",
+      phrases: ["Yes, I think so.", "First, …", "Second, …", "be interested in …"],
+    },
+    {
+      question: "Is it a good idea for schools to have longer summer vacations?",
+      ja: "学校の夏休みをもっと長くするのはよい考えですか。",
+      model: "I think it is a good idea. First, students can have more time for activities outside school. For example, they can do volunteer work or join summer camps. Second, it is very hot in summer these days. Staying home is safer for students than going to school in the heat.",
+      modelJa: "よい考えだと思います。第一に、生徒は学校の外での活動にもっと時間を使えます。たとえば、ボランティアをしたりサマーキャンプに参加したりできます。第二に、最近の夏はとても暑いです。暑い中学校へ行くより、家にいるほうが生徒にとって安全です。",
+      phrases: ["I think it is a good idea.", "For example, …", "these days", "A is safer than B."],
+    },
+  ],
+  "2級": [
+    {
+      question: "Some people say that more companies should allow their workers to work from home. Do you agree with this opinion?",
+      ja: "もっと多くの会社が従業員の在宅勤務を認めるべきだと言う人がいます。あなたはこの意見に賛成ですか。",
+      model: "I agree with this opinion. First, working from home saves a lot of time. Workers do not have to spend hours on crowded trains every day, so they can use that time to rest or to be with their families. This also helps them reduce stress. Second, companies can reduce their costs. For example, they do not need large offices or have to pay for their workers' transportation. For these reasons, I believe more companies should allow their workers to work from home.",
+      modelJa: "私はこの意見に賛成です。第一に、在宅勤務は多くの時間を節約します。従業員は毎日混んだ電車で何時間も過ごす必要がないので、その時間を休んだり家族と過ごしたりするのに使えます。これはストレスを減らすことにも役立ちます。第二に、会社は費用を減らせます。たとえば、大きなオフィスも必要なく、従業員の交通費を払う必要もありません。これらの理由から、もっと多くの会社が在宅勤務を認めるべきだと思います。",
+      phrases: ["I agree with this opinion.", "First, …", "For example, …", "For these reasons, I believe …"],
+    },
+    {
+      question: "Do you think that Japan should accept more people from other countries to work?",
+      ja: "日本は働く外国人をもっと受け入れるべきだと思いますか。",
+      model: "I think Japan should accept more workers from other countries. First, the number of young people in Japan is decreasing. Many companies, especially in farming and nursing care, cannot find enough workers, so foreign workers can help solve this problem. Second, people from different cultures can bring new ideas. Working together with them will help Japanese companies develop new products and services. Such diversity is necessary to compete in the global economy. Therefore, accepting more foreign workers is important for Japan's future.",
+      modelJa: "日本は外国からの労働者をもっと受け入れるべきだと思います。第一に、日本では若者の数が減っています。特に農業や介護の分野では多くの会社が十分な働き手を見つけられないので、外国人労働者がこの問題の解決に役立ちます。第二に、異なる文化の人々は新しい考えをもたらします。彼らといっしょに働くことは、日本の会社が新しい製品やサービスを生み出す助けになるでしょう。このような多様性は世界経済で競争するために必要です。したがって、外国人労働者をもっと受け入れることは日本の将来にとって大切です。",
+      phrases: ["I think … should …", "the number of … is decreasing", "especially …", "Therefore, …"],
+    },
+    {
+      question: "Do you think people will use cash less in the future?",
+      ja: "将来、人々は現金をあまり使わなくなると思いますか。",
+      model: "Yes, I think people will use cash less in the future. First, paying with smartphones is very convenient. People do not need to carry a wallet, and they can pay quickly at stores and on trains. Also, they can easily check how much money they have spent. Second, it is safer than carrying cash. If people lose their smartphones, they can stop the payment service, but lost cash is usually not returned. For these reasons, I believe cashless payment will become more common in the future.",
+      modelJa: "はい、将来人々は現金をあまり使わなくなると思います。第一に、スマートフォンでの支払いはとても便利です。財布を持ち歩く必要がなく、店や電車ですばやく支払えます。また、いくら使ったかを簡単に確認できます。第二に、現金を持ち歩くより安全です。スマートフォンをなくしても支払いサービスを止められますが、なくした現金はふつう戻ってきません。これらの理由から、将来キャッシュレス決済はもっと一般的になると思います。",
+      phrases: ["Yes, I think …", "convenient", "It is safer than …", "For these reasons, …"],
+    },
+    {
+      question: "Should high school students be required to do volunteer work?",
+      ja: "高校生はボランティア活動を義務づけられるべきですか。",
+      model: "I think high school students should be required to do volunteer work. First, volunteer work gives students a chance to learn about society. For example, by helping elderly people or cleaning parks, they can understand the problems in their community. Through these experiences, they can also feel how happy it is to help others. Second, students can develop important skills such as communication and teamwork. These skills will be useful when they go to university or start working. For these reasons, I believe volunteer work should be required.",
+      modelJa: "高校生はボランティア活動を義務づけられるべきだと思います。第一に、ボランティア活動は生徒に社会について学ぶ機会を与えます。たとえば、高齢者を手伝ったり公園を掃除したりすることで、地域の問題を理解できます。こうした経験を通して、人を助ける喜びも感じられます。第二に、生徒はコミュニケーションやチームワークのような大切な能力を伸ばせます。これらの能力は大学へ行ったり働き始めたりするときに役立つでしょう。これらの理由から、ボランティア活動は義務にするべきだと思います。",
+      phrases: ["should be required to …", "gives … a chance to …", "such as …", "These skills will be useful …"],
+    },
+  ],
+};
+
+// 1つの配列にまとめ、IDをつける
+const OPINION = Object.entries(OPINION_DATA).flatMap(([grade, items]) =>
+  items.map((it, i) => ({ ...it, grade, type: "opinion", id: `o-${grade}-${i}`, en: it.model, point: "意見を書く問題" }))
+);
+
+// 英語の語数を数える
+const countWords = (text) => (text.trim().match(/[A-Za-z0-9'’-]+/g) || []).length;
 </script>
 <script>
 // 自分で追加した単語（localStorage に保存し、起動時に WORD_LIST へ合流させる）
@@ -3172,12 +4339,24 @@ const CustomWords = {
 <script>
 // 単語モード：カード / 4択（英→日・日→英） / つづり
 
+// 例文（あれば）。見出し語の部分を太字にする
+function exampleHtml(word) {
+  const ex = EXAMPLES[word.en.toLowerCase()];
+  if (!ex) return "";
+  const stem = word.en.replace(/e$|y$/i, "");  // like→lik(ed), study→stud(ied) なども拾う
+  const re = new RegExp(`\\b(${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "i");
+  return `<div class="example">
+    <button class="speak-mini" data-say="${escapeHtml(ex[0])}">🔊</button>
+    <div><div class="ex-en">${escapeHtml(ex[0]).replace(re, "<b>$1</b>")}</div>
+    <div class="ex-ja2">${escapeHtml(ex[1])}</div></div></div>`;
+}
+
 // ---------- 単語カード ----------
 function renderCard() {
   const w = current();
   $("#card").classList.remove("flipped");
   $("#cardFront").textContent = w.en;
-  $("#cardBack").textContent = w.ja;
+  $("#cardBack").innerHTML = `<div class="back-ja">${escapeHtml(w.ja)}</div>${exampleHtml(w)}`;
   setProgress("cardView");
   speak(w.en);
   show("cardView");
@@ -3204,6 +4383,7 @@ function renderQuiz() {
     `<button class="choice" data-en="${escapeHtml(c.en)}">${escapeHtml(jaToEn ? c.en : c.ja)}</button>`
   ).join("");
   $("#quizMsg").textContent = "";
+  $("#quizExample").innerHTML = "";
   setProgress("quizView");
   if (!jaToEn) speak(w.en);
   show("quizView");
@@ -3230,7 +4410,8 @@ function answerQuiz(btn) {
   $("#quizMsg").textContent = correct && state.missed ? "⭕ やり直して正解！" : "";
   $("#quizMsg").className = `feedback ${correct ? "good" : "bad"}`;
   if (state.mode === "quizJa") speak(w.en);
-  setTimeout(next, correct ? 700 : 1400);
+  $("#quizExample").innerHTML = exampleHtml(w);
+  nextLater((correct ? 900 : 1500) + ($("#quizExample").innerHTML ? 900 : 0));
 }
 
 // ---------- つづり ----------
@@ -3240,6 +4421,7 @@ function renderSpell() {
   $("#spellMeaning").textContent = w.ja;
   $("#spellFeedback").textContent = "";
   $("#spellFeedback").className = "feedback";
+  $("#spellExample").innerHTML = "";
   $("#spellInput").value = "";
   $("#spellInput").disabled = false;
   updateSpellHint();
@@ -3277,8 +4459,9 @@ function answerSpell(e) {
   $("#spellInput").disabled = true;
   $("#spellFeedback").textContent = correct ? (state.missed ? "⭕ やり直して正解！" : "⭕ 正解！") : `❌ 正解は ${w.en}`;
   $("#spellFeedback").className = `feedback ${correct ? "good" : "bad"}`;
+  $("#spellExample").innerHTML = exampleHtml(w);
   speak(w.en);
-  setTimeout(next, correct ? 900 : 2000);
+  nextLater((correct ? 1000 : 2000) + ($("#spellExample").innerHTML ? 900 : 0));
 }
 </script>
 <script>
@@ -3513,6 +4696,83 @@ function retryWrite() {
 }
 </script>
 <script>
+// 意見を書く問題（英検の英作文形式）
+// 語数を数えながら書く → 模範解答と見比べ、チェックリストで自己判定する
+
+function renderOpinion() {
+  const q = current();
+  const rule = OPINION_RULES[q.grade];
+  $("#opQuestion").textContent = q.question;
+  $("#opJa").textContent = q.ja;
+  $("#opJa").hidden = true;
+  $("#opGuide").innerHTML = `
+    <div><b>語数のめやす：</b>${rule.min}〜${rule.max}語</div>
+    <div><b>書き方の型：</b>${escapeHtml(rule.guide)}</div>
+    <div class="op-phrases">${q.phrases.map((p) => `<span class="phrase">${escapeHtml(p)}</span>`).join("")}</div>`;
+  $("#opInput").value = "";
+  resetOpinionInput();
+  updateOpinionCount();
+  setProgress("opinionView");
+  show("opinionView");
+}
+
+function resetOpinionInput() {
+  $("#opInput").disabled = false;
+  $("#opCheck").hidden = false;
+  $("#opExplain").hidden = true;
+  $("#opSelf").hidden = true;
+  $("#opNext").hidden = true;
+}
+
+// 入力中の語数を表示（範囲内なら緑）
+function updateOpinionCount() {
+  const rule = OPINION_RULES[current().grade];
+  const n = countWords($("#opInput").value);
+  const inRange = n >= rule.min && n <= rule.max;
+  $("#opCount").textContent = `${n}語 ／ めやす ${rule.min}〜${rule.max}語`;
+  $("#opCount").className = `op-count ${n === 0 ? "" : inRange ? "good" : "bad"}`;
+}
+
+function checkOpinion() {
+  const q = current();
+  const rule = OPINION_RULES[q.grade];
+  const input = $("#opInput").value.trim();
+  if (!input) return;
+  const n = countWords(input);
+  const inRange = n >= rule.min && n <= rule.max;
+  $("#opInput").disabled = true;
+  $("#opCheck").hidden = true;
+
+  const checks = [
+    ["質問に答えて、自分の意見をはっきり書いた", false],
+    ["理由を2つ書いた（First, … Second, …）", false],
+    [`語数がめやすの範囲（${n}語）`, inRange],
+    ["スペルや文法（三単現の s・時制など）を見直した", false],
+  ];
+  $("#opExplain").innerHTML = `
+    <div class="verdict think">🤔 自分の答えをチェックしよう</div>
+    <div class="checklist">${checks.map(([label, auto], i) => `
+      <label class="check-item"><input type="checkbox" ${auto ? "checked" : ""} ${i === 2 ? "disabled" : ""}> ${escapeHtml(label)}</label>`).join("")}
+    </div>
+    <div class="ex-label">模範解答（${countWords(q.model)}語）</div>
+    <div class="ex-answer"><button class="speak-mini" data-say="${escapeHtml(q.model)}">🔊</button><span class="op-model">${escapeHtml(q.model)}</span></div>
+    <div class="ex-ja">${escapeHtml(q.modelJa)}</div>
+    <div class="ex-point"><span class="tag">📌 使える表現</span></div>
+    <div class="op-phrases">${q.phrases.map((p) => `<span class="phrase">${escapeHtml(p)}</span>`).join("")}</div>`;
+  $("#opExplain").hidden = false;
+  $("#opSelf").hidden = false;
+}
+
+function selfJudgeOpinion(correct) {
+  const done = judge(current(), correct);
+  $("#opSelf").hidden = true;
+  if (done) { $("#opNext").hidden = false; return; }
+  // その場でやり直し：模範解答をかくして、自分の文を書き直す
+  resetOpinionInput();
+  $("#opInput").focus();
+}
+</script>
+<script>
 // 画面全体の流れ：ホーム → 出題 → 結果
 
 const state = {
@@ -3524,45 +4784,89 @@ const state = {
   total: 0,           // 最初の問題数（「最後にもう一回」で増えた分は数えない）
   tried: false,       // 今の問題にもう答えたか（記録は1回目だけ）
   missed: false,      // 今の問題で1回でもまちがえたか
+  timer: null,        // 答えたあと自動で次へ進むタイマー
 };
 
-// モードごとの「出題する問題」と「表示する関数」
+// モードごとの「タブ」「問題の一覧」「表示する関数」
 const MODES = {
-  card:   { tab: "word",    render: () => renderCard() },
-  spell:  { tab: "word",    render: () => renderSpell() },
-  quiz:   { tab: "word",    render: () => renderQuiz() },
-  quizJa: { tab: "word",    render: () => renderQuiz() },
-  order:  { tab: "grammar", render: () => renderOrder() },
-  fill:   { tab: "grammar", render: () => renderFill() },
-  write:  { tab: "writing", render: () => renderWrite() },
+  card:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderCard() },
+  spell:   { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderSpell() },
+  quiz:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
+  quizJa:  { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
+  order:   { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder() },
+  fill:    { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"),  render: () => renderFill() },
+  write:   { tab: "writing", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite() },
+  opinion: { tab: "writing", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
-// タブ・級ごとの問題一覧
-function itemsFor(tab, grade, mode) {
-  if (tab === "word") return WORD_LIST[grade] || [];
-  if (tab === "grammar") return GRAMMAR.filter((q) => q.grade === grade && (!mode || q.type === mode));
-  return WRITING.filter((q) => q.grade === grade);
+// タブ・級ごとの問題すべて（進み具合の表示用）
+function itemsFor(tab, grade) {
+  return [...new Set(Object.values(MODES).filter((m) => m.tab === tab).flatMap((m) => m.items(grade)))];
+}
+
+// ---------- 設定（次に開いたときも同じにする） ----------
+const SETTINGS_KEY = "eiken-settings";
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count"];
+
+function loadSettings() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch {}
+  for (const id of SETTING_IDS) {
+    if (!(id in s)) continue;
+    const el = $("#" + id);
+    el.type === "checkbox" ? (el.checked = s[id]) : (el.value = s[id]);
+  }
+  if (s.grade && (GRADES.includes(s.grade) || WORD_LIST[s.grade])) state.grade = s.grade;
+  if (s.tab) state.tab = s.tab;
+}
+
+function saveSettings() {
+  const s = { grade: state.grade, tab: state.tab };
+  for (const id of SETTING_IDS) {
+    const el = $("#" + id);
+    s[id] = el.type === "checkbox" ? el.checked : el.value;
+  }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
 }
 
 // ---------- ホーム ----------
 function renderHome() {
+  clearTimeout(state.timer);  // 「もどる」で出題中のタイマーを止める
   document.documentElement.style.setProperty("--accent", GRADE_COLORS[state.grade]);
+  renderDashboard();
   renderGrades();
   renderTabs();
   renderPoints();
+  saveSettings();
   show("home");
+}
+
+// 今日の学習・連続日数・1週間のグラフ
+function renderDashboard() {
+  const today = Stats.today();
+  const streak = Stats.streak();
+  const week = Stats.week();
+  const max = Math.max(5, ...week.map((d) => d.n));
+  $("#streak").textContent = `🔥 ${streak}日`;
+  $("#streak").classList.toggle("on", streak > 0);
+  $("#todayCount").textContent = today.n;
+  $("#todayRate").textContent = today.n ? `${Math.round((today.ok / today.n) * 100)}%` : "—";
+  $("#streakDays").textContent = streak;
+  $("#weekChart").innerHTML = week.map((d, i) =>
+    `<div class="wk ${i === 6 ? "today" : ""}"><i style="height:${Math.max(4, (d.n / max) * 100)}%" title="${d.n}問"></i><span>${d.label}</span></div>`
+  ).join("");
 }
 
 function renderGrades() {
   const grades = [...GRADES, ...(WORD_LIST[MY_GRADE] ? [MY_GRADE] : [])];
   $("#grades").innerHTML = grades.map((g) => {
-    const list = state.tab === "word" || g === MY_GRADE ? itemsFor("word", g) : itemsFor(state.tab, g);
+    const list = itemsFor(g === MY_GRADE ? "word" : state.tab, g);
     const done = list.filter((it) => Storage.isMastered(itemKey(it))).length;
     const pct = list.length ? Math.round((done / list.length) * 100) : 0;
     return `<button class="grade ${g === state.grade ? "active" : ""}" data-grade="${g}" style="--c:${GRADE_COLORS[g]}">
       <span class="g-name">${g}</span>
-      <span class="g-bar"><i style="width:${pct}%"></i></span>
-      <span class="g-num">${done}/${list.length}</span>
+      <span class="g-ring" style="--p:${pct}"><span>${pct}%</span></span>
+      <span class="g-num">${done}<small>/${list.length}</small></span>
     </button>`;
   }).join("");
 }
@@ -3573,6 +4877,12 @@ function renderTabs() {
   $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === state.tab));
   $$(".panel").forEach((p) => (p.hidden = p.dataset.panel !== state.tab));
   $("#customCount").textContent = CustomWords.count() ? `（追加済み ${CustomWords.count()}語）` : "";
+  // 問題数の表示と、問題がないモードは押せなくする
+  $$(".mode").forEach((b) => {
+    const n = MODES[b.dataset.mode].items(state.grade).length;
+    b.disabled = n === 0;
+    $(".m-count", b).textContent = n ? `${n}${MODES[b.dataset.mode].tab === "word" ? "語" : "問"}` : "3級から";
+  });
 }
 
 // 文法・ライティングの「使う文法」チップ（タップで絞り込み）
@@ -3589,9 +4899,8 @@ function renderPoints() {
 // ---------- 出題 ----------
 function start(mode) {
   state.mode = mode;
-  const tab = MODES[mode].tab;
-  let list = itemsFor(tab, state.grade, tab === "grammar" ? mode : null);
-  if (tab !== "word" && state.point) list = list.filter((q) => q.point === state.point);
+  let list = MODES[mode].items(state.grade);
+  if (MODES[mode].tab !== "word" && state.point) list = list.filter((q) => q.point === state.point);
   if ($("#onlyWeak").checked) list = list.filter((it) => !Storage.isMastered(itemKey(it)));
   if (list.length === 0) {
     alert(state.point ? "この文法の問題はもうありません（または全部覚えました）🎉" : "この級はすべて覚えました！🎉");
@@ -3628,6 +4937,7 @@ function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
     Storage.record(itemKey(item), correct);
+    Stats.add(correct);
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
@@ -3635,7 +4945,14 @@ function judge(item, correct) {
   return correct || retryMode() !== "now";
 }
 
+// 少し待ってから次の問題へ（ホームに戻ったら取り消される）
+function nextLater(ms) {
+  clearTimeout(state.timer);
+  state.timer = setTimeout(next, ms);
+}
+
 function next() {
+  clearTimeout(state.timer);
   state.index++;
   state.tried = false;
   state.missed = false;
@@ -3647,15 +4964,28 @@ function next() {
 function renderResult() {
   const total = state.total;
   const pct = Math.round((state.score / total) * 100);
+  $("#resultRing").style.setProperty("--p", pct);
   $("#resultScore").textContent = `${state.score} / ${total}`;
+  $("#resultPct").textContent = `${pct}%`;
   $("#resultMsg").textContent = pct === 100 ? "パーフェクト！🎉" : pct >= 80 ? "すごい！あと少し 💪" : pct >= 50 ? "いい調子！くり返そう 📚" : "まちがえた所を復習しよう 🔁";
   $("#resultMisses").innerHTML = state.misses.length
     ? `<div class="points-label">まちがえた問題</div>` + state.misses.map((m) =>
       `<div class="miss"><button class="speak-mini" data-say="${escapeHtml(m.en)}">🔊</button>
-        <div><b>${escapeHtml(m.en)}</b><small>${escapeHtml(m.ja)}</small></div></div>`).join("")
+        <div><b>${escapeHtml(m.type === "opinion" ? m.question : m.en)}</b><small>${escapeHtml(m.ja)}</small></div></div>`).join("")
     : "";
   $("#retryMisses").hidden = state.misses.length === 0;
+  if (pct === 100) celebrate();
   show("result");
+}
+
+// 満点のときの紙ふぶき
+function celebrate() {
+  const box = $("#confetti");
+  box.innerHTML = [...Array(40)].map(() => {
+    const c = Object.values(GRADE_COLORS)[Math.floor(Math.random() * 6)];
+    return `<i style="left:${Math.random() * 100}%;background:${c};animation-delay:${Math.random() * .6}s;transform:rotate(${Math.random() * 360}deg)"></i>`;
+  }).join("");
+  setTimeout(() => (box.innerHTML = ""), 3000);
 }
 
 // まちがえた問題だけもう一度
@@ -3684,6 +5014,28 @@ function readImportFile(file) {
   reader.readAsText(file);
 }
 
+// ---------- アプリとして使う（PWA） ----------
+let installPrompt = null;
+
+function setupPwa() {
+  // service worker は http(s) で開いたときだけ（ファイルを直接開いたときは使えない）
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    $("#installBtn").hidden = false;
+  });
+  $("#installBtn").onclick = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    $("#installBtn").hidden = true;
+  };
+}
+
 // ---------- イベント ----------
 function bindEvents() {
   // ホーム
@@ -3699,10 +5051,13 @@ function bindEvents() {
     const b = e.target.closest(".point");
     if (b) { state.point = state.point === b.dataset.point ? null : b.dataset.point; renderPoints(); }
   }));
-  $("#reset").onclick = () => { if (confirm("学習記録をリセットしますか？")) { Storage.reset(); renderHome(); } };
+  SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
+  $("#reset").onclick = () => {
+    if (confirm("学習記録（覚えた単語・連続日数）をリセットしますか？")) { Storage.reset(); Stats.reset(); renderHome(); }
+  };
 
   // 単語
-  $("#card").onclick = () => $("#card").classList.toggle("flipped");
+  $("#card").onclick = (e) => { if (!e.target.closest(".speak-mini")) $("#card").classList.toggle("flipped"); };
   $("#speakBtn").onclick = () => speak(current().en);
   $("#knowBtn").onclick = () => answerCard(true);
   $("#dontKnowBtn").onclick = () => answerCard(false);
@@ -3717,12 +5072,19 @@ function bindEvents() {
   $("#orderCheck").onclick = checkOrder;
   $("#fillChoices").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b) answerFill(b); });
 
-  // ライティング
+  // ライティング（和文英訳）
   $("#writeHintBtn").onclick = showWriteHint;
   $("#writeCheck").onclick = checkWrite;
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
   $("#writeRetry").onclick = retryWrite;
+
+  // ライティング（意見を書く）
+  $("#opInput").addEventListener("input", updateOpinionCount);
+  $("#opJaBtn").onclick = () => ($("#opJa").hidden = !$("#opJa").hidden);
+  $("#opCheck").onclick = checkOpinion;
+  $("#opSelfOk").onclick = () => selfJudgeOpinion(true);
+  $("#opSelfNg").onclick = () => selfJudgeOpinion(false);
 
   // 共通
   $$(".next-btn").forEach((b) => (b.onclick = next));
@@ -3744,7 +5106,9 @@ function bindEvents() {
 }
 
 CustomWords.apply();
+loadSettings();
 bindEvents();
+setupPwa();
 renderHome();
 </script>
 </body>

@@ -1,11 +1,23 @@
 // 単語モード：カード / 4択（英→日・日→英） / つづり
 
+// 例文（あれば）。見出し語の部分を太字にする
+function exampleHtml(word) {
+  const ex = EXAMPLES[word.en.toLowerCase()];
+  if (!ex) return "";
+  const stem = word.en.replace(/e$|y$/i, "");  // like→lik(ed), study→stud(ied) なども拾う
+  const re = new RegExp(`\\b(${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "i");
+  return `<div class="example">
+    <button class="speak-mini" data-say="${escapeHtml(ex[0])}">🔊</button>
+    <div><div class="ex-en">${escapeHtml(ex[0]).replace(re, "<b>$1</b>")}</div>
+    <div class="ex-ja2">${escapeHtml(ex[1])}</div></div></div>`;
+}
+
 // ---------- 単語カード ----------
 function renderCard() {
   const w = current();
   $("#card").classList.remove("flipped");
   $("#cardFront").textContent = w.en;
-  $("#cardBack").textContent = w.ja;
+  $("#cardBack").innerHTML = `<div class="back-ja">${escapeHtml(w.ja)}</div>${exampleHtml(w)}`;
   setProgress("cardView");
   speak(w.en);
   show("cardView");
@@ -32,6 +44,7 @@ function renderQuiz() {
     `<button class="choice" data-en="${escapeHtml(c.en)}">${escapeHtml(jaToEn ? c.en : c.ja)}</button>`
   ).join("");
   $("#quizMsg").textContent = "";
+  $("#quizExample").innerHTML = "";
   setProgress("quizView");
   if (!jaToEn) speak(w.en);
   show("quizView");
@@ -58,7 +71,8 @@ function answerQuiz(btn) {
   $("#quizMsg").textContent = correct && state.missed ? "⭕ やり直して正解！" : "";
   $("#quizMsg").className = `feedback ${correct ? "good" : "bad"}`;
   if (state.mode === "quizJa") speak(w.en);
-  setTimeout(next, correct ? 700 : 1400);
+  $("#quizExample").innerHTML = exampleHtml(w);
+  nextLater((correct ? 900 : 1500) + ($("#quizExample").innerHTML ? 900 : 0));
 }
 
 // ---------- つづり ----------
@@ -68,6 +82,7 @@ function renderSpell() {
   $("#spellMeaning").textContent = w.ja;
   $("#spellFeedback").textContent = "";
   $("#spellFeedback").className = "feedback";
+  $("#spellExample").innerHTML = "";
   $("#spellInput").value = "";
   $("#spellInput").disabled = false;
   updateSpellHint();
@@ -105,6 +120,7 @@ function answerSpell(e) {
   $("#spellInput").disabled = true;
   $("#spellFeedback").textContent = correct ? (state.missed ? "⭕ やり直して正解！" : "⭕ 正解！") : `❌ 正解は ${w.en}`;
   $("#spellFeedback").className = `feedback ${correct ? "good" : "bad"}`;
+  $("#spellExample").innerHTML = exampleHtml(w);
   speak(w.en);
-  setTimeout(next, correct ? 900 : 2000);
+  nextLater((correct ? 1000 : 2000) + ($("#spellExample").innerHTML ? 900 : 0));
 }

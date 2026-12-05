@@ -9,45 +9,89 @@ const state = {
   total: 0,           // 最初の問題数（「最後にもう一回」で増えた分は数えない）
   tried: false,       // 今の問題にもう答えたか（記録は1回目だけ）
   missed: false,      // 今の問題で1回でもまちがえたか
+  timer: null,        // 答えたあと自動で次へ進むタイマー
 };
 
-// モードごとの「出題する問題」と「表示する関数」
+// モードごとの「タブ」「問題の一覧」「表示する関数」
 const MODES = {
-  card:   { tab: "word",    render: () => renderCard() },
-  spell:  { tab: "word",    render: () => renderSpell() },
-  quiz:   { tab: "word",    render: () => renderQuiz() },
-  quizJa: { tab: "word",    render: () => renderQuiz() },
-  order:  { tab: "grammar", render: () => renderOrder() },
-  fill:   { tab: "grammar", render: () => renderFill() },
-  write:  { tab: "writing", render: () => renderWrite() },
+  card:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderCard() },
+  spell:   { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderSpell() },
+  quiz:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
+  quizJa:  { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
+  order:   { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder() },
+  fill:    { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"),  render: () => renderFill() },
+  write:   { tab: "writing", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite() },
+  opinion: { tab: "writing", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
-// タブ・級ごとの問題一覧
-function itemsFor(tab, grade, mode) {
-  if (tab === "word") return WORD_LIST[grade] || [];
-  if (tab === "grammar") return GRAMMAR.filter((q) => q.grade === grade && (!mode || q.type === mode));
-  return WRITING.filter((q) => q.grade === grade);
+// タブ・級ごとの問題すべて（進み具合の表示用）
+function itemsFor(tab, grade) {
+  return [...new Set(Object.values(MODES).filter((m) => m.tab === tab).flatMap((m) => m.items(grade)))];
+}
+
+// ---------- 設定（次に開いたときも同じにする） ----------
+const SETTINGS_KEY = "eiken-settings";
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count"];
+
+function loadSettings() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch {}
+  for (const id of SETTING_IDS) {
+    if (!(id in s)) continue;
+    const el = $("#" + id);
+    el.type === "checkbox" ? (el.checked = s[id]) : (el.value = s[id]);
+  }
+  if (s.grade && (GRADES.includes(s.grade) || WORD_LIST[s.grade])) state.grade = s.grade;
+  if (s.tab) state.tab = s.tab;
+}
+
+function saveSettings() {
+  const s = { grade: state.grade, tab: state.tab };
+  for (const id of SETTING_IDS) {
+    const el = $("#" + id);
+    s[id] = el.type === "checkbox" ? el.checked : el.value;
+  }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
 }
 
 // ---------- ホーム ----------
 function renderHome() {
+  clearTimeout(state.timer);  // 「もどる」で出題中のタイマーを止める
   document.documentElement.style.setProperty("--accent", GRADE_COLORS[state.grade]);
+  renderDashboard();
   renderGrades();
   renderTabs();
   renderPoints();
+  saveSettings();
   show("home");
+}
+
+// 今日の学習・連続日数・1週間のグラフ
+function renderDashboard() {
+  const today = Stats.today();
+  const streak = Stats.streak();
+  const week = Stats.week();
+  const max = Math.max(5, ...week.map((d) => d.n));
+  $("#streak").textContent = `🔥 ${streak}日`;
+  $("#streak").classList.toggle("on", streak > 0);
+  $("#todayCount").textContent = today.n;
+  $("#todayRate").textContent = today.n ? `${Math.round((today.ok / today.n) * 100)}%` : "—";
+  $("#streakDays").textContent = streak;
+  $("#weekChart").innerHTML = week.map((d, i) =>
+    `<div class="wk ${i === 6 ? "today" : ""}"><i style="height:${Math.max(4, (d.n / max) * 100)}%" title="${d.n}問"></i><span>${d.label}</span></div>`
+  ).join("");
 }
 
 function renderGrades() {
   const grades = [...GRADES, ...(WORD_LIST[MY_GRADE] ? [MY_GRADE] : [])];
   $("#grades").innerHTML = grades.map((g) => {
-    const list = state.tab === "word" || g === MY_GRADE ? itemsFor("word", g) : itemsFor(state.tab, g);
+    const list = itemsFor(g === MY_GRADE ? "word" : state.tab, g);
     const done = list.filter((it) => Storage.isMastered(itemKey(it))).length;
     const pct = list.length ? Math.round((done / list.length) * 100) : 0;
     return `<button class="grade ${g === state.grade ? "active" : ""}" data-grade="${g}" style="--c:${GRADE_COLORS[g]}">
       <span class="g-name">${g}</span>
-      <span class="g-bar"><i style="width:${pct}%"></i></span>
-      <span class="g-num">${done}/${list.length}</span>
+      <span class="g-ring" style="--p:${pct}"><span>${pct}%</span></span>
+      <span class="g-num">${done}<small>/${list.length}</small></span>
     </button>`;
   }).join("");
 }
@@ -58,6 +102,12 @@ function renderTabs() {
   $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === state.tab));
   $$(".panel").forEach((p) => (p.hidden = p.dataset.panel !== state.tab));
   $("#customCount").textContent = CustomWords.count() ? `（追加済み ${CustomWords.count()}語）` : "";
+  // 問題数の表示と、問題がないモードは押せなくする
+  $$(".mode").forEach((b) => {
+    const n = MODES[b.dataset.mode].items(state.grade).length;
+    b.disabled = n === 0;
+    $(".m-count", b).textContent = n ? `${n}${MODES[b.dataset.mode].tab === "word" ? "語" : "問"}` : "3級から";
+  });
 }
 
 // 文法・ライティングの「使う文法」チップ（タップで絞り込み）
@@ -74,9 +124,8 @@ function renderPoints() {
 // ---------- 出題 ----------
 function start(mode) {
   state.mode = mode;
-  const tab = MODES[mode].tab;
-  let list = itemsFor(tab, state.grade, tab === "grammar" ? mode : null);
-  if (tab !== "word" && state.point) list = list.filter((q) => q.point === state.point);
+  let list = MODES[mode].items(state.grade);
+  if (MODES[mode].tab !== "word" && state.point) list = list.filter((q) => q.point === state.point);
   if ($("#onlyWeak").checked) list = list.filter((it) => !Storage.isMastered(itemKey(it)));
   if (list.length === 0) {
     alert(state.point ? "この文法の問題はもうありません（または全部覚えました）🎉" : "この級はすべて覚えました！🎉");
@@ -113,6 +162,7 @@ function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
     Storage.record(itemKey(item), correct);
+    Stats.add(correct);
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
@@ -120,7 +170,14 @@ function judge(item, correct) {
   return correct || retryMode() !== "now";
 }
 
+// 少し待ってから次の問題へ（ホームに戻ったら取り消される）
+function nextLater(ms) {
+  clearTimeout(state.timer);
+  state.timer = setTimeout(next, ms);
+}
+
 function next() {
+  clearTimeout(state.timer);
   state.index++;
   state.tried = false;
   state.missed = false;
@@ -132,15 +189,28 @@ function next() {
 function renderResult() {
   const total = state.total;
   const pct = Math.round((state.score / total) * 100);
+  $("#resultRing").style.setProperty("--p", pct);
   $("#resultScore").textContent = `${state.score} / ${total}`;
+  $("#resultPct").textContent = `${pct}%`;
   $("#resultMsg").textContent = pct === 100 ? "パーフェクト！🎉" : pct >= 80 ? "すごい！あと少し 💪" : pct >= 50 ? "いい調子！くり返そう 📚" : "まちがえた所を復習しよう 🔁";
   $("#resultMisses").innerHTML = state.misses.length
     ? `<div class="points-label">まちがえた問題</div>` + state.misses.map((m) =>
       `<div class="miss"><button class="speak-mini" data-say="${escapeHtml(m.en)}">🔊</button>
-        <div><b>${escapeHtml(m.en)}</b><small>${escapeHtml(m.ja)}</small></div></div>`).join("")
+        <div><b>${escapeHtml(m.type === "opinion" ? m.question : m.en)}</b><small>${escapeHtml(m.ja)}</small></div></div>`).join("")
     : "";
   $("#retryMisses").hidden = state.misses.length === 0;
+  if (pct === 100) celebrate();
   show("result");
+}
+
+// 満点のときの紙ふぶき
+function celebrate() {
+  const box = $("#confetti");
+  box.innerHTML = [...Array(40)].map(() => {
+    const c = Object.values(GRADE_COLORS)[Math.floor(Math.random() * 6)];
+    return `<i style="left:${Math.random() * 100}%;background:${c};animation-delay:${Math.random() * .6}s;transform:rotate(${Math.random() * 360}deg)"></i>`;
+  }).join("");
+  setTimeout(() => (box.innerHTML = ""), 3000);
 }
 
 // まちがえた問題だけもう一度
@@ -169,6 +239,28 @@ function readImportFile(file) {
   reader.readAsText(file);
 }
 
+// ---------- アプリとして使う（PWA） ----------
+let installPrompt = null;
+
+function setupPwa() {
+  // service worker は http(s) で開いたときだけ（ファイルを直接開いたときは使えない）
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    $("#installBtn").hidden = false;
+  });
+  $("#installBtn").onclick = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    $("#installBtn").hidden = true;
+  };
+}
+
 // ---------- イベント ----------
 function bindEvents() {
   // ホーム
@@ -184,10 +276,13 @@ function bindEvents() {
     const b = e.target.closest(".point");
     if (b) { state.point = state.point === b.dataset.point ? null : b.dataset.point; renderPoints(); }
   }));
-  $("#reset").onclick = () => { if (confirm("学習記録をリセットしますか？")) { Storage.reset(); renderHome(); } };
+  SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
+  $("#reset").onclick = () => {
+    if (confirm("学習記録（覚えた単語・連続日数）をリセットしますか？")) { Storage.reset(); Stats.reset(); renderHome(); }
+  };
 
   // 単語
-  $("#card").onclick = () => $("#card").classList.toggle("flipped");
+  $("#card").onclick = (e) => { if (!e.target.closest(".speak-mini")) $("#card").classList.toggle("flipped"); };
   $("#speakBtn").onclick = () => speak(current().en);
   $("#knowBtn").onclick = () => answerCard(true);
   $("#dontKnowBtn").onclick = () => answerCard(false);
@@ -202,12 +297,19 @@ function bindEvents() {
   $("#orderCheck").onclick = checkOrder;
   $("#fillChoices").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b) answerFill(b); });
 
-  // ライティング
+  // ライティング（和文英訳）
   $("#writeHintBtn").onclick = showWriteHint;
   $("#writeCheck").onclick = checkWrite;
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
   $("#writeRetry").onclick = retryWrite;
+
+  // ライティング（意見を書く）
+  $("#opInput").addEventListener("input", updateOpinionCount);
+  $("#opJaBtn").onclick = () => ($("#opJa").hidden = !$("#opJa").hidden);
+  $("#opCheck").onclick = checkOpinion;
+  $("#opSelfOk").onclick = () => selfJudgeOpinion(true);
+  $("#opSelfNg").onclick = () => selfJudgeOpinion(false);
 
   // 共通
   $$(".next-btn").forEach((b) => (b.onclick = next));
@@ -229,5 +331,7 @@ function bindEvents() {
 }
 
 CustomWords.apply();
+loadSettings();
 bindEvents();
+setupPwa();
 renderHome();
