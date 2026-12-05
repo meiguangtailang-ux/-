@@ -3,9 +3,10 @@
 //   問題ごとの記録：答えた回数が多いほうを残す
 //   日ごとの記録　：問題数が多いほうを残す
 //   自分の単語　　：両方を合わせる（同じ単語は1つ）
+//   まちがいの記録：両方を合わせる（同じ記録は1つ、新しい順）
 const Backup = {
   APP: "eiken-training",
-  KEYS: { progress: "eiken-progress", stats: "eiken-stats", custom: "eiken-custom-words", settings: "eiken-settings" },
+  KEYS: { progress: "eiken-progress", stats: "eiken-stats", custom: "eiken-custom-words", settings: "eiken-settings", mistakes: "eiken-mistakes" },
 
   read(key, empty) {
     try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; }
@@ -17,7 +18,7 @@ const Backup = {
     return {
       app: this.APP, version: 1, exported: new Date().toISOString(),
       progress: this.read(K.progress, {}), stats: this.read(K.stats, {}),
-      custom: this.read(K.custom, []), settings: this.read(K.settings, {}),
+      custom: this.read(K.custom, []), settings: this.read(K.settings, {}), mistakes: this.read(K.mistakes, []),
     };
   },
 
@@ -58,7 +59,13 @@ const Backup = {
       if (w && w.en && !have.has(w.en.toLowerCase())) { custom.push(w); have.add(w.en.toLowerCase()); words++; }
     }
 
+    const seen = new Set();
+    const mistakes = [...this.read(K.mistakes, []), ...(d.mistakes || [])]
+      .filter((m) => m && m.id && !seen.has(`${m.id}|${m.at}`) && seen.add(`${m.id}|${m.at}`))
+      .sort((a, b) => b.at - a.at).slice(0, Mistakes.MAX);
+
     try {
+      localStorage.setItem(K.mistakes, JSON.stringify(mistakes));
       localStorage.setItem(K.progress, JSON.stringify(progress));
       localStorage.setItem(K.stats, JSON.stringify(stats));
       localStorage.setItem(K.custom, JSON.stringify(custom));

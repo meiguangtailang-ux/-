@@ -382,6 +382,29 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 .audio-row .sub-btn { padding: 8px 14px; font-size: .9rem; }
 #resultHints { margin-top: -4px; }
 
+/* ===== 文法の苦手分析 ===== */
+.open-analysis { display: block; }
+#statsView .open-analysis { margin-top: 14px; }
+.ana-grades { margin: 8px 0 4px; }
+.ana-summary { padding: 14px 16px; margin-top: 8px; background: var(--note-bg); border: 1px solid var(--note-line); border-radius: var(--radius); line-height: 1.8; }
+.ana-summary p { margin: 0 0 4px; }
+.ana-summary .tag { margin: 2px 2px; }
+.muted-row { opacity: .5; }
+#anaCats .bar-row { grid-template-columns: 10em minmax(0, 1fr) auto; }
+.ana-point { margin-bottom: 8px; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); }
+.ana-point summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.ana-point summary::-webkit-details-marker { display: none; }
+.ana-point[open] summary { border-bottom: 1px dashed var(--line); }
+.ana-name { flex: 1; font-weight: 700; }
+.ana-name small { display: block; font-weight: 400; font-size: .74rem; color: var(--muted); }
+.ana-rate { font-weight: 800; color: var(--rate); }
+.ana-body { padding: 4px 14px 14px; }
+.ana-miss { padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; line-height: 1.7; }
+.ana-q { font-weight: 700; }
+.ana-miss .ex-label { margin-right: 4px; }
+.ana-practice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ana-practice .sub-btn { padding: 8px 12px; font-size: .85rem; }
+
 /* ===== 毎日の目標 ===== */
 .goal, .stats-link { grid-column: 1 / -1; }
 .goal { margin: 0 0 2px; }
@@ -491,6 +514,7 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
         <button class="mode" data-mode="fill"><span class="m-icon">🕳️</span><b>穴埋め</b><small>（　）に入る語を選ぶ</small><span class="m-count"></span></button>
       </div>
       <div id="grammarPoints" class="points"></div>
+      <button class="link-btn open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）→</button>
     </div>
 
     <div class="panel" data-panel="writing" hidden>
@@ -499,6 +523,7 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
         <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く</b><small>英検の英作文形式</small><span class="m-count"></span></button>
       </div>
       <div id="writingPoints" class="points"></div>
+      <button class="link-btn open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）→</button>
     </div>
 
     <details class="settings">
@@ -681,9 +706,21 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
     <div id="statsGrades" class="stats-grades"></div>
     <h2 class="section-title">モード別の正答率</h2>
     <div id="statsModes" class="panel-box"></div>
+    <button class="main-btn sub-btn wide open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）</button>
     <h2 class="section-title">苦手な問題（まちがいが多い順）</h2>
     <button id="statsWeakBtn" class="main-btn wide" hidden></button>
     <div id="statsWeak"></div>
+  </section>
+
+  <!-- ===== 文法の苦手分析 ===== -->
+  <section id="analysisView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>🔍 文法の苦手分析</b></div>
+    <div id="anaGrades" class="points ana-grades"></div>
+    <div id="anaSummary" class="ana-summary"></div>
+    <h2 class="section-title">分野別の正答率（低い順）</h2>
+    <div id="anaCats" class="panel-box"></div>
+    <h2 class="section-title">文法ポイント別（まちがいが多い順・タップで答えと解説）</h2>
+    <div id="anaPoints"></div>
   </section>
 
   <!-- ===== バックアップ ===== -->
@@ -922,14 +959,54 @@ const Stats = {
 };
 </script>
 <script>
+// まちがいの記録：文法・ライティングで「どう答えてまちがえたか」を残す
+// 1件の形：{ id: 問題ID, given: 自分の答え, at: 日時（ミリ秒） }
+// 新しい順に最大 MAX 件まで保存する
+const Mistakes = {
+  KEY: "eiken-mistakes",
+  MAX: 500,
+  cache: null,
+  load() {
+    if (!this.cache) {
+      try { this.cache = JSON.parse(localStorage.getItem(this.KEY)) || []; }
+      catch { this.cache = []; }
+    }
+    return this.cache;
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.cache)); } catch {}
+  },
+
+  add(item, given) {
+    if (!item.id || !String(given).trim()) return;
+    const list = this.load();
+    list.unshift({ id: item.id, given: String(given).trim(), at: Date.now() });
+    list.length = Math.min(list.length, this.MAX);
+    this.save();
+  },
+
+  // 問題IDの一覧に当てはまる記録（新しい順）
+  forIds(ids) {
+    const set = new Set(ids);
+    return this.load().filter((m) => set.has(m.id));
+  },
+
+  reset() {
+    this.cache = [];
+    try { localStorage.removeItem(this.KEY); } catch {}
+  },
+};
+</script>
+<script>
 // 学習記録のバックアップ：ファイルに書き出す / 読み込んで今の記録と合わせる
 // 合わせ方（どちらの端末の記録も消さない）
 //   問題ごとの記録：答えた回数が多いほうを残す
 //   日ごとの記録　：問題数が多いほうを残す
 //   自分の単語　　：両方を合わせる（同じ単語は1つ）
+//   まちがいの記録：両方を合わせる（同じ記録は1つ、新しい順）
 const Backup = {
   APP: "eiken-training",
-  KEYS: { progress: "eiken-progress", stats: "eiken-stats", custom: "eiken-custom-words", settings: "eiken-settings" },
+  KEYS: { progress: "eiken-progress", stats: "eiken-stats", custom: "eiken-custom-words", settings: "eiken-settings", mistakes: "eiken-mistakes" },
 
   read(key, empty) {
     try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; }
@@ -941,7 +1018,7 @@ const Backup = {
     return {
       app: this.APP, version: 1, exported: new Date().toISOString(),
       progress: this.read(K.progress, {}), stats: this.read(K.stats, {}),
-      custom: this.read(K.custom, []), settings: this.read(K.settings, {}),
+      custom: this.read(K.custom, []), settings: this.read(K.settings, {}), mistakes: this.read(K.mistakes, []),
     };
   },
 
@@ -982,7 +1059,13 @@ const Backup = {
       if (w && w.en && !have.has(w.en.toLowerCase())) { custom.push(w); have.add(w.en.toLowerCase()); words++; }
     }
 
+    const seen = new Set();
+    const mistakes = [...this.read(K.mistakes, []), ...(d.mistakes || [])]
+      .filter((m) => m && m.id && !seen.has(`${m.id}|${m.at}`) && seen.add(`${m.id}|${m.at}`))
+      .sort((a, b) => b.at - a.at).slice(0, Mistakes.MAX);
+
     try {
+      localStorage.setItem(K.mistakes, JSON.stringify(mistakes));
       localStorage.setItem(K.progress, JSON.stringify(progress));
       localStorage.setItem(K.stats, JSON.stringify(stats));
       localStorage.setItem(K.custom, JSON.stringify(custom));
@@ -9075,6 +9158,27 @@ const OPINION = Object.entries(OPINION_DATA).flatMap(([grade, items]) =>
 const countWords = (text) => (text.trim().match(/[A-Za-z0-9'’-]+/g) || []).length;
 </script>
 <script>
+// 文法ポイントを大きな「分野」にまとめる（上から順に、最初に当てはまった分野）
+// まちがいの原因を「どの分野が弱いか」で見るために使う
+const GRAMMAR_CATEGORIES = [
+  { name: "仮定法", icon: "💭", test: /仮定法/ },
+  { name: "関係詞", icon: "🔗", test: /関係/ },
+  { name: "助動詞", icon: "🛠️", test: /助動詞|have to|must|shall|can/ },
+  { name: "不定詞・動名詞", icon: "➡️", test: /不定詞|動名詞|to …|\+ to|enough to|目的を表す|want 人/ },
+  { name: "受け身・分詞", icon: "🔄", test: /受け身|分詞|知覚動詞|使役動詞|付帯状況/ },
+  { name: "完了形", icon: "⏳", test: /完了/ },
+  { name: "比較", icon: "📏", test: /比較|最上級|as ～ as/ },
+  { name: "時制・動詞の形", icon: "🕒", test: /be動詞|三単現|進行形|過去形|未来|一般動詞/ },
+  { name: "疑問文・命令文", icon: "❓", test: /疑問|命令文|Let's/ },
+  { name: "接続詞・構文", icon: "🧱", test: /接続詞|so ～ that|譲歩|強調|倒置|形式主語|無生物主語|make A B|call A B|It is/ },
+  { name: "前置詞・代名詞など", icon: "📍", test: /./ },
+];
+
+function grammarCategory(point) {
+  return GRAMMAR_CATEGORIES.find((c) => c.test.test(point));
+}
+</script>
+<script>
 // 自分で追加した単語（localStorage に保存し、起動時に WORD_LIST へ合流させる）
 const CustomWords = {
   KEY: "eiken-custom-words",
@@ -9429,6 +9533,7 @@ function checkOrder() {
   o.done = true;
   // 1語ずつ正しい位置かどうかを色分け
   $$("#orderSlots .chip").forEach((c, k) => c.classList.add(isRight(k) ? "ok" : "ng"));
+  if (!correct) Mistakes.add(q, o.picked.map((t) => t.t).join(" ") + o.end);
   const done = judge(q, correct);
 
   if (!done) {
@@ -9477,6 +9582,7 @@ function answerFill(btn) {
   if (btn.disabled) return;
   const q = current();
   const correct = btn.dataset.c === q.a;
+  if (!correct) Mistakes.add(q, btn.dataset.c);
   const done = judge(q, correct);
 
   if (!done) {
@@ -9602,6 +9708,7 @@ function checkWrite() {
 }
 
 function selfJudgeWrite(correct) {
+  if (!correct) Mistakes.add(current(), $("#writeInput").value);
   const done = judge(current(), correct);
   $("#writeSelf").hidden = true;
   if (done) $("#writeNext").hidden = false;
@@ -9792,6 +9899,149 @@ function practiceWeakWords() {
   if (!words.length) return;
   state.mode = "quiz";
   beginQueue(words.slice(0, Number($("#count").value)));
+}
+</script>
+<script>
+// 文法の苦手分析：文法・ライティングの記録を「分野」と「文法ポイント」ごとに集計し、
+// まちがえた答え・正解・解説を並べて、まちがえる原因を見つけられるようにする
+
+const anaState = { grade: "all" };
+
+// 文法ポイントごとの集計：{ point, cat, grades, n, ok, ng, h, items }
+function pointStats() {
+  const map = new Map();
+  for (const q of [...GRAMMAR, ...WRITING]) {
+    if (anaState.grade !== "all" && q.grade !== anaState.grade) continue;
+    const s = map.get(q.point) || { point: q.point, cat: grammarCategory(q.point), grades: new Set(), n: 0, ok: 0, ng: 0, h: 0, items: [] };
+    const r = Storage.get(itemKey(q));
+    s.grades.add(q.grade);
+    s.items.push(q);
+    s.ok += r.ok; s.ng += r.ng; s.h += r.h || 0;
+    s.n += r.ok + r.ng + (r.h || 0);
+    map.set(q.point, s);
+  }
+  return [...map.values()];
+}
+
+// 分野ごとにまとめる
+function categoryStats(points) {
+  return GRAMMAR_CATEGORIES.map((c) => {
+    const ps = points.filter((p) => p.cat === c);
+    const sum = (k) => ps.reduce((a, p) => a + p[k], 0);
+    return { cat: c, n: sum("n"), ok: sum("ok") + sum("h"), ng: sum("ng"), points: ps };
+  }).filter((c) => c.points.length);
+}
+
+const correctRate = (s) => percent(s.ok + (s.h || 0), s.n);
+
+function renderAnalysis() {
+  clearTimeout(state.timer);
+  $("#anaGrades").innerHTML = ["all", ...GRADES].map((g) =>
+    `<button class="point ${anaState.grade === g ? "active" : ""}" data-g="${g}">${g === "all" ? "全部" : g}</button>`).join("");
+  const points = pointStats();
+  const cats = categoryStats(points);
+  renderAnaSummary(points, cats);
+  renderAnaCats(cats);
+  renderAnaPoints(points);
+  show("analysisView");
+}
+
+// いちばんの弱点をひとことで
+function renderAnaSummary(points, cats) {
+  const answered = cats.filter((c) => c.n);
+  if (!answered.length) {
+    $("#anaSummary").innerHTML = `<p>文法・ライティングの問題を解くと、ここに「どこでまちがえやすいか」が出ます。</p>`;
+    return;
+  }
+  const n = answered.reduce((a, c) => a + c.n, 0);
+  const ng = answered.reduce((a, c) => a + c.ng, 0);
+  const weakCats = answered.filter((c) => c.ng).sort((a, b) => percent(a.ok, a.n) - percent(b.ok, b.n));
+  const weakPoints = points.filter((p) => p.ng).sort((a, b) => b.ng - a.ng || correctRate(a) - correctRate(b)).slice(0, 3);
+  $("#anaSummary").innerHTML = weakCats.length
+    ? `<p>いちばんまちがえやすい分野は <b>${weakCats[0].cat.icon} ${escapeHtml(weakCats[0].cat.name)}</b>（正答率 ${percent(weakCats[0].ok, weakCats[0].n)}%）。</p>
+       <p>特に ${weakPoints.map((p) => `<span class="tag">${escapeHtml(p.point)}</span>`).join(" ")} でまちがえています。</p>
+       <p class="desc small">これまで ${n}問中 ${ng}問まちがえました。下の一覧をタップすると、まちがえた答えと解説を見比べられます。</p>`
+    : `<p>🎉 まちがえた文法はまだありません（${n}問）。</p>`;
+}
+
+// 分野別の正答率（低い順。まだ解いていない分野は最後）
+function renderAnaCats(cats) {
+  const sorted = [...cats].sort((a, b) => (!a.n) - (!b.n) || percent(a.ok, a.n) - percent(b.ok, b.n));
+  $("#anaCats").innerHTML = sorted.map((c) => {
+    if (!c.n) return `<div class="bar-row muted-row"><span>${c.cat.icon} ${escapeHtml(c.cat.name)}</span><div class="bar"></div><small>まだ</small></div>`;
+    const r = percent(c.ok, c.n);
+    return `<div class="bar-row"><span>${c.cat.icon} ${escapeHtml(c.cat.name)}</span><div class="bar ${rateClass(r)}"><i style="width:${r}%"></i></div><small>${r}%（✕${c.ng}）</small></div>`;
+  }).join("");
+}
+
+// 文法ポイント別：まちがいが多い順。開くと、まちがえた答え・正解・解説・練習ボタン
+function renderAnaPoints(points) {
+  const list = points.filter((p) => p.n).sort((a, b) => b.ng - a.ng || correctRate(a) - correctRate(b));
+  $("#anaPoints").innerHTML = list.length ? list.map((p) => {
+    const r = correctRate(p);
+    return `<details class="ana-point">
+      <summary>
+        <span class="ana-name">${escapeHtml(p.point)}<small>${p.cat.icon} ${escapeHtml(p.cat.name)}・${[...p.grades].join(" ")}</small></span>
+        <span class="ana-rate ${rateClass(r)}">${r}%</span>
+        <span class="wk-count">✕${p.ng} ○${p.ok}${p.h ? ` 💡${p.h}` : ""}</span>
+      </summary>
+      <div class="ana-body">${pointMistakesHtml(p)}${practiceButtonsHtml(p)}</div>
+    </details>`;
+  }).join("") : `<p class="desc">まだ記録がありません</p>`;
+}
+
+function pointMistakesHtml(p) {
+  const byId = new Map(p.items.map((q) => [q.id, q]));
+  const logs = Mistakes.forIds([...byId.keys()]).slice(0, 5);
+  if (!logs.length) return `<p class="desc small">まちがえた答えの記録はまだありません（記録はこの機能を入れたあとから残ります）</p>`;
+  const explain = new Set();
+  return `<div class="points-label">まちがえた答え（新しい順）</div>` + logs.map((m) => {
+    const q = byId.get(m.id);
+    const showExplain = !explain.has(q.id);
+    explain.add(q.id);
+    return `<div class="ana-miss">
+      <div class="ana-q">${q.type === "fill" ? escapeHtml(q.q).replace("( )", "（　　）") : escapeHtml(q.ja)}</div>
+      <div><span class="ex-label">あなたの答え</span> <span class="w-ng">${escapeHtml(m.given)}</span></div>
+      <div><span class="ex-label">正解</span> <span class="w-ok">${escapeHtml(q.type === "fill" ? q.a : q.en)}</span></div>
+      ${showExplain ? `<p class="ex-text">💡 ${escapeHtml(q.explain)}</p>` : ""}
+    </div>`;
+  }).join("");
+}
+
+// その文法ポイントだけを練習するボタン（級×モードごと）
+function practiceButtonsHtml(p) {
+  const combos = new Map();
+  for (const q of p.items) {
+    const mode = q.type === "write" ? "write" : q.type;
+    const k = `${q.grade}|${mode}`;
+    combos.set(k, (combos.get(k) || 0) + 1);
+  }
+  return `<div class="ana-practice">` + [...combos].map(([k, n]) => {
+    const [g, mode] = k.split("|");
+    return `<button class="sub-btn" data-practice="${escapeHtml(k)}" data-point="${escapeHtml(p.point)}">▶ ${g} ${MODES[mode].name}（${n}問）</button>`;
+  }).join("") + `</div>`;
+}
+
+// 文法ポイントを決めて練習（覚えた問題も含めて、苦手な順に出す）
+function practicePoint(grade, mode, point) {
+  Object.assign(state, { grade, mode, point, tab: MODES[mode].tab });
+  const list = shuffle(MODES[mode].items(grade).filter((q) => q.point === point))
+    .sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a)));
+  beginQueue(list.slice(0, Number($("#count").value)));
+}
+
+function bindAnalysis() {
+  $$(".open-analysis").forEach((b) => (b.onclick = renderAnalysis));
+  $("#anaGrades").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-g]");
+    if (b) { anaState.grade = b.dataset.g; renderAnalysis(); }
+  });
+  $("#anaPoints").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-practice]");
+    if (!b) return;
+    const [grade, mode] = b.dataset.practice.split("|");
+    practicePoint(grade, mode, b.dataset.point);
+  });
 }
 </script>
 <script>
@@ -10154,9 +10404,12 @@ function bindEvents() {
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
   $("#dailyGoal").addEventListener("change", renderDashboard);
   $("#openStats").onclick = renderStats;
+  bindAnalysis();
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
-    if (confirm("学習記録（覚えた単語・連続日数）をリセットしますか？")) { Storage.reset(); Stats.reset(); renderHome(); }
+    if (confirm("学習記録（覚えた単語・連続日数・まちがいの記録）をリセットしますか？")) {
+      Storage.reset(); Stats.reset(); Mistakes.reset(); renderHome();
+    }
   };
 
   // 単語

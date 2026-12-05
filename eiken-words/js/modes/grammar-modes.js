@@ -100,6 +100,7 @@ function checkOrder() {
   o.done = true;
   // 1語ずつ正しい位置かどうかを色分け
   $$("#orderSlots .chip").forEach((c, k) => c.classList.add(isRight(k) ? "ok" : "ng"));
+  if (!correct) Mistakes.add(q, o.picked.map((t) => t.t).join(" ") + o.end);
   const done = judge(q, correct);
 
   if (!done) {
@@ -148,6 +149,7 @@ function answerFill(btn) {
   if (btn.disabled) return;
   const q = current();
   const correct = btn.dataset.c === q.a;
+  if (!correct) Mistakes.add(q, btn.dataset.c);
   const done = judge(q, correct);
 
   if (!done) {

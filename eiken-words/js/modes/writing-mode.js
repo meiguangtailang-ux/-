@@ -101,6 +101,7 @@ function checkWrite() {
 }
 
 function selfJudgeWrite(correct) {
+  if (!correct) Mistakes.add(current(), $("#writeInput").value);
   const done = judge(current(), correct);
   $("#writeSelf").hidden = true;
   if (done) $("#writeNext").hidden = false;

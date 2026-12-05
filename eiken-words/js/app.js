@@ -357,9 +357,12 @@ function bindEvents() {
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
   $("#dailyGoal").addEventListener("change", renderDashboard);
   $("#openStats").onclick = renderStats;
+  bindAnalysis();
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
-    if (confirm("学習記録（覚えた単語・連続日数）をリセットしますか？")) { Storage.reset(); Stats.reset(); renderHome(); }
+    if (confirm("学習記録（覚えた単語・連続日数・まちがいの記録）をリセットしますか？")) {
+      Storage.reset(); Stats.reset(); Mistakes.reset(); renderHome();
+    }
   };
 
   // 単語

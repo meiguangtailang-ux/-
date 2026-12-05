@@ -367,6 +367,29 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 .audio-row .sub-btn { padding: 8px 14px; font-size: .9rem; }
 #resultHints { margin-top: -4px; }
 
+/* ===== 文法の苦手分析 ===== */
+.open-analysis { display: block; }
+#statsView .open-analysis { margin-top: 14px; }
+.ana-grades { margin: 8px 0 4px; }
+.ana-summary { padding: 14px 16px; margin-top: 8px; background: var(--note-bg); border: 1px solid var(--note-line); border-radius: var(--radius); line-height: 1.8; }
+.ana-summary p { margin: 0 0 4px; }
+.ana-summary .tag { margin: 2px 2px; }
+.muted-row { opacity: .5; }
+#anaCats .bar-row { grid-template-columns: 10em minmax(0, 1fr) auto; }
+.ana-point { margin-bottom: 8px; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); }
+.ana-point summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.ana-point summary::-webkit-details-marker { display: none; }
+.ana-point[open] summary { border-bottom: 1px dashed var(--line); }
+.ana-name { flex: 1; font-weight: 700; }
+.ana-name small { display: block; font-weight: 400; font-size: .74rem; color: var(--muted); }
+.ana-rate { font-weight: 800; color: var(--rate); }
+.ana-body { padding: 4px 14px 14px; }
+.ana-miss { padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; line-height: 1.7; }
+.ana-q { font-weight: 700; }
+.ana-miss .ex-label { margin-right: 4px; }
+.ana-practice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ana-practice .sub-btn { padding: 8px 12px; font-size: .85rem; }
+
 /* ===== 毎日の目標 ===== */
 .goal, .stats-link { grid-column: 1 / -1; }
 .goal { margin: 0 0 2px; }

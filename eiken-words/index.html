@@ -69,6 +69,7 @@
         <button class="mode" data-mode="fill"><span class="m-icon">🕳️</span><b>穴埋め</b><small>（　）に入る語を選ぶ</small><span class="m-count"></span></button>
       </div>
       <div id="grammarPoints" class="points"></div>
+      <button class="link-btn open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）→</button>
     </div>
 
     <div class="panel" data-panel="writing" hidden>
@@ -77,6 +78,7 @@
         <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く</b><small>英検の英作文形式</small><span class="m-count"></span></button>
       </div>
       <div id="writingPoints" class="points"></div>
+      <button class="link-btn open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）→</button>
     </div>
 
     <details class="settings">
@@ -259,9 +261,21 @@
     <div id="statsGrades" class="stats-grades"></div>
     <h2 class="section-title">モード別の正答率</h2>
     <div id="statsModes" class="panel-box"></div>
+    <button class="main-btn sub-btn wide open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）</button>
     <h2 class="section-title">苦手な問題（まちがいが多い順）</h2>
     <button id="statsWeakBtn" class="main-btn wide" hidden></button>
     <div id="statsWeak"></div>
+  </section>
+
+  <!-- ===== 文法の苦手分析 ===== -->
+  <section id="analysisView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>🔍 文法の苦手分析</b></div>
+    <div id="anaGrades" class="points ana-grades"></div>
+    <div id="anaSummary" class="ana-summary"></div>
+    <h2 class="section-title">分野別の正答率（低い順）</h2>
+    <div id="anaCats" class="panel-box"></div>
+    <h2 class="section-title">文法ポイント別（まちがいが多い順・タップで答えと解説）</h2>
+    <div id="anaPoints"></div>
   </section>
 
   <!-- ===== バックアップ ===== -->
@@ -292,18 +306,21 @@
 <script src="js/core/util.js"></script>
 <script src="js/core/storage.js"></script>
 <script src="js/core/stats.js"></script>
+<script src="js/core/mistakes.js"></script>
 <script src="js/core/backup.js"></script>
 <script src="js/data/words.js"></script>
 <script src="js/data/examples.js"></script>
 <script src="js/data/grammar.js"></script>
 <script src="js/data/writing.js"></script>
 <script src="js/data/opinion.js"></script>
+<script src="js/data/grammar-categories.js"></script>
 <script src="js/data/custom-words.js"></script>
 <script src="js/modes/word-modes.js"></script>
 <script src="js/modes/grammar-modes.js"></script>
 <script src="js/modes/writing-mode.js"></script>
 <script src="js/modes/opinion-mode.js"></script>
 <script src="js/views/stats-view.js"></script>
+<script src="js/views/analysis-view.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
