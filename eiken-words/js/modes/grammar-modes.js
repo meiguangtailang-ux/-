@@ -23,11 +23,12 @@ function renderOrder() {
   const words = q.en.slice(0, q.en.length - end.length).split(" ");
   // 1語目の大文字はヒントになるので小文字にする（I は除く）
   const tokens = words.map((t, i) => (i === 0 && t !== "I" ? t[0].toLowerCase() + t.slice(1) : t));
-  state.order = { words, end, tokens: shuffle(tokens.map((t, i) => ({ t, i }))), picked: [], done: false };
+  state.order = { words, end, tokens: shuffle(tokens.map((t, i) => ({ t, i }))), picked: [], done: false, glow: null };
 
   $("#orderJa").textContent = q.ja;
   $("#orderPoint").textContent = `📌 ${q.point}`;
   $("#orderMsg").textContent = "";
+  $("#orderHint").innerHTML = "";
   $("#orderExplain").hidden = true;
   $("#orderNext").hidden = true;
   $("#orderCheck").hidden = false;
@@ -43,7 +44,7 @@ function drawOrder() {
       + `<span class="end-mark">${o.end}</span>`
     : `<span class="placeholder">下の単語をタップして文を作ろう</span>`;
   $("#orderPool").innerHTML = o.tokens.map((tok, k) =>
-    `<button class="chip" data-k="${k}" ${o.picked.includes(tok) ? "disabled" : ""}>${escapeHtml(tok.t)}</button>`
+    `<button class="chip ${o.glow === tok ? "glow" : ""}" data-k="${k}" ${o.picked.includes(tok) ? "disabled" : ""}>${escapeHtml(tok.t)}</button>`
   ).join("");
   $("#orderCheck").disabled = o.picked.length !== o.tokens.length;
 }
@@ -52,6 +53,7 @@ function pickOrder(k) {
   const o = state.order;
   if (o.done || o.picked.includes(o.tokens[k])) return;
   o.picked.push(o.tokens[k]);
+  o.glow = null;
   $("#orderMsg").textContent = "";
   drawOrder();
 }
@@ -59,6 +61,34 @@ function pickOrder(k) {
 function unpickOrder(k) {
   if (state.order.done) return;
   state.order.picked.splice(k, 1);
+  drawOrder();
+}
+
+// 💡を押すたびに：いくつ正しい位置かを教え、まちがった所から後ろを外して、
+// まだ何も置いていなければ最初の1語を置く／置いてあれば次の1語を光らせる
+function orderHints(q) {
+  return state.order.words.map(() => hintOrder);
+}
+
+function hintOrder() {
+  const o = state.order;
+  if (o.done) return;
+  const same = (tok, k) => tok.t.toLowerCase() === o.words[k].toLowerCase();
+  const free = (k) => o.tokens.find((tok) => !o.picked.includes(tok) && same(tok, k));
+  const okCount = o.picked.filter(same).length;
+  let p = 0;
+  while (p < o.picked.length && same(o.picked[p], p)) p++;
+  const msg = o.picked.length ? `${o.picked.length}語中 ${okCount}語 が正しい位置だったよ。` : "";
+  o.picked = o.picked.slice(0, p);
+  o.glow = null;
+  if (p === 0) {
+    o.picked.push(free(0));
+    p = 1;
+    $("#orderHint").innerHTML = `<div class="hint-line">💡 ${msg}書き出しの語を置いたよ</div>`;
+  } else {
+    o.glow = p < o.words.length ? free(p) : null;
+    $("#orderHint").innerHTML = `<div class="hint-line">💡 ${msg}${o.glow ? "次に置く語が光っているよ" : "あとは答え合わせ！"}</div>`;
+  }
   drawOrder();
 }
 
@@ -98,10 +128,20 @@ function renderFill() {
   $("#fillChoices").innerHTML = shuffle(q.choices).map((c) =>
     `<button class="choice" data-c="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
   $("#fillMsg").textContent = "";
+  $("#fillHint").innerHTML = "";
   $("#fillExplain").hidden = true;
   $("#fillNext").hidden = true;
   setProgress("fillView");
   show("fillView");
+}
+
+// 💡の順番：使う文法 → 日本語訳 → 50:50
+function fillHints(q) {
+  return [
+    () => addHintLine($("#fillHint"), `📌 この問題の文法：<b>${escapeHtml(q.point)}</b>`),
+    () => addHintLine($("#fillHint"), `🗾 ${escapeHtml(q.ja)}`),
+    () => fiftyFifty("#fillChoices", (b) => b.dataset.c === q.a),
+  ];
 }
 
 function answerFill(btn) {

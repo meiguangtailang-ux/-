@@ -348,6 +348,69 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2.4s ease-in forwards; }
 @keyframes fall { to { top: 105%; transform: rotate(720deg); } }
 
+/* ===== ヒント ===== */
+.btns.center { justify-content: center; }
+.hint-btn { position: relative; }
+.hint-btn .n {
+  position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  background: #f59e0b; color: #fff; font-size: .72rem; font-weight: 800; line-height: 20px;
+}
+.hint-box:empty { display: none; }
+.hint-box {
+  margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--note-bg); border: 1px dashed var(--note-line);
+  font-size: .95rem; line-height: 1.8; animation: fade-in .3s;
+}
+.hint-line + .hint-line { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--note-line); }
+.hint-sub { font-size: .86rem; color: var(--muted); }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 0; }
+.tiles:empty { display: none; }
+.tile {
+  display: inline-grid; place-items: center; min-width: 34px; height: 38px; padding: 0 8px; margin: 2px;
+  border: 2px solid var(--line); border-radius: 9px; background: var(--card); color: var(--text);
+  font: 700 1.05rem ui-monospace, Menlo, monospace; box-shadow: 0 2px 0 var(--line);
+}
+.hint-box .tile, .ex-mine .tile { min-width: 0; height: 30px; font-size: .92rem; font-family: inherit; box-shadow: none; }
+button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
+.tile.used { opacity: .25; box-shadow: none; }
+.tile.ok { background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: none; }
+.tile.ng { background: var(--ng); border-color: var(--ng); color: #fff; box-shadow: none; animation: shake .35s; }
+.tile.miss { color: var(--muted); border-style: dashed; box-shadow: none; }
+.tile.miss-word { border-color: var(--think); color: var(--think); }
+.chip.glow { border-color: #f59e0b; box-shadow: 0 0 0 4px #fde68a, 0 3px 0 #f59e0b; animation: pop .5s; }
+.choice.gone { opacity: .15; text-decoration: line-through; }
+.audio-row { display: flex; gap: 8px; justify-content: center; margin: 6px 0 10px; }
+.audio-row .sub-btn { padding: 8px 14px; font-size: .9rem; }
+#resultHints { margin-top: -4px; }
+
+/* ===== 成績の統計 ===== */
+.stats-link { display: block; margin: 8px 0 0; padding: 4px 0; font-size: .9rem; }
+.stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.stats-summary div { padding: 12px; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.stats-summary b { font-size: 1.5rem; line-height: 1.15; color: var(--accent); }
+.stats-summary small { font-size: .74rem; color: var(--muted); }
+.panel-box { padding: 14px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
+.stats-chart { display: flex; gap: 3px; align-items: flex-end; height: 130px; padding-bottom: 18px; }
+.sc-col { position: relative; flex: 1; height: 100%; display: flex; flex-direction: column; }
+.sc-col i { display: block; margin-top: auto; border-radius: 3px 3px 0 0; background: var(--line); }
+.sc-col span { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: .62rem; color: var(--muted); white-space: nowrap; }
+.good { --rate: var(--ok); }
+.mid { --rate: #f59e0b; }
+.low { --rate: var(--ng); }
+.sc-col i.good, .sc-col i.mid, .sc-col i.low { background: var(--rate); }
+.legend { display: flex; gap: 12px; justify-content: center; margin-top: 8px; font-size: .74rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; background: var(--rate); vertical-align: -1px; }
+.stats-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.sg { padding: 12px 14px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border-top: 5px solid var(--c); }
+.sg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.sg-head b { color: var(--c); font-size: 1.1rem; }
+.sg-head small { color: var(--muted); font-size: .78rem; }
+.bar-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: .85rem; margin: 5px 0; }
+.bar-row small { color: var(--muted); font-size: .76rem; white-space: nowrap; }
+.bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; background: var(--c, var(--rate, var(--accent))); }
+.wk-count { margin-left: auto; font-size: .78rem; color: var(--muted); white-space: nowrap; font-weight: 700; }
+#statsWeakBtn { margin-bottom: 10px; }
+
 /* ===== 単語の追加 ===== */
 #importFile { margin: 10px 0; font-size: .85rem; }
 #importView .row { margin: 10px 0; }
@@ -374,6 +437,7 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
         <div><b id="streakDays">0</b><small>連続日数</small></div>
       </div>
       <div id="weekChart" class="week-chart"></div>
+      <button id="openStats" class="link-btn stats-link">📊 成績の統計を見る →</button>
     </div>
 
     <h2 class="section-title">級をえらぶ</h2>
@@ -461,6 +525,8 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="quizWord" class="word"></div>
     <div id="choices"></div>
+    <div id="quizHint" class="hint-box"></div>
+    <div class="btns center"><button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button></div>
     <p id="quizMsg" class="feedback bad"></p>
     <div id="quizExample"></div>
   </section>
@@ -470,13 +536,19 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="spellMeaning" class="word meaning"></div>
     <p id="spellHint" class="hint mono"></p>
+    <div class="audio-row">
+      <button type="button" id="spellSay" class="sub-btn">🔊 発音</button>
+      <button type="button" id="spellSlow" class="sub-btn">🐢 ゆっくり</button>
+    </div>
     <form id="spellForm">
       <input id="spellInput" class="text-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="英単語を入力">
+      <div id="spellTiles" class="tiles" hidden></div>
       <div class="btns">
-        <button type="button" id="spellHintBtn" class="sub-btn">💡</button>
+        <button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button>
         <button type="submit" class="main-btn">こたえる</button>
       </div>
     </form>
+    <div id="spellDiff" class="tiles diff"></div>
     <p id="spellFeedback" class="feedback"></p>
     <div id="spellExample"></div>
   </section>
@@ -489,9 +561,11 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
     <div id="orderPoint" class="tag"></div>
     <div id="orderSlots" class="slots"></div>
     <div id="orderPool" class="pool"></div>
+    <div id="orderHint" class="hint-box"></div>
     <p id="orderMsg" class="feedback bad"></p>
     <div class="btns">
       <button id="orderReset" class="sub-btn" aria-label="やり直す">↺</button>
+      <button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button>
       <button id="orderCheck" class="main-btn">こたえ合わせ</button>
     </div>
     <div id="orderExplain" class="explain" hidden></div>
@@ -504,6 +578,8 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
     <p class="q-label">（　）に入るものを選ぼう</p>
     <div id="fillQ" class="sentence"></div>
     <div id="fillChoices"></div>
+    <div id="fillHint" class="hint-box"></div>
+    <div class="btns center"><button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button></div>
     <p id="fillMsg" class="feedback bad"></p>
     <div id="fillExplain" class="explain" hidden></div>
     <button id="fillNext" class="main-btn next-btn" hidden>次へ →</button>
@@ -515,10 +591,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
     <p class="q-label">次の日本語を英語にしよう</p>
     <div id="writeJa" class="ja-box"></div>
     <div id="writePoint" class="tag"></div>
-    <p id="writeHint" class="hint"></p>
+    <div id="writeHint" class="hint-box" hidden></div>
     <textarea id="writeInput" class="text-input area" rows="3" autocapitalize="sentences" spellcheck="false" placeholder="ここに英文を書こう"></textarea>
     <div class="btns">
-      <button id="writeHintBtn" class="sub-btn">💡</button>
+      <button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button>
       <button id="writeCheck" class="main-btn">こたえ合わせ</button>
     </div>
     <div id="writeExplain" class="explain" hidden></div>
@@ -556,12 +632,31 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
   <section id="result" class="view" hidden>
     <div id="resultRing" class="result-ring"><div><b id="resultPct"></b><span id="resultScore"></span></div></div>
     <p id="resultMsg" class="result-msg"></p>
+    <p id="resultHints" class="hint"></p>
     <div class="btns">
       <button id="retryMisses" class="main-btn ng">まちがいだけ</button>
       <button id="again" class="main-btn">もう一回</button>
     </div>
     <div id="resultMisses"></div>
     <button class="home main-btn sub-btn wide">ホームへ</button>
+  </section>
+
+  <!-- ===== 成績の統計 ===== -->
+  <section id="statsView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>📊 成績の統計</b></div>
+    <div id="statsSummary" class="stats-summary"></div>
+    <h2 class="section-title">直近30日（棒の高さ＝問題数、色＝正答率）</h2>
+    <div class="panel-box">
+      <div id="statsChart" class="stats-chart"></div>
+      <div class="legend"><span class="good">80%以上</span><span class="mid">50%以上</span><span class="low">50%未満</span></div>
+    </div>
+    <h2 class="section-title">級ごとの「覚えた」数</h2>
+    <div id="statsGrades" class="stats-grades"></div>
+    <h2 class="section-title">モード別の正答率</h2>
+    <div id="statsModes" class="panel-box"></div>
+    <h2 class="section-title">苦手な問題（まちがいが多い順）</h2>
+    <button id="statsWeakBtn" class="main-btn wide" hidden></button>
+    <div id="statsWeak"></div>
   </section>
 
   <!-- ===== 単語の追加 ===== -->
@@ -605,12 +700,12 @@ const GRADE_COLORS = {
   "準2級": "#7c3aed", "2級": "#ea580c", [MY_GRADE]: "#db2777",
 };
 
-// 英語の発音
-function speak(text) {
+// 英語の発音（rate を小さくするとゆっくり）
+function speak(text, rate = 0.9) {
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-US";
-  u.rate = 0.9;
+  u.rate = rate;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
@@ -639,7 +734,8 @@ function normalize(s) {
 }
 </script>
 <script>
-// 学習記録（キーごとに正解数 ok / 不正解数 ng）
+// 学習記録（キーごとに正解数 ok / 不正解数 ng / ヒントを使った正解 h）
+// ヒントを使った正解は ok に入れない（＝「覚えた」に数えず、また出てくる）
 // 単語は英単語そのもの、文法・ライティングは問題IDをキーにする。
 // localStorage が使えない環境（プレビュー等）ではメモリ上だけで記録する
 const Storage = {
@@ -656,10 +752,13 @@ const Storage = {
     try { localStorage.setItem(this.KEY, JSON.stringify(this.cache)); } catch {}
   },
   get(key) { return this.load()[key] || { ok: 0, ng: 0 }; },
-  record(key, correct) {
+  all() { return this.load(); },
+  record(key, correct, hinted = false) {
     const data = this.load();
     const r = data[key] || { ok: 0, ng: 0 };
-    correct ? r.ok++ : r.ng++;
+    if (!correct) r.ng++;
+    else if (hinted) r.h = (r.h || 0) + 1;
+    else r.ok++;
     data[key] = r;
     this.save();
   },
@@ -679,7 +778,8 @@ const Storage = {
 const itemKey = (item) => item.id || item.en;
 </script>
 <script>
-// 日ごとの学習記録（連続日数・今日の回答数・正答率）
+// 日ごとの学習記録（連続日数・回答数・正答率・ヒント・モード別・級別）
+// 1日分の形：{ n: 回答数, ok: 正解数, h: ヒントを使った数, m: {モード: [n, ok]}, g: {級: [n, ok]} }
 const Stats = {
   KEY: "eiken-stats",
   cache: null,
@@ -699,11 +799,18 @@ const Stats = {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   },
 
-  add(correct) {
+  add(correct, { mode, grade, hinted } = {}) {
     const data = this.load();
     const day = (data[this.dayKey()] ||= { n: 0, ok: 0 });
     day.n++;
     if (correct) day.ok++;
+    if (hinted) day.h = (day.h || 0) + 1;
+    for (const [field, name] of [["m", mode], ["g", grade]]) {
+      if (!name) continue;
+      const c = ((day[field] ||= {})[name] ||= [0, 0]);
+      c[0]++;
+      if (correct) c[1]++;
+    }
     this.save();
   },
 
@@ -719,14 +826,44 @@ const Stats = {
     return n;
   },
 
-  // 直近7日の回答数（グラフ用）
-  week() {
+  // 今までで一番長く続いた日数
+  longest() {
+    const days = Object.keys(this.load()).sort();
+    let best = 0, run = 0, prev = null;
+    for (const k of days) {
+      const d = new Date(k + "T00:00:00");
+      run = prev && (d - prev) / 864e5 === 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = d;
+    }
+    return best;
+  },
+
+  // 直近 n 日（古い順）。グラフ用
+  days(n) {
     const data = this.load();
-    return [...Array(7)].map((_, i) => {
+    return [...Array(n)].map((_, i) => {
       const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      return { label: "日月火水木金土"[d.getDay()], n: (data[this.dayKey(d)] || {}).n || 0 };
+      d.setDate(d.getDate() - (n - 1 - i));
+      const r = data[this.dayKey(d)] || {};
+      return { date: d, label: "日月火水木金土"[d.getDay()], n: r.n || 0, ok: r.ok || 0 };
     });
+  },
+  week() { return this.days(7); },
+
+  // ぜんぶの日の合計：{ n, ok, h, days, m: {モード: [n, ok]}, g: {級: [n, ok]} }
+  totals() {
+    const t = { n: 0, ok: 0, h: 0, days: 0, m: {}, g: {} };
+    for (const r of Object.values(this.load())) {
+      t.n += r.n || 0; t.ok += r.ok || 0; t.h += r.h || 0; t.days++;
+      for (const f of ["m", "g"]) {
+        for (const [k, [n, ok]] of Object.entries(r[f] || {})) {
+          const c = (t[f][k] ||= [0, 0]);
+          c[0] += n; c[1] += ok;
+        }
+      }
+    }
+    return t;
   },
 
   reset() {
@@ -5234,15 +5371,19 @@ const CustomWords = {
 <script>
 // 単語モード：カード / 4択（英→日・日→英） / つづり
 
+// 例文の中の見出し語（like→liked, study→studied なども拾う）
+function wordRegex(word) {
+  const stem = word.en.replace(/e$|y$/i, "");
+  return new RegExp(`\\b(${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "i");
+}
+
 // 例文（あれば）。見出し語の部分を太字にする
 function exampleHtml(word) {
   const ex = EXAMPLES[word.en.toLowerCase()];
   if (!ex) return "";
-  const stem = word.en.replace(/e$|y$/i, "");  // like→lik(ed), study→stud(ied) なども拾う
-  const re = new RegExp(`\\b(${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "i");
   return `<div class="example">
     <button class="speak-mini" data-say="${escapeHtml(ex[0])}">🔊</button>
-    <div><div class="ex-en">${escapeHtml(ex[0]).replace(re, "<b>$1</b>")}</div>
+    <div><div class="ex-en">${escapeHtml(ex[0]).replace(wordRegex(word), "<b>$1</b>")}</div>
     <div class="ex-ja2">${escapeHtml(ex[1])}</div></div></div>`;
 }
 
@@ -5278,10 +5419,39 @@ function renderQuiz() {
     `<button class="choice" data-en="${escapeHtml(c.en)}">${escapeHtml(jaToEn ? c.en : c.ja)}</button>`
   ).join("");
   $("#quizMsg").textContent = "";
+  $("#quizHint").innerHTML = "";
   $("#quizExample").innerHTML = "";
   setProgress("quizView");
   if (!jaToEn) speak(w.en);
   show("quizView");
+}
+
+// 💡の順番：50:50 → 最初の1文字（日→英だけ） → 例文（ある単語だけ）
+function quizHints(w) {
+  const steps = [() => fiftyFifty("#choices", (b) => b.dataset.en === w.en)];
+  if (state.mode === "quizJa") {
+    steps.push(() => addHintLine($("#quizHint"), `💡「<b>${escapeHtml(w.en[0])}</b>」で始まる英単語`));
+  }
+  const ex = EXAMPLES[w.en.toLowerCase()];
+  if (ex) {
+    steps.push(() => {
+      const sentence = state.mode === "quizJa"
+        ? escapeHtml(ex[0]).replace(wordRegex(w), "（　　）")
+        : escapeHtml(ex[0]).replace(wordRegex(w), "<b>$1</b>");
+      addHintLine($("#quizHint"), `💡 例文：${sentence}`);
+    });
+  }
+  return steps;
+}
+
+// まちがいの選択肢を2つ消す（選べるものは最低2つ残す）。穴埋めでも使う
+function fiftyFifty(sel, isAnswer) {
+  const open = [...$$(`${sel} .choice`)].filter((b) => !b.disabled);
+  const wrong = shuffle(open.filter((b) => !isAnswer(b)));
+  wrong.slice(0, Math.min(2, open.length - 2)).forEach((b) => {
+    b.disabled = true;
+    b.classList.add("gone");
+  });
 }
 
 function answerQuiz(btn) {
@@ -5310,53 +5480,95 @@ function answerQuiz(btn) {
 }
 
 // ---------- つづり ----------
+// 最初は「1文字目＋文字数」。💡で 母音 → 文字タイル → 1文字ずつ と増える。
+// まちがえたら、合っている文字は緑・ちがう文字は赤で見せる
 function renderSpell() {
   const w = current();
-  state.hintLevel = 1;
+  state.spell = { shown: 1, vowels: false, tiles: null };
   $("#spellMeaning").textContent = w.ja;
   $("#spellFeedback").textContent = "";
   $("#spellFeedback").className = "feedback";
+  $("#spellDiff").innerHTML = "";
   $("#spellExample").innerHTML = "";
   $("#spellInput").value = "";
   $("#spellInput").disabled = false;
   updateSpellHint();
+  drawSpellTiles();
   setProgress("spellView");
   show("spellView");
   $("#spellInput").focus();
 }
 
-// ヒント：最初の文字＋文字数（💡やまちがいで1文字ずつ増える）
+function spellHints(w) {
+  const steps = [
+    () => { state.spell.vowels = true; updateSpellHint(); },
+    () => { state.spell.tiles = shuffle([...w.en.toLowerCase()].filter((c) => /[a-z]/.test(c))); drawSpellTiles(); },
+  ];
+  // 最後の1文字は自分で書けるように残す
+  for (let i = 2; i < w.en.length; i++) steps.push(() => { state.spell.shown++; updateSpellHint(); });
+  return steps;
+}
+
 function updateSpellHint() {
+  const { shown, vowels } = state.spell;
   const en = current().en;
-  const n = Math.min(state.hintLevel, en.length);
-  $("#spellHint").textContent = en.slice(0, n) + " _".repeat(en.length - n) + `（${en.length}文字）`;
+  $("#spellHint").textContent = [...en].map((c, i) =>
+    i < shown || !/[a-z]/i.test(c) || (vowels && /[aeiou]/i.test(c)) ? c : "_").join(" ") + `（${en.length}文字）`;
+}
+
+// 文字タイル：タップで入力欄に足す。使った分は薄くする
+function drawSpellTiles() {
+  const tiles = state.spell && state.spell.tiles;
+  $("#spellTiles").hidden = !tiles;
+  if (!tiles) return;
+  const left = [...$("#spellInput").value.toLowerCase()];
+  $("#spellTiles").innerHTML = tiles.map((c) => {
+    const k = left.indexOf(c);
+    if (k >= 0) left.splice(k, 1);
+    return `<button type="button" class="tile ${k >= 0 ? "used" : ""}" data-c="${c}">${c}</button>`;
+  }).join("");
+}
+
+function pickSpellTile(btn) {
+  if ($("#spellInput").disabled || btn.classList.contains("used")) return;
+  $("#spellInput").value += btn.dataset.c;
+  drawSpellTiles();
+  $("#spellInput").focus();
+}
+
+// 自分の答えを1文字ずつ色分け（足りない文字は _）
+function spellDiffHtml(input, answer) {
+  const tiles = [...input].map((c, i) =>
+    `<span class="tile ${(answer[i] || "").toLowerCase() === c.toLowerCase() ? "ok" : "ng"}">${escapeHtml(c)}</span>`);
+  for (let i = input.length; i < answer.length; i++) tiles.push(`<span class="tile miss">_</span>`);
+  return tiles.join("");
 }
 
 function answerSpell(e) {
   e.preventDefault();
   if ($("#spellInput").disabled || !$("#spellInput").value.trim()) return;
   const w = current();
-  const correct = $("#spellInput").value.trim().toLowerCase() === w.en.toLowerCase();
+  const input = $("#spellInput").value.trim();
+  const correct = input.toLowerCase() === w.en.toLowerCase();
   const done = judge(w, correct);
+  $("#spellDiff").innerHTML = correct ? "" : spellDiffHtml(input, w.en);
 
   if (!done) {
-    // その場でやり直し：ヒントを1文字ふやして、もう一度書く
-    state.hintLevel++;
-    updateSpellHint();
-    const all = state.hintLevel >= w.en.length;
-    $("#spellFeedback").textContent = all ? "❌ ヒントを見て書いてみよう" : "❌ もう一回！ヒントを1文字ふやしたよ";
+    // その場でやり直し：まちがえた文字を見て、もう一度書く（2回目からは自動でヒント）
+    $("#spellFeedback").textContent = "❌ 赤い文字がちがうよ。もう一回！";
     $("#spellFeedback").className = "feedback bad";
     $("#spellInput").value = "";
+    drawSpellTiles();
     $("#spellInput").focus();
-    speak(w.en);
     return;
   }
   $("#spellInput").disabled = true;
+  $("#spellTiles").hidden = true;
   $("#spellFeedback").textContent = correct ? (state.missed ? "⭕ やり直して正解！" : "⭕ 正解！") : `❌ 正解は ${w.en}`;
   $("#spellFeedback").className = `feedback ${correct ? "good" : "bad"}`;
   $("#spellExample").innerHTML = exampleHtml(w);
   speak(w.en);
-  nextLater((correct ? 1000 : 2000) + ($("#spellExample").innerHTML ? 900 : 0));
+  nextLater((correct ? 1000 : 2200) + ($("#spellExample").innerHTML ? 900 : 0));
 }
 </script>
 <script>
@@ -5385,11 +5597,12 @@ function renderOrder() {
   const words = q.en.slice(0, q.en.length - end.length).split(" ");
   // 1語目の大文字はヒントになるので小文字にする（I は除く）
   const tokens = words.map((t, i) => (i === 0 && t !== "I" ? t[0].toLowerCase() + t.slice(1) : t));
-  state.order = { words, end, tokens: shuffle(tokens.map((t, i) => ({ t, i }))), picked: [], done: false };
+  state.order = { words, end, tokens: shuffle(tokens.map((t, i) => ({ t, i }))), picked: [], done: false, glow: null };
 
   $("#orderJa").textContent = q.ja;
   $("#orderPoint").textContent = `📌 ${q.point}`;
   $("#orderMsg").textContent = "";
+  $("#orderHint").innerHTML = "";
   $("#orderExplain").hidden = true;
   $("#orderNext").hidden = true;
   $("#orderCheck").hidden = false;
@@ -5405,7 +5618,7 @@ function drawOrder() {
       + `<span class="end-mark">${o.end}</span>`
     : `<span class="placeholder">下の単語をタップして文を作ろう</span>`;
   $("#orderPool").innerHTML = o.tokens.map((tok, k) =>
-    `<button class="chip" data-k="${k}" ${o.picked.includes(tok) ? "disabled" : ""}>${escapeHtml(tok.t)}</button>`
+    `<button class="chip ${o.glow === tok ? "glow" : ""}" data-k="${k}" ${o.picked.includes(tok) ? "disabled" : ""}>${escapeHtml(tok.t)}</button>`
   ).join("");
   $("#orderCheck").disabled = o.picked.length !== o.tokens.length;
 }
@@ -5414,6 +5627,7 @@ function pickOrder(k) {
   const o = state.order;
   if (o.done || o.picked.includes(o.tokens[k])) return;
   o.picked.push(o.tokens[k]);
+  o.glow = null;
   $("#orderMsg").textContent = "";
   drawOrder();
 }
@@ -5421,6 +5635,34 @@ function pickOrder(k) {
 function unpickOrder(k) {
   if (state.order.done) return;
   state.order.picked.splice(k, 1);
+  drawOrder();
+}
+
+// 💡を押すたびに：いくつ正しい位置かを教え、まちがった所から後ろを外して、
+// まだ何も置いていなければ最初の1語を置く／置いてあれば次の1語を光らせる
+function orderHints(q) {
+  return state.order.words.map(() => hintOrder);
+}
+
+function hintOrder() {
+  const o = state.order;
+  if (o.done) return;
+  const same = (tok, k) => tok.t.toLowerCase() === o.words[k].toLowerCase();
+  const free = (k) => o.tokens.find((tok) => !o.picked.includes(tok) && same(tok, k));
+  const okCount = o.picked.filter(same).length;
+  let p = 0;
+  while (p < o.picked.length && same(o.picked[p], p)) p++;
+  const msg = o.picked.length ? `${o.picked.length}語中 ${okCount}語 が正しい位置だったよ。` : "";
+  o.picked = o.picked.slice(0, p);
+  o.glow = null;
+  if (p === 0) {
+    o.picked.push(free(0));
+    p = 1;
+    $("#orderHint").innerHTML = `<div class="hint-line">💡 ${msg}書き出しの語を置いたよ</div>`;
+  } else {
+    o.glow = p < o.words.length ? free(p) : null;
+    $("#orderHint").innerHTML = `<div class="hint-line">💡 ${msg}${o.glow ? "次に置く語が光っているよ" : "あとは答え合わせ！"}</div>`;
+  }
   drawOrder();
 }
 
@@ -5460,10 +5702,20 @@ function renderFill() {
   $("#fillChoices").innerHTML = shuffle(q.choices).map((c) =>
     `<button class="choice" data-c="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
   $("#fillMsg").textContent = "";
+  $("#fillHint").innerHTML = "";
   $("#fillExplain").hidden = true;
   $("#fillNext").hidden = true;
   setProgress("fillView");
   show("fillView");
+}
+
+// 💡の順番：使う文法 → 日本語訳 → 50:50
+function fillHints(q) {
+  return [
+    () => addHintLine($("#fillHint"), `📌 この問題の文法：<b>${escapeHtml(q.point)}</b>`),
+    () => addHintLine($("#fillHint"), `🗾 ${escapeHtml(q.ja)}`),
+    () => fiftyFifty("#fillChoices", (b) => b.dataset.c === q.a),
+  ];
 }
 
 function answerFill(btn) {
@@ -5495,13 +5747,14 @@ function answerFill(btn) {
 // ライティング（和文英訳）
 // 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する。
 // 「まちがい」のとき（その場でやり直す設定なら）模範解答をかくして、もう一回書く
+// 💡は3段階：使う単語 → 書き出し → 空欄つきの答え
 
 function renderWrite() {
   const q = current();
   $("#writeJa").textContent = q.ja;
   $("#writePoint").textContent = `📌 この問題で使う文法：${q.point}`;
-  $("#writeHint").textContent = "";
-  $("#writeHintBtn").hidden = false;
+  $("#writeHint").innerHTML = "";
+  $("#writeHint").hidden = true;
   resetWriteInput();
   setProgress("writeView");
   show("writeView");
@@ -5518,9 +5771,16 @@ function resetWriteInput() {
   $("#writeNext").hidden = true;
 }
 
-function showWriteHint() {
-  $("#writeHint").textContent = `ヒント：${current().hint}`;
-  $("#writeHintBtn").hidden = true;
+function writeHints(q) {
+  const end = (q.en.match(/[.?!]$/) || [""])[0];
+  const words = q.en.slice(0, q.en.length - end.length).split(" ");
+  const head = words.slice(0, Math.min(3, Math.ceil(words.length / 3))).join(" ");
+  return [
+    () => addHintLine($("#writeHint"), `🧩 使う単語：${shuffle(words).map((w) => `<span class="tile">${escapeHtml(w)}</span>`).join("")}`
+      + (q.hint ? `<div class="hint-sub">📝 ${escapeHtml(q.hint)}</div>` : "")),
+    () => addHintLine($("#writeHint"), `✏️ 書き出し：<b>${escapeHtml(head)}</b> …`),
+    () => addHintLine($("#writeHint"), `🔍 ${escapeHtml(words.map((w, i) => (i % 2 ? "＿＿" : w)).join(" ") + end)}`),
+  ];
 }
 
 // 自分の答えと一番近い正解例を探す
@@ -5544,6 +5804,15 @@ function diffHtml(input, answer) {
   }).join(" ");
 }
 
+// 正解例にあって、自分の答えにない語
+function missingHtml(input, answer) {
+  const mine = new Set(normalize(input).split(" "));
+  const miss = [...new Set(normalize(answer).split(" "))].filter((w) => !mine.has(w));
+  return miss.length
+    ? `<div class="ex-label">足りない語</div><div class="ex-mine">${miss.map((w) => `<span class="tile miss-word">${escapeHtml(w)}</span>`).join("")}</div>`
+    : "";
+}
+
 function checkWrite() {
   const q = current();
   const input = $("#writeInput").value.trim();
@@ -5552,10 +5821,11 @@ function checkWrite() {
   const correct = answers.some((a) => normalize(a) === normalize(input));
   $("#writeInput").disabled = true;
   $("#writeCheck").hidden = true;
-  $("#writeHintBtn").hidden = true;
+  $("#writeView .hint-btn").hidden = true;
 
   const near = closestAnswer(input, answers);
   const mine = `<div class="ex-label">あなたの答え</div><div class="ex-mine">${diffHtml(input, near)}</div>
+    ${correct ? "" : missingHtml(input, near)}
     <div class="ex-label">模範解答</div>`;
   renderExplain($("#writeExplain"), q, correct, mine);
   if (q.alts.length) {
@@ -5586,7 +5856,8 @@ function selfJudgeWrite(correct) {
 // 模範解答をかくして、もう一回書く
 function retryWrite() {
   resetWriteInput();
-  $("#writeHint").textContent = "✍️ 模範解答を思い出して、もう一回書いてみよう";
+  addHintLine($("#writeHint"), "✍️ 模範解答を思い出して、もう一回書いてみよう");
+  updateHintBtn();
   $("#writeInput").focus();
 }
 </script>
@@ -5668,6 +5939,106 @@ function selfJudgeOpinion(correct) {
 }
 </script>
 <script>
+// 成績の統計画面：全体の数字 / 30日のグラフ / 級ごとの習得 / モード別の正答率 / 苦手ランキング
+
+const percent = (ok, n) => (n ? Math.round((ok / n) * 100) : 0);
+
+// 正答率で色を変える（80%以上=緑、50%以上=黄、それ未満=赤）
+const rateClass = (r) => (r >= 80 ? "good" : r >= 50 ? "mid" : "low");
+
+function renderStats() {
+  clearTimeout(state.timer);
+  const t = Stats.totals();
+  $("#statsSummary").innerHTML = [
+    [t.n, "問 答えた"],
+    [t.n ? `${percent(t.ok, t.n)}%` : "—", "正答率"],
+    [t.days, "日 学習"],
+    [Stats.longest(), "日 最長連続"],
+    [t.n ? `${percent(t.h, t.n)}%` : "—", "ヒント使用"],
+  ].map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join("");
+  renderStatsChart();
+  renderStatsGrades(t);
+  renderStatsModes(t);
+  renderStatsWeak();
+  show("statsView");
+}
+
+// 直近30日：棒の高さ＝回答数、色＝その日の正答率
+function renderStatsChart() {
+  const days = Stats.days(30);
+  const max = Math.max(5, ...days.map((d) => d.n));
+  $("#statsChart").innerHTML = days.map((d, i) => {
+    const r = percent(d.ok, d.n);
+    const label = i % 5 === 4 || i === 29 ? `${d.date.getMonth() + 1}/${d.date.getDate()}` : "";
+    return `<div class="sc-col" title="${d.date.getMonth() + 1}/${d.date.getDate()}：${d.n}問・正答率${r}%">
+      <i class="${d.n ? rateClass(r) : ""}" style="height:${d.n ? Math.max(6, (d.n / max) * 100) : 2}%"></i><span>${label}</span></div>`;
+  }).join("");
+}
+
+// 級ごと：単語・文法・ライティングの「覚えた数 / 全部」と、その級の正答率
+function renderStatsGrades(t) {
+  const tabs = [["word", "単語"], ["grammar", "文法"], ["writing", "ライティング"]];
+  $("#statsGrades").innerHTML = GRADES.map((g) => {
+    const [n, ok] = t.g[g] || [0, 0];
+    const rows = tabs.map(([tab, name]) => {
+      const list = itemsFor(tab, g);
+      if (!list.length) return "";
+      const done = list.filter((it) => Storage.isMastered(itemKey(it))).length;
+      return `<div class="bar-row"><span>${name}</span><div class="bar"><i style="width:${percent(done, list.length)}%"></i></div><small>${done}/${list.length}</small></div>`;
+    }).join("");
+    return `<div class="sg" style="--c:${GRADE_COLORS[g]}">
+      <div class="sg-head"><b>${g}</b><small>${n ? `${n}問・正答率 ${percent(ok, n)}%` : "まだ記録なし"}</small></div>${rows}</div>`;
+  }).join("");
+}
+
+// モード別の正答率
+function renderStatsModes(t) {
+  const rows = Object.entries(MODES).filter(([k]) => t.m[k]).map(([k, m]) => {
+    const [n, ok] = t.m[k];
+    const r = percent(ok, n);
+    return `<div class="bar-row"><span>${m.name}</span><div class="bar ${rateClass(r)}"><i style="width:${r}%"></i></div><small>${r}%（${n}問）</small></div>`;
+  });
+  $("#statsModes").innerHTML = rows.length ? rows.join("") : `<p class="desc">問題を解くと、ここにモードごとの正答率が出ます</p>`;
+}
+
+// 記録キー → 問題（単語・文法・ライティング）
+function itemIndex() {
+  const all = [...Object.values(WORD_LIST).flat(), ...GRAMMAR, ...WRITING, ...OPINION];
+  return new Map(all.map((it) => [itemKey(it), it]));
+}
+
+// 苦手：まちがえたことがあり、まだ覚えていないもの（苦手度の高い順）
+function weakItems() {
+  const index = itemIndex();
+  return Object.entries(Storage.all())
+    .filter(([k, r]) => r.ng > 0 && index.has(k) && !Storage.isMastered(k))
+    .sort(([a, ra], [b, rb]) => Storage.weakness(b) - Storage.weakness(a) || rb.ng - ra.ng)
+    .map(([k, r]) => ({ item: index.get(k), r }));
+}
+
+function renderStatsWeak() {
+  const weak = weakItems();
+  const words = weak.filter((w) => !w.item.type);
+  $("#statsWeakBtn").hidden = words.length === 0;
+  $("#statsWeakBtn").textContent = `🔁 苦手な単語を4択で練習（${words.length}語）`;
+  $("#statsWeak").innerHTML = weak.length ? weak.slice(0, 15).map(({ item, r }) => {
+    const main = item.type === "opinion" ? item.question : item.type === "write" ? item.ja : item.en;
+    const sub = item.type === "write" ? item.en : item.type === "opinion" ? "意見を書く" : item.ja;
+    return `<div class="miss"><button class="speak-mini" data-say="${escapeHtml(item.en)}">🔊</button>
+      <div><b>${escapeHtml(main)}</b><small>${escapeHtml(item.grade)}・${escapeHtml(sub)}</small></div>
+      <span class="wk-count">✕${r.ng} ○${r.ok}${r.h ? ` 💡${r.h}` : ""}</span></div>`;
+  }).join("") : `<p class="desc">まちがえた問題はまだありません 🎉</p>`;
+}
+
+// 苦手な単語だけを4択（英→日）で練習
+function practiceWeakWords() {
+  const words = weakItems().filter((w) => !w.item.type).map((w) => w.item);
+  if (!words.length) return;
+  state.mode = "quiz";
+  beginQueue(words.slice(0, Number($("#count").value)));
+}
+</script>
+<script>
 // 画面全体の流れ：ホーム → 出題 → 結果
 
 const state = {
@@ -5679,19 +6050,24 @@ const state = {
   total: 0,           // 最初の問題数（「最後にもう一回」で増えた分は数えない）
   tried: false,       // 今の問題にもう答えたか（記録は1回目だけ）
   missed: false,      // 今の問題で1回でもまちがえたか
+  wrongs: 0,          // 今の問題で何回まちがえたか（2回で自動ヒント）
+  finished: false,    // 今の問題が終わったか
+  hintStep: 0,        // 今の問題で何段階目までヒントを出したか
+  hinted: false,      // 今の問題でヒントを使ったか（正解しても「覚えた」に数えない）
+  hintCount: 0,       // このセットでヒントを使った問題の数
   timer: null,        // 答えたあと自動で次へ進むタイマー
 };
 
-// モードごとの「タブ」「問題の一覧」「表示する関数」
+// モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
 const MODES = {
-  card:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderCard() },
-  spell:   { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderSpell() },
-  quiz:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
-  quizJa:  { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
-  order:   { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder() },
-  fill:    { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"),  render: () => renderFill() },
-  write:   { tab: "writing", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite() },
-  opinion: { tab: "writing", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
+  card:    { name: "単語カード", tab: "word", view: "cardView", items: (g) => WORD_LIST[g] || [], render: () => renderCard() },
+  spell:   { name: "つづり", tab: "word", view: "spellView", items: (g) => WORD_LIST[g] || [], render: () => renderSpell(), hints: (w) => spellHints(w) },
+  quiz:    { name: "4択 英→日", tab: "word", view: "quizView", items: (g) => WORD_LIST[g] || [], render: () => renderQuiz(), hints: (w) => quizHints(w) },
+  quizJa:  { name: "4択 日→英", tab: "word", view: "quizView", items: (g) => WORD_LIST[g] || [], render: () => renderQuiz(), hints: (w) => quizHints(w) },
+  order:   { name: "並べ替え", tab: "grammar", view: "orderView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder(), hints: (q) => orderHints(q) },
+  fill:    { name: "穴埋め", tab: "grammar", view: "fillView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"), render: () => renderFill(), hints: (q) => fillHints(q) },
+  write:   { name: "和文英訳", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
+  opinion: { name: "意見を書く", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
 // タブ・級ごとの問題すべて（進み具合の表示用）
@@ -5807,8 +6183,15 @@ function start(mode) {
 }
 
 function beginQueue(queue) {
-  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], tried: false, missed: false });
+  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], hintCount: 0 });
+  resetQuestion();
   MODES[state.mode].render();
+  updateHintBtn();
+}
+
+// 1問ごとに戻す状態
+function resetQuestion() {
+  Object.assign(state, { tried: false, missed: false, wrongs: 0, finished: false, hintStep: 0, hinted: false });
 }
 
 const current = () => state.queue[state.index];
@@ -5831,13 +6214,62 @@ const retryMode = () => $("#retryMode").value;
 function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
-    Storage.record(itemKey(item), correct);
-    Stats.add(correct);
+    Storage.record(itemKey(item), correct, state.hinted);
+    Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted });
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
-  if (!correct) state.missed = true;
-  return correct || retryMode() !== "now";
+  const done = correct || retryMode() !== "now";
+  if (!correct) {
+    state.missed = true;
+    state.wrongs++;
+    // 2回まちがえたら、ボタンを押さなくても次のヒントを出す（画面の更新が終わってから）
+    if (!done && state.wrongs >= 2) setTimeout(() => useHint(true), 0);
+  }
+  state.finished = done;
+  updateHintBtn();
+  return done;
+}
+
+// ---------- ヒント（全モード共通） ----------
+// 各モードの hints(問題) が「💡を押すたびに出すヒント」の関数を順番に返す
+function hintSteps() {
+  const f = MODES[state.mode].hints;
+  return f ? f(current()) : [];
+}
+
+// 💡ボタン：残りの数を表示。ヒントが残っていない・問題が終わったら隠す
+function updateHintBtn() {
+  const btn = $(`#${MODES[state.mode].view} .hint-btn`);
+  if (!btn) return;
+  const left = hintSteps().length - state.hintStep;
+  btn.hidden = state.finished || left <= 0;
+  $(".n", btn).textContent = left;
+}
+
+function useHint(auto = false) {
+  if (state.finished) return;
+  const steps = hintSteps();
+  if (state.hintStep >= steps.length) return;
+  steps[state.hintStep++]();
+  markHinted();
+  updateHintBtn();
+  if (auto) {
+    const msg = $(`#${MODES[state.mode].view} .feedback`);
+    if (msg) msg.textContent += "　💡ヒントを出したよ";
+  }
+}
+
+// ヒントを使ったことを記録（音声ヒントなど、段階のないヒントもここを通る）
+function markHinted() {
+  if (!state.hinted) state.hintCount++;
+  state.hinted = true;
+}
+
+// ヒントの表示欄に1行足す（html はこちらで組み立てた安全なものだけ渡す）
+function addHintLine(el, html) {
+  el.insertAdjacentHTML("beforeend", `<div class="hint-line">${html}</div>`);
+  el.hidden = false;
 }
 
 // 少し待ってから次の問題へ（ホームに戻ったら取り消される）
@@ -5849,9 +6281,8 @@ function nextLater(ms) {
 function next() {
   clearTimeout(state.timer);
   state.index++;
-  state.tried = false;
-  state.missed = false;
-  if (state.index < state.queue.length) MODES[state.mode].render();
+  resetQuestion();
+  if (state.index < state.queue.length) { MODES[state.mode].render(); updateHintBtn(); }
   else renderResult();
 }
 
@@ -5862,6 +6293,9 @@ function renderResult() {
   $("#resultRing").style.setProperty("--p", pct);
   $("#resultScore").textContent = `${state.score} / ${total}`;
   $("#resultPct").textContent = `${pct}%`;
+  $("#resultHints").textContent = state.hintCount
+    ? `💡 ヒントを使った問題：${state.hintCount}問（「覚えた」には数えず、また出てきます）`
+    : "💡 ヒントなしでがんばった！";
   $("#resultMsg").textContent = pct === 100 ? "パーフェクト！🎉" : pct >= 80 ? "すごい！あと少し 💪" : pct >= 50 ? "いい調子！くり返そう 📚" : "まちがえた所を復習しよう 🔁";
   $("#resultMisses").innerHTML = state.misses.length
     ? `<div class="points-label">まちがえた問題</div>` + state.misses.map((m) =>
@@ -5947,6 +6381,8 @@ function bindEvents() {
     if (b) { state.point = state.point === b.dataset.point ? null : b.dataset.point; renderPoints(); }
   }));
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
+  $("#openStats").onclick = renderStats;
+  $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
     if (confirm("学習記録（覚えた単語・連続日数）をリセットしますか？")) { Storage.reset(); Stats.reset(); renderHome(); }
   };
@@ -5958,7 +6394,10 @@ function bindEvents() {
   $("#dontKnowBtn").onclick = () => answerCard(false);
   $("#choices").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b) answerQuiz(b); });
   $("#spellForm").onsubmit = answerSpell;
-  $("#spellHintBtn").onclick = () => { state.hintLevel++; updateSpellHint(); };
+  $("#spellSay").onclick = () => { markHinted(); speak(current().en); };
+  $("#spellSlow").onclick = () => { markHinted(); speak(current().en, 0.5); };
+  $("#spellTiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (b) pickSpellTile(b); });
+  $("#spellInput").addEventListener("input", drawSpellTiles);
 
   // 文法
   $("#orderPool").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) pickOrder(+b.dataset.k); });
@@ -5968,7 +6407,6 @@ function bindEvents() {
   $("#fillChoices").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b) answerFill(b); });
 
   // ライティング（和文英訳）
-  $("#writeHintBtn").onclick = showWriteHint;
   $("#writeCheck").onclick = checkWrite;
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
@@ -5982,6 +6420,7 @@ function bindEvents() {
   $("#opSelfNg").onclick = () => selfJudgeOpinion(false);
 
   // 共通
+  $$(".hint-btn").forEach((b) => (b.onclick = () => useHint()));
   $$(".next-btn").forEach((b) => (b.onclick = next));
   $$(".home").forEach((b) => (b.onclick = renderHome));
   document.addEventListener("click", (e) => {

@@ -1,4 +1,5 @@
-// 学習記録（キーごとに正解数 ok / 不正解数 ng）
+// 学習記録（キーごとに正解数 ok / 不正解数 ng / ヒントを使った正解 h）
+// ヒントを使った正解は ok に入れない（＝「覚えた」に数えず、また出てくる）
 // 単語は英単語そのもの、文法・ライティングは問題IDをキーにする。
 // localStorage が使えない環境（プレビュー等）ではメモリ上だけで記録する
 const Storage = {
@@ -15,10 +16,13 @@ const Storage = {
     try { localStorage.setItem(this.KEY, JSON.stringify(this.cache)); } catch {}
   },
   get(key) { return this.load()[key] || { ok: 0, ng: 0 }; },
-  record(key, correct) {
+  all() { return this.load(); },
+  record(key, correct, hinted = false) {
     const data = this.load();
     const r = data[key] || { ok: 0, ng: 0 };
-    correct ? r.ok++ : r.ng++;
+    if (!correct) r.ng++;
+    else if (hinted) r.h = (r.h || 0) + 1;
+    else r.ok++;
     data[key] = r;
     this.save();
   },

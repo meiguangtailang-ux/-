@@ -1,13 +1,14 @@
 // ライティング（和文英訳）
 // 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する。
 // 「まちがい」のとき（その場でやり直す設定なら）模範解答をかくして、もう一回書く
+// 💡は3段階：使う単語 → 書き出し → 空欄つきの答え
 
 function renderWrite() {
   const q = current();
   $("#writeJa").textContent = q.ja;
   $("#writePoint").textContent = `📌 この問題で使う文法：${q.point}`;
-  $("#writeHint").textContent = "";
-  $("#writeHintBtn").hidden = false;
+  $("#writeHint").innerHTML = "";
+  $("#writeHint").hidden = true;
   resetWriteInput();
   setProgress("writeView");
   show("writeView");
@@ -24,9 +25,16 @@ function resetWriteInput() {
   $("#writeNext").hidden = true;
 }
 
-function showWriteHint() {
-  $("#writeHint").textContent = `ヒント：${current().hint}`;
-  $("#writeHintBtn").hidden = true;
+function writeHints(q) {
+  const end = (q.en.match(/[.?!]$/) || [""])[0];
+  const words = q.en.slice(0, q.en.length - end.length).split(" ");
+  const head = words.slice(0, Math.min(3, Math.ceil(words.length / 3))).join(" ");
+  return [
+    () => addHintLine($("#writeHint"), `🧩 使う単語：${shuffle(words).map((w) => `<span class="tile">${escapeHtml(w)}</span>`).join("")}`
+      + (q.hint ? `<div class="hint-sub">📝 ${escapeHtml(q.hint)}</div>` : "")),
+    () => addHintLine($("#writeHint"), `✏️ 書き出し：<b>${escapeHtml(head)}</b> …`),
+    () => addHintLine($("#writeHint"), `🔍 ${escapeHtml(words.map((w, i) => (i % 2 ? "＿＿" : w)).join(" ") + end)}`),
+  ];
 }
 
 // 自分の答えと一番近い正解例を探す
@@ -50,6 +58,15 @@ function diffHtml(input, answer) {
   }).join(" ");
 }
 
+// 正解例にあって、自分の答えにない語
+function missingHtml(input, answer) {
+  const mine = new Set(normalize(input).split(" "));
+  const miss = [...new Set(normalize(answer).split(" "))].filter((w) => !mine.has(w));
+  return miss.length
+    ? `<div class="ex-label">足りない語</div><div class="ex-mine">${miss.map((w) => `<span class="tile miss-word">${escapeHtml(w)}</span>`).join("")}</div>`
+    : "";
+}
+
 function checkWrite() {
   const q = current();
   const input = $("#writeInput").value.trim();
@@ -58,10 +75,11 @@ function checkWrite() {
   const correct = answers.some((a) => normalize(a) === normalize(input));
   $("#writeInput").disabled = true;
   $("#writeCheck").hidden = true;
-  $("#writeHintBtn").hidden = true;
+  $("#writeView .hint-btn").hidden = true;
 
   const near = closestAnswer(input, answers);
   const mine = `<div class="ex-label">あなたの答え</div><div class="ex-mine">${diffHtml(input, near)}</div>
+    ${correct ? "" : missingHtml(input, near)}
     <div class="ex-label">模範解答</div>`;
   renderExplain($("#writeExplain"), q, correct, mine);
   if (q.alts.length) {
@@ -92,6 +110,7 @@ function selfJudgeWrite(correct) {
 // 模範解答をかくして、もう一回書く
 function retryWrite() {
   resetWriteInput();
-  $("#writeHint").textContent = "✍️ 模範解答を思い出して、もう一回書いてみよう";
+  addHintLine($("#writeHint"), "✍️ 模範解答を思い出して、もう一回書いてみよう");
+  updateHintBtn();
   $("#writeInput").focus();
 }

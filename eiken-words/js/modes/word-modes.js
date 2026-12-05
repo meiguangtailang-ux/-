@@ -1,14 +1,18 @@
 // 単語モード：カード / 4択（英→日・日→英） / つづり
 
+// 例文の中の見出し語（like→liked, study→studied なども拾う）
+function wordRegex(word) {
+  const stem = word.en.replace(/e$|y$/i, "");
+  return new RegExp(`\\b(${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "i");
+}
+
 // 例文（あれば）。見出し語の部分を太字にする
 function exampleHtml(word) {
   const ex = EXAMPLES[word.en.toLowerCase()];
   if (!ex) return "";
-  const stem = word.en.replace(/e$|y$/i, "");  // like→lik(ed), study→stud(ied) なども拾う
-  const re = new RegExp(`\\b(${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "i");
   return `<div class="example">
     <button class="speak-mini" data-say="${escapeHtml(ex[0])}">🔊</button>
-    <div><div class="ex-en">${escapeHtml(ex[0]).replace(re, "<b>$1</b>")}</div>
+    <div><div class="ex-en">${escapeHtml(ex[0]).replace(wordRegex(word), "<b>$1</b>")}</div>
     <div class="ex-ja2">${escapeHtml(ex[1])}</div></div></div>`;
 }
 
@@ -44,10 +48,39 @@ function renderQuiz() {
     `<button class="choice" data-en="${escapeHtml(c.en)}">${escapeHtml(jaToEn ? c.en : c.ja)}</button>`
   ).join("");
   $("#quizMsg").textContent = "";
+  $("#quizHint").innerHTML = "";
   $("#quizExample").innerHTML = "";
   setProgress("quizView");
   if (!jaToEn) speak(w.en);
   show("quizView");
+}
+
+// 💡の順番：50:50 → 最初の1文字（日→英だけ） → 例文（ある単語だけ）
+function quizHints(w) {
+  const steps = [() => fiftyFifty("#choices", (b) => b.dataset.en === w.en)];
+  if (state.mode === "quizJa") {
+    steps.push(() => addHintLine($("#quizHint"), `💡「<b>${escapeHtml(w.en[0])}</b>」で始まる英単語`));
+  }
+  const ex = EXAMPLES[w.en.toLowerCase()];
+  if (ex) {
+    steps.push(() => {
+      const sentence = state.mode === "quizJa"
+        ? escapeHtml(ex[0]).replace(wordRegex(w), "（　　）")
+        : escapeHtml(ex[0]).replace(wordRegex(w), "<b>$1</b>");
+      addHintLine($("#quizHint"), `💡 例文：${sentence}`);
+    });
+  }
+  return steps;
+}
+
+// まちがいの選択肢を2つ消す（選べるものは最低2つ残す）。穴埋めでも使う
+function fiftyFifty(sel, isAnswer) {
+  const open = [...$$(`${sel} .choice`)].filter((b) => !b.disabled);
+  const wrong = shuffle(open.filter((b) => !isAnswer(b)));
+  wrong.slice(0, Math.min(2, open.length - 2)).forEach((b) => {
+    b.disabled = true;
+    b.classList.add("gone");
+  });
 }
 
 function answerQuiz(btn) {
@@ -76,51 +109,93 @@ function answerQuiz(btn) {
 }
 
 // ---------- つづり ----------
+// 最初は「1文字目＋文字数」。💡で 母音 → 文字タイル → 1文字ずつ と増える。
+// まちがえたら、合っている文字は緑・ちがう文字は赤で見せる
 function renderSpell() {
   const w = current();
-  state.hintLevel = 1;
+  state.spell = { shown: 1, vowels: false, tiles: null };
   $("#spellMeaning").textContent = w.ja;
   $("#spellFeedback").textContent = "";
   $("#spellFeedback").className = "feedback";
+  $("#spellDiff").innerHTML = "";
   $("#spellExample").innerHTML = "";
   $("#spellInput").value = "";
   $("#spellInput").disabled = false;
   updateSpellHint();
+  drawSpellTiles();
   setProgress("spellView");
   show("spellView");
   $("#spellInput").focus();
 }
 
-// ヒント：最初の文字＋文字数（💡やまちがいで1文字ずつ増える）
+function spellHints(w) {
+  const steps = [
+    () => { state.spell.vowels = true; updateSpellHint(); },
+    () => { state.spell.tiles = shuffle([...w.en.toLowerCase()].filter((c) => /[a-z]/.test(c))); drawSpellTiles(); },
+  ];
+  // 最後の1文字は自分で書けるように残す
+  for (let i = 2; i < w.en.length; i++) steps.push(() => { state.spell.shown++; updateSpellHint(); });
+  return steps;
+}
+
 function updateSpellHint() {
+  const { shown, vowels } = state.spell;
   const en = current().en;
-  const n = Math.min(state.hintLevel, en.length);
-  $("#spellHint").textContent = en.slice(0, n) + " _".repeat(en.length - n) + `（${en.length}文字）`;
+  $("#spellHint").textContent = [...en].map((c, i) =>
+    i < shown || !/[a-z]/i.test(c) || (vowels && /[aeiou]/i.test(c)) ? c : "_").join(" ") + `（${en.length}文字）`;
+}
+
+// 文字タイル：タップで入力欄に足す。使った分は薄くする
+function drawSpellTiles() {
+  const tiles = state.spell && state.spell.tiles;
+  $("#spellTiles").hidden = !tiles;
+  if (!tiles) return;
+  const left = [...$("#spellInput").value.toLowerCase()];
+  $("#spellTiles").innerHTML = tiles.map((c) => {
+    const k = left.indexOf(c);
+    if (k >= 0) left.splice(k, 1);
+    return `<button type="button" class="tile ${k >= 0 ? "used" : ""}" data-c="${c}">${c}</button>`;
+  }).join("");
+}
+
+function pickSpellTile(btn) {
+  if ($("#spellInput").disabled || btn.classList.contains("used")) return;
+  $("#spellInput").value += btn.dataset.c;
+  drawSpellTiles();
+  $("#spellInput").focus();
+}
+
+// 自分の答えを1文字ずつ色分け（足りない文字は _）
+function spellDiffHtml(input, answer) {
+  const tiles = [...input].map((c, i) =>
+    `<span class="tile ${(answer[i] || "").toLowerCase() === c.toLowerCase() ? "ok" : "ng"}">${escapeHtml(c)}</span>`);
+  for (let i = input.length; i < answer.length; i++) tiles.push(`<span class="tile miss">_</span>`);
+  return tiles.join("");
 }
 
 function answerSpell(e) {
   e.preventDefault();
   if ($("#spellInput").disabled || !$("#spellInput").value.trim()) return;
   const w = current();
-  const correct = $("#spellInput").value.trim().toLowerCase() === w.en.toLowerCase();
+  const input = $("#spellInput").value.trim();
+  const correct = input.toLowerCase() === w.en.toLowerCase();
   const done = judge(w, correct);
+  $("#spellDiff").innerHTML = correct ? "" : spellDiffHtml(input, w.en);
 
   if (!done) {
-    // その場でやり直し：ヒントを1文字ふやして、もう一度書く
-    state.hintLevel++;
-    updateSpellHint();
-    const all = state.hintLevel >= w.en.length;
-    $("#spellFeedback").textContent = all ? "❌ ヒントを見て書いてみよう" : "❌ もう一回！ヒントを1文字ふやしたよ";
+    // その場でやり直し：まちがえた文字を見て、もう一度書く（2回目からは自動でヒント）
+    $("#spellFeedback").textContent = "❌ 赤い文字がちがうよ。もう一回！";
     $("#spellFeedback").className = "feedback bad";
     $("#spellInput").value = "";
+    drawSpellTiles();
     $("#spellInput").focus();
-    speak(w.en);
     return;
   }
   $("#spellInput").disabled = true;
+  $("#spellTiles").hidden = true;
   $("#spellFeedback").textContent = correct ? (state.missed ? "⭕ やり直して正解！" : "⭕ 正解！") : `❌ 正解は ${w.en}`;
   $("#spellFeedback").className = `feedback ${correct ? "good" : "bad"}`;
   $("#spellExample").innerHTML = exampleHtml(w);
   speak(w.en);
-  nextLater((correct ? 1000 : 2000) + ($("#spellExample").innerHTML ? 900 : 0));
+  nextLater((correct ? 1000 : 2200) + ($("#spellExample").innerHTML ? 900 : 0));
 }

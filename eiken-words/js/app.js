@@ -9,19 +9,24 @@ const state = {
   total: 0,           // 最初の問題数（「最後にもう一回」で増えた分は数えない）
   tried: false,       // 今の問題にもう答えたか（記録は1回目だけ）
   missed: false,      // 今の問題で1回でもまちがえたか
+  wrongs: 0,          // 今の問題で何回まちがえたか（2回で自動ヒント）
+  finished: false,    // 今の問題が終わったか
+  hintStep: 0,        // 今の問題で何段階目までヒントを出したか
+  hinted: false,      // 今の問題でヒントを使ったか（正解しても「覚えた」に数えない）
+  hintCount: 0,       // このセットでヒントを使った問題の数
   timer: null,        // 答えたあと自動で次へ進むタイマー
 };
 
-// モードごとの「タブ」「問題の一覧」「表示する関数」
+// モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
 const MODES = {
-  card:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderCard() },
-  spell:   { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderSpell() },
-  quiz:    { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
-  quizJa:  { tab: "word",    items: (g) => WORD_LIST[g] || [],                    render: () => renderQuiz() },
-  order:   { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder() },
-  fill:    { tab: "grammar", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"),  render: () => renderFill() },
-  write:   { tab: "writing", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite() },
-  opinion: { tab: "writing", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
+  card:    { name: "単語カード", tab: "word", view: "cardView", items: (g) => WORD_LIST[g] || [], render: () => renderCard() },
+  spell:   { name: "つづり", tab: "word", view: "spellView", items: (g) => WORD_LIST[g] || [], render: () => renderSpell(), hints: (w) => spellHints(w) },
+  quiz:    { name: "4択 英→日", tab: "word", view: "quizView", items: (g) => WORD_LIST[g] || [], render: () => renderQuiz(), hints: (w) => quizHints(w) },
+  quizJa:  { name: "4択 日→英", tab: "word", view: "quizView", items: (g) => WORD_LIST[g] || [], render: () => renderQuiz(), hints: (w) => quizHints(w) },
+  order:   { name: "並べ替え", tab: "grammar", view: "orderView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder(), hints: (q) => orderHints(q) },
+  fill:    { name: "穴埋め", tab: "grammar", view: "fillView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"), render: () => renderFill(), hints: (q) => fillHints(q) },
+  write:   { name: "和文英訳", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
+  opinion: { name: "意見を書く", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
 // タブ・級ごとの問題すべて（進み具合の表示用）
@@ -137,8 +142,15 @@ function start(mode) {
 }
 
 function beginQueue(queue) {
-  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], tried: false, missed: false });
+  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], hintCount: 0 });
+  resetQuestion();
   MODES[state.mode].render();
+  updateHintBtn();
+}
+
+// 1問ごとに戻す状態
+function resetQuestion() {
+  Object.assign(state, { tried: false, missed: false, wrongs: 0, finished: false, hintStep: 0, hinted: false });
 }
 
 const current = () => state.queue[state.index];
@@ -161,13 +173,62 @@ const retryMode = () => $("#retryMode").value;
 function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
-    Storage.record(itemKey(item), correct);
-    Stats.add(correct);
+    Storage.record(itemKey(item), correct, state.hinted);
+    Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted });
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
-  if (!correct) state.missed = true;
-  return correct || retryMode() !== "now";
+  const done = correct || retryMode() !== "now";
+  if (!correct) {
+    state.missed = true;
+    state.wrongs++;
+    // 2回まちがえたら、ボタンを押さなくても次のヒントを出す（画面の更新が終わってから）
+    if (!done && state.wrongs >= 2) setTimeout(() => useHint(true), 0);
+  }
+  state.finished = done;
+  updateHintBtn();
+  return done;
+}
+
+// ---------- ヒント（全モード共通） ----------
+// 各モードの hints(問題) が「💡を押すたびに出すヒント」の関数を順番に返す
+function hintSteps() {
+  const f = MODES[state.mode].hints;
+  return f ? f(current()) : [];
+}
+
+// 💡ボタン：残りの数を表示。ヒントが残っていない・問題が終わったら隠す
+function updateHintBtn() {
+  const btn = $(`#${MODES[state.mode].view} .hint-btn`);
+  if (!btn) return;
+  const left = hintSteps().length - state.hintStep;
+  btn.hidden = state.finished || left <= 0;
+  $(".n", btn).textContent = left;
+}
+
+function useHint(auto = false) {
+  if (state.finished) return;
+  const steps = hintSteps();
+  if (state.hintStep >= steps.length) return;
+  steps[state.hintStep++]();
+  markHinted();
+  updateHintBtn();
+  if (auto) {
+    const msg = $(`#${MODES[state.mode].view} .feedback`);
+    if (msg) msg.textContent += "　💡ヒントを出したよ";
+  }
+}
+
+// ヒントを使ったことを記録（音声ヒントなど、段階のないヒントもここを通る）
+function markHinted() {
+  if (!state.hinted) state.hintCount++;
+  state.hinted = true;
+}
+
+// ヒントの表示欄に1行足す（html はこちらで組み立てた安全なものだけ渡す）
+function addHintLine(el, html) {
+  el.insertAdjacentHTML("beforeend", `<div class="hint-line">${html}</div>`);
+  el.hidden = false;
 }
 
 // 少し待ってから次の問題へ（ホームに戻ったら取り消される）
@@ -179,9 +240,8 @@ function nextLater(ms) {
 function next() {
   clearTimeout(state.timer);
   state.index++;
-  state.tried = false;
-  state.missed = false;
-  if (state.index < state.queue.length) MODES[state.mode].render();
+  resetQuestion();
+  if (state.index < state.queue.length) { MODES[state.mode].render(); updateHintBtn(); }
   else renderResult();
 }
 
@@ -192,6 +252,9 @@ function renderResult() {
   $("#resultRing").style.setProperty("--p", pct);
   $("#resultScore").textContent = `${state.score} / ${total}`;
   $("#resultPct").textContent = `${pct}%`;
+  $("#resultHints").textContent = state.hintCount
+    ? `💡 ヒントを使った問題：${state.hintCount}問（「覚えた」には数えず、また出てきます）`
+    : "💡 ヒントなしでがんばった！";
   $("#resultMsg").textContent = pct === 100 ? "パーフェクト！🎉" : pct >= 80 ? "すごい！あと少し 💪" : pct >= 50 ? "いい調子！くり返そう 📚" : "まちがえた所を復習しよう 🔁";
   $("#resultMisses").innerHTML = state.misses.length
     ? `<div class="points-label">まちがえた問題</div>` + state.misses.map((m) =>
@@ -277,6 +340,8 @@ function bindEvents() {
     if (b) { state.point = state.point === b.dataset.point ? null : b.dataset.point; renderPoints(); }
   }));
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
+  $("#openStats").onclick = renderStats;
+  $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
     if (confirm("学習記録（覚えた単語・連続日数）をリセットしますか？")) { Storage.reset(); Stats.reset(); renderHome(); }
   };
@@ -288,7 +353,10 @@ function bindEvents() {
   $("#dontKnowBtn").onclick = () => answerCard(false);
   $("#choices").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b) answerQuiz(b); });
   $("#spellForm").onsubmit = answerSpell;
-  $("#spellHintBtn").onclick = () => { state.hintLevel++; updateSpellHint(); };
+  $("#spellSay").onclick = () => { markHinted(); speak(current().en); };
+  $("#spellSlow").onclick = () => { markHinted(); speak(current().en, 0.5); };
+  $("#spellTiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (b) pickSpellTile(b); });
+  $("#spellInput").addEventListener("input", drawSpellTiles);
 
   // 文法
   $("#orderPool").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) pickOrder(+b.dataset.k); });
@@ -298,7 +366,6 @@ function bindEvents() {
   $("#fillChoices").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (b) answerFill(b); });
 
   // ライティング（和文英訳）
-  $("#writeHintBtn").onclick = showWriteHint;
   $("#writeCheck").onclick = checkWrite;
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
@@ -312,6 +379,7 @@ function bindEvents() {
   $("#opSelfNg").onclick = () => selfJudgeOpinion(false);
 
   // 共通
+  $$(".hint-btn").forEach((b) => (b.onclick = () => useHint()));
   $$(".next-btn").forEach((b) => (b.onclick = next));
   $$(".home").forEach((b) => (b.onclick = renderHome));
   document.addEventListener("click", (e) => {

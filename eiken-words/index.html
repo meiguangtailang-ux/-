@@ -33,6 +33,7 @@
         <div><b id="streakDays">0</b><small>連続日数</small></div>
       </div>
       <div id="weekChart" class="week-chart"></div>
+      <button id="openStats" class="link-btn stats-link">📊 成績の統計を見る →</button>
     </div>
 
     <h2 class="section-title">級をえらぶ</h2>
@@ -120,6 +121,8 @@
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="quizWord" class="word"></div>
     <div id="choices"></div>
+    <div id="quizHint" class="hint-box"></div>
+    <div class="btns center"><button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button></div>
     <p id="quizMsg" class="feedback bad"></p>
     <div id="quizExample"></div>
   </section>
@@ -129,13 +132,19 @@
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="spellMeaning" class="word meaning"></div>
     <p id="spellHint" class="hint mono"></p>
+    <div class="audio-row">
+      <button type="button" id="spellSay" class="sub-btn">🔊 発音</button>
+      <button type="button" id="spellSlow" class="sub-btn">🐢 ゆっくり</button>
+    </div>
     <form id="spellForm">
       <input id="spellInput" class="text-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="英単語を入力">
+      <div id="spellTiles" class="tiles" hidden></div>
       <div class="btns">
-        <button type="button" id="spellHintBtn" class="sub-btn">💡</button>
+        <button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button>
         <button type="submit" class="main-btn">こたえる</button>
       </div>
     </form>
+    <div id="spellDiff" class="tiles diff"></div>
     <p id="spellFeedback" class="feedback"></p>
     <div id="spellExample"></div>
   </section>
@@ -148,9 +157,11 @@
     <div id="orderPoint" class="tag"></div>
     <div id="orderSlots" class="slots"></div>
     <div id="orderPool" class="pool"></div>
+    <div id="orderHint" class="hint-box"></div>
     <p id="orderMsg" class="feedback bad"></p>
     <div class="btns">
       <button id="orderReset" class="sub-btn" aria-label="やり直す">↺</button>
+      <button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button>
       <button id="orderCheck" class="main-btn">こたえ合わせ</button>
     </div>
     <div id="orderExplain" class="explain" hidden></div>
@@ -163,6 +174,8 @@
     <p class="q-label">（　）に入るものを選ぼう</p>
     <div id="fillQ" class="sentence"></div>
     <div id="fillChoices"></div>
+    <div id="fillHint" class="hint-box"></div>
+    <div class="btns center"><button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button></div>
     <p id="fillMsg" class="feedback bad"></p>
     <div id="fillExplain" class="explain" hidden></div>
     <button id="fillNext" class="main-btn next-btn" hidden>次へ →</button>
@@ -174,10 +187,10 @@
     <p class="q-label">次の日本語を英語にしよう</p>
     <div id="writeJa" class="ja-box"></div>
     <div id="writePoint" class="tag"></div>
-    <p id="writeHint" class="hint"></p>
+    <div id="writeHint" class="hint-box" hidden></div>
     <textarea id="writeInput" class="text-input area" rows="3" autocapitalize="sentences" spellcheck="false" placeholder="ここに英文を書こう"></textarea>
     <div class="btns">
-      <button id="writeHintBtn" class="sub-btn">💡</button>
+      <button type="button" class="sub-btn hint-btn" aria-label="ヒント">💡<span class="n"></span></button>
       <button id="writeCheck" class="main-btn">こたえ合わせ</button>
     </div>
     <div id="writeExplain" class="explain" hidden></div>
@@ -215,12 +228,31 @@
   <section id="result" class="view" hidden>
     <div id="resultRing" class="result-ring"><div><b id="resultPct"></b><span id="resultScore"></span></div></div>
     <p id="resultMsg" class="result-msg"></p>
+    <p id="resultHints" class="hint"></p>
     <div class="btns">
       <button id="retryMisses" class="main-btn ng">まちがいだけ</button>
       <button id="again" class="main-btn">もう一回</button>
     </div>
     <div id="resultMisses"></div>
     <button class="home main-btn sub-btn wide">ホームへ</button>
+  </section>
+
+  <!-- ===== 成績の統計 ===== -->
+  <section id="statsView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>📊 成績の統計</b></div>
+    <div id="statsSummary" class="stats-summary"></div>
+    <h2 class="section-title">直近30日（棒の高さ＝問題数、色＝正答率）</h2>
+    <div class="panel-box">
+      <div id="statsChart" class="stats-chart"></div>
+      <div class="legend"><span class="good">80%以上</span><span class="mid">50%以上</span><span class="low">50%未満</span></div>
+    </div>
+    <h2 class="section-title">級ごとの「覚えた」数</h2>
+    <div id="statsGrades" class="stats-grades"></div>
+    <h2 class="section-title">モード別の正答率</h2>
+    <div id="statsModes" class="panel-box"></div>
+    <h2 class="section-title">苦手な問題（まちがいが多い順）</h2>
+    <button id="statsWeakBtn" class="main-btn wide" hidden></button>
+    <div id="statsWeak"></div>
   </section>
 
   <!-- ===== 単語の追加 ===== -->
@@ -249,6 +281,7 @@
 <script src="js/modes/grammar-modes.js"></script>
 <script src="js/modes/writing-mode.js"></script>
 <script src="js/modes/opinion-mode.js"></script>
+<script src="js/views/stats-view.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

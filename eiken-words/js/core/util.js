@@ -25,12 +25,12 @@ const GRADE_COLORS = {
   "準2級": "#7c3aed", "2級": "#ea580c", [MY_GRADE]: "#db2777",
 };
 
-// 英語の発音
-function speak(text) {
+// 英語の発音（rate を小さくするとゆっくり）
+function speak(text, rate = 0.9) {
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-US";
-  u.rate = 0.9;
+  u.rate = rate;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }
