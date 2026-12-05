@@ -11,8 +11,12 @@ function renderCard() {
   show("cardView");
 }
 
+// カードはその場でやり直せないので、「まだ」の単語は（やり直す設定なら）最後にもう一回出す
 function answerCard(known) {
-  recordAnswer(current(), known);
+  const w = current();
+  const firstTime = !state.tried;
+  judge(w, known);
+  if (!known && firstTime && retryMode() === "now") state.queue.push(w);
   next();
 }
 
@@ -27,6 +31,7 @@ function renderQuiz() {
   $("#choices").innerHTML = choices.map((c) =>
     `<button class="choice" data-en="${escapeHtml(c.en)}">${escapeHtml(jaToEn ? c.en : c.ja)}</button>`
   ).join("");
+  $("#quizMsg").textContent = "";
   setProgress("quizView");
   if (!jaToEn) speak(w.en);
   show("quizView");
@@ -36,14 +41,24 @@ function answerQuiz(btn) {
   if (btn.disabled) return;
   const w = current();
   const correct = btn.dataset.en === w.en;
+  const done = judge(w, correct);
+
+  if (!done) {
+    // その場でやり直し：まちがえた選択肢だけ消して、もう一度選ぶ
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    $("#quizMsg").textContent = "❌ もう一回選んでみよう";
+    return;
+  }
   $$("#choices .choice").forEach((b) => {
     b.disabled = true;
     if (b.dataset.en === w.en) b.classList.add("correct");
   });
   if (!correct) btn.classList.add("wrong");
+  $("#quizMsg").textContent = correct && state.missed ? "⭕ やり直して正解！" : "";
+  $("#quizMsg").className = `feedback ${correct ? "good" : "bad"}`;
   if (state.mode === "quizJa") speak(w.en);
-  recordAnswer(w, correct);
-  setTimeout(next, correct ? 600 : 1400);
+  setTimeout(next, correct ? 700 : 1400);
 }
 
 // ---------- つづり ----------
@@ -61,7 +76,7 @@ function renderSpell() {
   $("#spellInput").focus();
 }
 
-// ヒント：最初の文字＋文字数（💡を押すと1文字ずつ増える）
+// ヒント：最初の文字＋文字数（💡やまちがいで1文字ずつ増える）
 function updateSpellHint() {
   const en = current().en;
   const n = Math.min(state.hintLevel, en.length);
@@ -70,13 +85,26 @@ function updateSpellHint() {
 
 function answerSpell(e) {
   e.preventDefault();
-  if ($("#spellInput").disabled) return;
+  if ($("#spellInput").disabled || !$("#spellInput").value.trim()) return;
   const w = current();
   const correct = $("#spellInput").value.trim().toLowerCase() === w.en.toLowerCase();
+  const done = judge(w, correct);
+
+  if (!done) {
+    // その場でやり直し：ヒントを1文字ふやして、もう一度書く
+    state.hintLevel++;
+    updateSpellHint();
+    const all = state.hintLevel >= w.en.length;
+    $("#spellFeedback").textContent = all ? "❌ ヒントを見て書いてみよう" : "❌ もう一回！ヒントを1文字ふやしたよ";
+    $("#spellFeedback").className = "feedback bad";
+    $("#spellInput").value = "";
+    $("#spellInput").focus();
+    speak(w.en);
+    return;
+  }
   $("#spellInput").disabled = true;
-  $("#spellFeedback").textContent = correct ? "⭕ 正解！" : `❌ 正解は ${w.en}`;
-  $("#spellFeedback").classList.add(correct ? "good" : "bad");
-  recordAnswer(w, correct);
+  $("#spellFeedback").textContent = correct ? (state.missed ? "⭕ やり直して正解！" : "⭕ 正解！") : `❌ 正解は ${w.en}`;
+  $("#spellFeedback").className = `feedback ${correct ? "good" : "bad"}`;
   speak(w.en);
   setTimeout(next, correct ? 900 : 2000);
 }

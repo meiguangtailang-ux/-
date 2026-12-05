@@ -2,8 +2,9 @@
 
 // 解説ボックス（文法・ライティング共通）
 function renderExplain(el, item, correct, beforeAnswerHtml = "") {
+  const verdict = !correct ? "❌ ざんねん" : state.missed ? "⭕ やり直して正解！" : "⭕ 正解！";
   el.innerHTML = `
-    <div class="verdict ${correct ? "good" : "bad"}">${correct ? "⭕ 正解！" : "❌ ざんねん"}</div>
+    <div class="verdict ${correct ? "good" : "bad"}">${verdict}</div>
     ${beforeAnswerHtml}
     <div class="ex-answer">
       <button class="speak-mini" data-say="${escapeHtml(item.en)}">🔊</button>
@@ -26,6 +27,7 @@ function renderOrder() {
 
   $("#orderJa").textContent = q.ja;
   $("#orderPoint").textContent = `📌 ${q.point}`;
+  $("#orderMsg").textContent = "";
   $("#orderExplain").hidden = true;
   $("#orderNext").hidden = true;
   $("#orderCheck").hidden = false;
@@ -50,6 +52,7 @@ function pickOrder(k) {
   const o = state.order;
   if (o.done || o.picked.includes(o.tokens[k])) return;
   o.picked.push(o.tokens[k]);
+  $("#orderMsg").textContent = "";
   drawOrder();
 }
 
@@ -63,11 +66,25 @@ function checkOrder() {
   const o = state.order;
   const q = current();
   const correct = o.picked.map((t) => t.t).join(" ").toLowerCase() === o.words.join(" ").toLowerCase();
+  const isRight = (k) => o.picked[k].t.toLowerCase() === o.words[k].toLowerCase();
   o.done = true;
   // 1語ずつ正しい位置かどうかを色分け
-  $$("#orderSlots .chip").forEach((c, k) =>
-    c.classList.add(o.picked[k].t.toLowerCase() === o.words[k].toLowerCase() ? "ok" : "ng"));
-  recordAnswer(q, correct);
+  $$("#orderSlots .chip").forEach((c, k) => c.classList.add(isRight(k) ? "ok" : "ng"));
+  const done = judge(q, correct);
+
+  if (!done) {
+    // その場でやり直し：最初にまちがえた所から後ろを外して、続きを並べ直す
+    $("#orderMsg").textContent = "❌ 赤いところから並べ直そう";
+    $("#orderCheck").disabled = true;
+    setTimeout(() => {
+      const firstNg = o.picked.findIndex((_, k) => !isRight(k));
+      o.picked = o.picked.slice(0, firstNg);
+      o.done = false;
+      drawOrder();
+    }, 1200);
+    return;
+  }
+  $("#orderMsg").textContent = "";
   renderExplain($("#orderExplain"), q, correct);
   speak(q.en);
   $("#orderCheck").hidden = true;
@@ -80,6 +97,7 @@ function renderFill() {
   $("#fillQ").innerHTML = escapeHtml(q.q).replace("( )", `<span class="blank">（　　）</span>`);
   $("#fillChoices").innerHTML = shuffle(q.choices).map((c) =>
     `<button class="choice" data-c="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+  $("#fillMsg").textContent = "";
   $("#fillExplain").hidden = true;
   $("#fillNext").hidden = true;
   setProgress("fillView");
@@ -90,13 +108,22 @@ function answerFill(btn) {
   if (btn.disabled) return;
   const q = current();
   const correct = btn.dataset.c === q.a;
+  const done = judge(q, correct);
+
+  if (!done) {
+    // その場でやり直し：まちがえた選択肢だけ消して、もう一度選ぶ
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    $("#fillMsg").textContent = "❌ もう一回選んでみよう";
+    return;
+  }
   $$("#fillChoices .choice").forEach((b) => {
     b.disabled = true;
     if (b.dataset.c === q.a) b.classList.add("correct");
   });
   if (!correct) btn.classList.add("wrong");
+  $("#fillMsg").textContent = "";
   $("#fillQ").innerHTML = escapeHtml(q.q).replace("( )", `<span class="blank filled">${escapeHtml(q.a)}</span>`);
-  recordAnswer(q, correct);
   renderExplain($("#fillExplain"), q, correct);
   speak(q.en);
   $("#fillNext").hidden = false;

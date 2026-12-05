@@ -48,6 +48,13 @@
     <div class="settings">
       <label><input type="checkbox" id="onlyWeak" checked> まだ覚えていない問題だけ</label>
       <label><input type="checkbox" id="weakFirst" checked> 苦手な問題を優先</label>
+      <label>まちがえたら
+        <select id="retryMode">
+          <option value="now" selected>その場でやり直す</option>
+          <option value="later">最後にもう一回出す</option>
+          <option value="off">やり直さない</option>
+        </select>
+      </label>
       <label>問題数
         <select id="count">
           <option value="10">10問</option>
@@ -82,6 +89,7 @@
     <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="quizWord" class="word"></div>
     <div id="choices"></div>
+    <p id="quizMsg" class="feedback bad"></p>
     <button class="home link">← もどる</button>
   </section>
 
@@ -109,6 +117,7 @@
     <div id="orderPoint" class="tag"></div>
     <div id="orderSlots" class="slots"></div>
     <div id="orderPool" class="pool"></div>
+    <p id="orderMsg" class="feedback bad"></p>
     <div class="btns">
       <button id="orderReset" class="sub-btn">↺</button>
       <button id="orderCheck" class="main-btn">こたえ合わせ</button>
@@ -124,6 +133,7 @@
     <p class="q-label">（　）に入るものを選ぼう</p>
     <div id="fillQ" class="sentence"></div>
     <div id="fillChoices"></div>
+    <p id="fillMsg" class="feedback bad"></p>
     <div id="fillExplain" class="explain" hidden></div>
     <button id="fillNext" class="main-btn next-btn" hidden>次へ →</button>
     <button class="home link">← もどる</button>
@@ -146,6 +156,7 @@
       <button id="writeSelfNg" class="main-btn ng">✕ まちがい</button>
       <button id="writeSelfOk" class="main-btn ok">○ 合ってた</button>
     </div>
+    <button id="writeRetry" class="main-btn wide" hidden>✍️ 模範解答をかくして、もう一回書く</button>
     <button id="writeNext" class="main-btn next-btn" hidden>次へ →</button>
     <button class="home link">← もどる</button>
   </section>

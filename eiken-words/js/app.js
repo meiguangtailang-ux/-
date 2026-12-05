@@ -6,6 +6,9 @@ const state = {
   point: null,        // 文法を1つに絞るとき
   mode: null,
   queue: [], index: 0, score: 0, misses: [],
+  total: 0,           // 最初の問題数（「最後にもう一回」で増えた分は数えない）
+  tried: false,       // 今の問題にもう答えたか（記録は1回目だけ）
+  missed: false,      // 今の問題で1回でもまちがえたか
 };
 
 // モードごとの「出題する問題」と「表示する関数」
@@ -81,8 +84,12 @@ function start(mode) {
   }
   list = shuffle(list);
   if ($("#weakFirst").checked) list.sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a)));
-  Object.assign(state, { queue: list.slice(0, Number($("#count").value)), index: 0, score: 0, misses: [] });
-  MODES[mode].render();
+  beginQueue(list.slice(0, Number($("#count").value)));
+}
+
+function beginQueue(queue) {
+  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], tried: false, missed: false });
+  MODES[state.mode].render();
 }
 
 const current = () => state.queue[state.index];
@@ -90,25 +97,40 @@ const current = () => state.queue[state.index];
 function setProgress(viewId) {
   const view = $("#" + viewId);
   $(".q-num", view).textContent = `${state.index + 1} / ${state.queue.length}`;
-  $(".q-grade", view).textContent = current().grade;
+  $(".q-grade", view).textContent = isReview() ? "🔁 もう一回" : current().grade;
   $(".q-bar i", view).style.width = `${(state.index / state.queue.length) * 100}%`;
 }
 
-function recordAnswer(item, correct) {
-  Storage.record(itemKey(item), correct);
-  if (correct) state.score++;
-  else state.misses.push(item);
+// 「最後にもう一回」で後ろに足された問題か
+const isReview = () => state.index >= state.total;
+
+// まちがえたときの動き：now = その場でやり直す / later = 最後にもう一回 / off = やり直さない
+const retryMode = () => $("#retryMode").value;
+
+// 答えを判定して記録する（記録・点数は1回目の答えだけ）
+// 戻り値 true = この問題は終わり（次へ進める） / false = その場でやり直す
+function judge(item, correct) {
+  if (!state.tried) {
+    state.tried = true;
+    Storage.record(itemKey(item), correct);
+    if (!isReview()) correct ? state.score++ : state.misses.push(item);
+    if (!correct && retryMode() === "later") state.queue.push(item);
+  }
+  if (!correct) state.missed = true;
+  return correct || retryMode() !== "now";
 }
 
 function next() {
   state.index++;
+  state.tried = false;
+  state.missed = false;
   if (state.index < state.queue.length) MODES[state.mode].render();
   else renderResult();
 }
 
 // ---------- 結果 ----------
 function renderResult() {
-  const total = state.queue.length;
+  const total = state.total;
   const pct = Math.round((state.score / total) * 100);
   $("#resultScore").textContent = `${state.score} / ${total}`;
   $("#resultMsg").textContent = pct === 100 ? "パーフェクト！🎉" : pct >= 80 ? "すごい！あと少し 💪" : pct >= 50 ? "いい調子！くり返そう 📚" : "まちがえた所を復習しよう 🔁";
@@ -123,8 +145,7 @@ function renderResult() {
 
 // まちがえた問題だけもう一度
 function retryMisses() {
-  Object.assign(state, { queue: shuffle(state.misses), index: 0, score: 0, misses: [] });
-  MODES[state.mode].render();
+  beginQueue(shuffle(state.misses));
 }
 
 // ---------- 単語の追加 ----------
@@ -186,6 +207,7 @@ function bindEvents() {
   $("#writeCheck").onclick = checkWrite;
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
+  $("#writeRetry").onclick = retryWrite;
 
   // 共通
   $$(".next-btn").forEach((b) => (b.onclick = next));

@@ -249,6 +249,13 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
     <div class="settings">
       <label><input type="checkbox" id="onlyWeak" checked> まだ覚えていない問題だけ</label>
       <label><input type="checkbox" id="weakFirst" checked> 苦手な問題を優先</label>
+      <label>まちがえたら
+        <select id="retryMode">
+          <option value="now" selected>その場でやり直す</option>
+          <option value="later">最後にもう一回出す</option>
+          <option value="off">やり直さない</option>
+        </select>
+      </label>
       <label>問題数
         <select id="count">
           <option value="10">10問</option>
@@ -283,6 +290,7 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
     <div class="q-head"><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <div id="quizWord" class="word"></div>
     <div id="choices"></div>
+    <p id="quizMsg" class="feedback bad"></p>
     <button class="home link">← もどる</button>
   </section>
 
@@ -310,6 +318,7 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
     <div id="orderPoint" class="tag"></div>
     <div id="orderSlots" class="slots"></div>
     <div id="orderPool" class="pool"></div>
+    <p id="orderMsg" class="feedback bad"></p>
     <div class="btns">
       <button id="orderReset" class="sub-btn">↺</button>
       <button id="orderCheck" class="main-btn">こたえ合わせ</button>
@@ -325,6 +334,7 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
     <p class="q-label">（　）に入るものを選ぼう</p>
     <div id="fillQ" class="sentence"></div>
     <div id="fillChoices"></div>
+    <p id="fillMsg" class="feedback bad"></p>
     <div id="fillExplain" class="explain" hidden></div>
     <button id="fillNext" class="main-btn next-btn" hidden>次へ →</button>
     <button class="home link">← もどる</button>
@@ -347,6 +357,7 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
       <button id="writeSelfNg" class="main-btn ng">✕ まちがい</button>
       <button id="writeSelfOk" class="main-btn ok">○ 合ってた</button>
     </div>
+    <button id="writeRetry" class="main-btn wide" hidden>✍️ 模範解答をかくして、もう一回書く</button>
     <button id="writeNext" class="main-btn next-btn" hidden>次へ →</button>
     <button class="home link">← もどる</button>
   </section>
@@ -3172,8 +3183,12 @@ function renderCard() {
   show("cardView");
 }
 
+// カードはその場でやり直せないので、「まだ」の単語は（やり直す設定なら）最後にもう一回出す
 function answerCard(known) {
-  recordAnswer(current(), known);
+  const w = current();
+  const firstTime = !state.tried;
+  judge(w, known);
+  if (!known && firstTime && retryMode() === "now") state.queue.push(w);
   next();
 }
 
@@ -3188,6 +3203,7 @@ function renderQuiz() {
   $("#choices").innerHTML = choices.map((c) =>
     `<button class="choice" data-en="${escapeHtml(c.en)}">${escapeHtml(jaToEn ? c.en : c.ja)}</button>`
   ).join("");
+  $("#quizMsg").textContent = "";
   setProgress("quizView");
   if (!jaToEn) speak(w.en);
   show("quizView");
@@ -3197,14 +3213,24 @@ function answerQuiz(btn) {
   if (btn.disabled) return;
   const w = current();
   const correct = btn.dataset.en === w.en;
+  const done = judge(w, correct);
+
+  if (!done) {
+    // その場でやり直し：まちがえた選択肢だけ消して、もう一度選ぶ
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    $("#quizMsg").textContent = "❌ もう一回選んでみよう";
+    return;
+  }
   $$("#choices .choice").forEach((b) => {
     b.disabled = true;
     if (b.dataset.en === w.en) b.classList.add("correct");
   });
   if (!correct) btn.classList.add("wrong");
+  $("#quizMsg").textContent = correct && state.missed ? "⭕ やり直して正解！" : "";
+  $("#quizMsg").className = `feedback ${correct ? "good" : "bad"}`;
   if (state.mode === "quizJa") speak(w.en);
-  recordAnswer(w, correct);
-  setTimeout(next, correct ? 600 : 1400);
+  setTimeout(next, correct ? 700 : 1400);
 }
 
 // ---------- つづり ----------
@@ -3222,7 +3248,7 @@ function renderSpell() {
   $("#spellInput").focus();
 }
 
-// ヒント：最初の文字＋文字数（💡を押すと1文字ずつ増える）
+// ヒント：最初の文字＋文字数（💡やまちがいで1文字ずつ増える）
 function updateSpellHint() {
   const en = current().en;
   const n = Math.min(state.hintLevel, en.length);
@@ -3231,13 +3257,26 @@ function updateSpellHint() {
 
 function answerSpell(e) {
   e.preventDefault();
-  if ($("#spellInput").disabled) return;
+  if ($("#spellInput").disabled || !$("#spellInput").value.trim()) return;
   const w = current();
   const correct = $("#spellInput").value.trim().toLowerCase() === w.en.toLowerCase();
+  const done = judge(w, correct);
+
+  if (!done) {
+    // その場でやり直し：ヒントを1文字ふやして、もう一度書く
+    state.hintLevel++;
+    updateSpellHint();
+    const all = state.hintLevel >= w.en.length;
+    $("#spellFeedback").textContent = all ? "❌ ヒントを見て書いてみよう" : "❌ もう一回！ヒントを1文字ふやしたよ";
+    $("#spellFeedback").className = "feedback bad";
+    $("#spellInput").value = "";
+    $("#spellInput").focus();
+    speak(w.en);
+    return;
+  }
   $("#spellInput").disabled = true;
-  $("#spellFeedback").textContent = correct ? "⭕ 正解！" : `❌ 正解は ${w.en}`;
-  $("#spellFeedback").classList.add(correct ? "good" : "bad");
-  recordAnswer(w, correct);
+  $("#spellFeedback").textContent = correct ? (state.missed ? "⭕ やり直して正解！" : "⭕ 正解！") : `❌ 正解は ${w.en}`;
+  $("#spellFeedback").className = `feedback ${correct ? "good" : "bad"}`;
   speak(w.en);
   setTimeout(next, correct ? 900 : 2000);
 }
@@ -3247,8 +3286,9 @@ function answerSpell(e) {
 
 // 解説ボックス（文法・ライティング共通）
 function renderExplain(el, item, correct, beforeAnswerHtml = "") {
+  const verdict = !correct ? "❌ ざんねん" : state.missed ? "⭕ やり直して正解！" : "⭕ 正解！";
   el.innerHTML = `
-    <div class="verdict ${correct ? "good" : "bad"}">${correct ? "⭕ 正解！" : "❌ ざんねん"}</div>
+    <div class="verdict ${correct ? "good" : "bad"}">${verdict}</div>
     ${beforeAnswerHtml}
     <div class="ex-answer">
       <button class="speak-mini" data-say="${escapeHtml(item.en)}">🔊</button>
@@ -3271,6 +3311,7 @@ function renderOrder() {
 
   $("#orderJa").textContent = q.ja;
   $("#orderPoint").textContent = `📌 ${q.point}`;
+  $("#orderMsg").textContent = "";
   $("#orderExplain").hidden = true;
   $("#orderNext").hidden = true;
   $("#orderCheck").hidden = false;
@@ -3295,6 +3336,7 @@ function pickOrder(k) {
   const o = state.order;
   if (o.done || o.picked.includes(o.tokens[k])) return;
   o.picked.push(o.tokens[k]);
+  $("#orderMsg").textContent = "";
   drawOrder();
 }
 
@@ -3308,11 +3350,25 @@ function checkOrder() {
   const o = state.order;
   const q = current();
   const correct = o.picked.map((t) => t.t).join(" ").toLowerCase() === o.words.join(" ").toLowerCase();
+  const isRight = (k) => o.picked[k].t.toLowerCase() === o.words[k].toLowerCase();
   o.done = true;
   // 1語ずつ正しい位置かどうかを色分け
-  $$("#orderSlots .chip").forEach((c, k) =>
-    c.classList.add(o.picked[k].t.toLowerCase() === o.words[k].toLowerCase() ? "ok" : "ng"));
-  recordAnswer(q, correct);
+  $$("#orderSlots .chip").forEach((c, k) => c.classList.add(isRight(k) ? "ok" : "ng"));
+  const done = judge(q, correct);
+
+  if (!done) {
+    // その場でやり直し：最初にまちがえた所から後ろを外して、続きを並べ直す
+    $("#orderMsg").textContent = "❌ 赤いところから並べ直そう";
+    $("#orderCheck").disabled = true;
+    setTimeout(() => {
+      const firstNg = o.picked.findIndex((_, k) => !isRight(k));
+      o.picked = o.picked.slice(0, firstNg);
+      o.done = false;
+      drawOrder();
+    }, 1200);
+    return;
+  }
+  $("#orderMsg").textContent = "";
   renderExplain($("#orderExplain"), q, correct);
   speak(q.en);
   $("#orderCheck").hidden = true;
@@ -3325,6 +3381,7 @@ function renderFill() {
   $("#fillQ").innerHTML = escapeHtml(q.q).replace("( )", `<span class="blank">（　　）</span>`);
   $("#fillChoices").innerHTML = shuffle(q.choices).map((c) =>
     `<button class="choice" data-c="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+  $("#fillMsg").textContent = "";
   $("#fillExplain").hidden = true;
   $("#fillNext").hidden = true;
   setProgress("fillView");
@@ -3335,13 +3392,22 @@ function answerFill(btn) {
   if (btn.disabled) return;
   const q = current();
   const correct = btn.dataset.c === q.a;
+  const done = judge(q, correct);
+
+  if (!done) {
+    // その場でやり直し：まちがえた選択肢だけ消して、もう一度選ぶ
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    $("#fillMsg").textContent = "❌ もう一回選んでみよう";
+    return;
+  }
   $$("#fillChoices .choice").forEach((b) => {
     b.disabled = true;
     if (b.dataset.c === q.a) b.classList.add("correct");
   });
   if (!correct) btn.classList.add("wrong");
+  $("#fillMsg").textContent = "";
   $("#fillQ").innerHTML = escapeHtml(q.q).replace("( )", `<span class="blank filled">${escapeHtml(q.a)}</span>`);
-  recordAnswer(q, correct);
   renderExplain($("#fillExplain"), q, correct);
   speak(q.en);
   $("#fillNext").hidden = false;
@@ -3349,7 +3415,8 @@ function answerFill(btn) {
 </script>
 <script>
 // ライティング（和文英訳）
-// 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する
+// 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する。
+// 「まちがい」のとき（その場でやり直す設定なら）模範解答をかくして、もう一回書く
 
 function renderWrite() {
   const q = current();
@@ -3357,15 +3424,20 @@ function renderWrite() {
   $("#writePoint").textContent = `📌 この問題で使う文法：${q.point}`;
   $("#writeHint").textContent = "";
   $("#writeHintBtn").hidden = false;
+  resetWriteInput();
+  setProgress("writeView");
+  show("writeView");
+  $("#writeInput").focus();
+}
+
+function resetWriteInput() {
   $("#writeInput").value = "";
   $("#writeInput").disabled = false;
   $("#writeCheck").hidden = false;
   $("#writeExplain").hidden = true;
   $("#writeSelf").hidden = true;
+  $("#writeRetry").hidden = true;
   $("#writeNext").hidden = true;
-  setProgress("writeView");
-  show("writeView");
-  $("#writeInput").focus();
 }
 
 function showWriteHint() {
@@ -3415,7 +3487,7 @@ function checkWrite() {
   speak(q.en);
 
   if (correct) {
-    recordAnswer(q, true);
+    judge(q, true);
     $("#writeNext").hidden = false;
   } else {
     // 言い方は1つではないので、見比べて自分で判定する
@@ -3427,9 +3499,17 @@ function checkWrite() {
 }
 
 function selfJudgeWrite(correct) {
-  recordAnswer(current(), correct);
+  const done = judge(current(), correct);
   $("#writeSelf").hidden = true;
-  $("#writeNext").hidden = false;
+  if (done) $("#writeNext").hidden = false;
+  else $("#writeRetry").hidden = false;
+}
+
+// 模範解答をかくして、もう一回書く
+function retryWrite() {
+  resetWriteInput();
+  $("#writeHint").textContent = "✍️ 模範解答を思い出して、もう一回書いてみよう";
+  $("#writeInput").focus();
 }
 </script>
 <script>
@@ -3441,6 +3521,9 @@ const state = {
   point: null,        // 文法を1つに絞るとき
   mode: null,
   queue: [], index: 0, score: 0, misses: [],
+  total: 0,           // 最初の問題数（「最後にもう一回」で増えた分は数えない）
+  tried: false,       // 今の問題にもう答えたか（記録は1回目だけ）
+  missed: false,      // 今の問題で1回でもまちがえたか
 };
 
 // モードごとの「出題する問題」と「表示する関数」
@@ -3516,8 +3599,12 @@ function start(mode) {
   }
   list = shuffle(list);
   if ($("#weakFirst").checked) list.sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a)));
-  Object.assign(state, { queue: list.slice(0, Number($("#count").value)), index: 0, score: 0, misses: [] });
-  MODES[mode].render();
+  beginQueue(list.slice(0, Number($("#count").value)));
+}
+
+function beginQueue(queue) {
+  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], tried: false, missed: false });
+  MODES[state.mode].render();
 }
 
 const current = () => state.queue[state.index];
@@ -3525,25 +3612,40 @@ const current = () => state.queue[state.index];
 function setProgress(viewId) {
   const view = $("#" + viewId);
   $(".q-num", view).textContent = `${state.index + 1} / ${state.queue.length}`;
-  $(".q-grade", view).textContent = current().grade;
+  $(".q-grade", view).textContent = isReview() ? "🔁 もう一回" : current().grade;
   $(".q-bar i", view).style.width = `${(state.index / state.queue.length) * 100}%`;
 }
 
-function recordAnswer(item, correct) {
-  Storage.record(itemKey(item), correct);
-  if (correct) state.score++;
-  else state.misses.push(item);
+// 「最後にもう一回」で後ろに足された問題か
+const isReview = () => state.index >= state.total;
+
+// まちがえたときの動き：now = その場でやり直す / later = 最後にもう一回 / off = やり直さない
+const retryMode = () => $("#retryMode").value;
+
+// 答えを判定して記録する（記録・点数は1回目の答えだけ）
+// 戻り値 true = この問題は終わり（次へ進める） / false = その場でやり直す
+function judge(item, correct) {
+  if (!state.tried) {
+    state.tried = true;
+    Storage.record(itemKey(item), correct);
+    if (!isReview()) correct ? state.score++ : state.misses.push(item);
+    if (!correct && retryMode() === "later") state.queue.push(item);
+  }
+  if (!correct) state.missed = true;
+  return correct || retryMode() !== "now";
 }
 
 function next() {
   state.index++;
+  state.tried = false;
+  state.missed = false;
   if (state.index < state.queue.length) MODES[state.mode].render();
   else renderResult();
 }
 
 // ---------- 結果 ----------
 function renderResult() {
-  const total = state.queue.length;
+  const total = state.total;
   const pct = Math.round((state.score / total) * 100);
   $("#resultScore").textContent = `${state.score} / ${total}`;
   $("#resultMsg").textContent = pct === 100 ? "パーフェクト！🎉" : pct >= 80 ? "すごい！あと少し 💪" : pct >= 50 ? "いい調子！くり返そう 📚" : "まちがえた所を復習しよう 🔁";
@@ -3558,8 +3660,7 @@ function renderResult() {
 
 // まちがえた問題だけもう一度
 function retryMisses() {
-  Object.assign(state, { queue: shuffle(state.misses), index: 0, score: 0, misses: [] });
-  MODES[state.mode].render();
+  beginQueue(shuffle(state.misses));
 }
 
 // ---------- 単語の追加 ----------
@@ -3621,6 +3722,7 @@ function bindEvents() {
   $("#writeCheck").onclick = checkWrite;
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
+  $("#writeRetry").onclick = retryWrite;
 
   // 共通
   $$(".next-btn").forEach((b) => (b.onclick = next));

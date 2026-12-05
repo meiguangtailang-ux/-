@@ -1,5 +1,6 @@
 // ライティング（和文英訳）
-// 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する
+// 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する。
+// 「まちがい」のとき（その場でやり直す設定なら）模範解答をかくして、もう一回書く
 
 function renderWrite() {
   const q = current();
@@ -7,15 +8,20 @@ function renderWrite() {
   $("#writePoint").textContent = `📌 この問題で使う文法：${q.point}`;
   $("#writeHint").textContent = "";
   $("#writeHintBtn").hidden = false;
+  resetWriteInput();
+  setProgress("writeView");
+  show("writeView");
+  $("#writeInput").focus();
+}
+
+function resetWriteInput() {
   $("#writeInput").value = "";
   $("#writeInput").disabled = false;
   $("#writeCheck").hidden = false;
   $("#writeExplain").hidden = true;
   $("#writeSelf").hidden = true;
+  $("#writeRetry").hidden = true;
   $("#writeNext").hidden = true;
-  setProgress("writeView");
-  show("writeView");
-  $("#writeInput").focus();
 }
 
 function showWriteHint() {
@@ -65,7 +71,7 @@ function checkWrite() {
   speak(q.en);
 
   if (correct) {
-    recordAnswer(q, true);
+    judge(q, true);
     $("#writeNext").hidden = false;
   } else {
     // 言い方は1つではないので、見比べて自分で判定する
@@ -77,7 +83,15 @@ function checkWrite() {
 }
 
 function selfJudgeWrite(correct) {
-  recordAnswer(current(), correct);
+  const done = judge(current(), correct);
   $("#writeSelf").hidden = true;
-  $("#writeNext").hidden = false;
+  if (done) $("#writeNext").hidden = false;
+  else $("#writeRetry").hidden = false;
+}
+
+// 模範解答をかくして、もう一回書く
+function retryWrite() {
+  resetWriteInput();
+  $("#writeHint").textContent = "✍️ 模範解答を思い出して、もう一回書いてみよう";
+  $("#writeInput").focus();
 }
