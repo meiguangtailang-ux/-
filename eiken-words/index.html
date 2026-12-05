@@ -18,6 +18,7 @@
 </head>
 <body>
 <div id="confetti" class="confetti" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" hidden></div>
 <main>
   <!-- ===== ホーム ===== -->
   <section id="home" class="view">
@@ -27,6 +28,13 @@
     </header>
 
     <div class="dash">
+      <div id="goalBox" class="goal">
+        <div class="goal-top"><span id="goalText"></span>
+          <label class="goal-set">目標 <select id="dailyGoal" aria-label="1日の目標">
+            <option value="10">10問</option><option value="20" selected>20問</option><option value="30">30問</option>
+            <option value="50">50問</option><option value="100">100問</option></select></label></div>
+        <div class="goal-bar"><i id="goalBar"></i></div>
+      </div>
       <div class="dash-stats">
         <div><b id="todayCount">0</b><small>今日の問題</small></div>
         <div><b id="todayRate">—</b><small>正答率</small></div>
@@ -95,6 +103,7 @@
     </details>
 
     <button id="installBtn" class="main-btn wide install" hidden>📲 アプリとしてホーム画面に追加</button>
+    <button id="openBackup" class="link-btn">💾 学習記録のバックアップ（別の端末へ移す）</button>
     <button id="reset" class="link">学習記録をリセット</button>
     <footer class="footer">
       ※ このアプリは個人が作った非公式の学習アプリで、公益財団法人 日本英語検定協会とは関係ありません。「英検」は同協会の登録商標です。
@@ -255,6 +264,18 @@
     <div id="statsWeak"></div>
   </section>
 
+  <!-- ===== バックアップ ===== -->
+  <section id="backupView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>💾 学習記録のバックアップ</b></div>
+    <p class="desc">学習記録（覚えた問題・毎日の記録・自分の単語）をファイルに書き出せます。
+      別の端末でそのファイルを読み込むと、記録が引きつがれます。</p>
+    <button id="backupSave" class="main-btn wide">⬇️ ファイルに書き出す</button>
+    <label class="file-btn main-btn sub-btn wide">⬆️ ファイルを読み込む
+      <input type="file" id="backupFile" accept=".json,application/json" hidden></label>
+    <p class="desc small">読み込むと、今の端末の記録と合わせます（どちらの記録も消えません。同じ問題は答えた回数が多いほうを残します）。</p>
+    <p id="backupMsg" class="feedback good"></p>
+  </section>
+
   <!-- ===== 単語の追加 ===== -->
   <section id="importView" class="view" hidden>
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>自分の単語を追加</b></div>
@@ -271,6 +292,7 @@
 <script src="js/core/util.js"></script>
 <script src="js/core/storage.js"></script>
 <script src="js/core/stats.js"></script>
+<script src="js/core/backup.js"></script>
 <script src="js/data/words.js"></script>
 <script src="js/data/examples.js"></script>
 <script src="js/data/grammar.js"></script>

@@ -12,6 +12,7 @@ function renderStats() {
     [t.n, "問 答えた"],
     [t.n ? `${percent(t.ok, t.n)}%` : "—", "正答率"],
     [t.days, "日 学習"],
+    [t.goalDays, "日 目標達成"],
     [Stats.longest(), "日 最長連続"],
     [t.n ? `${percent(t.h, t.n)}%` : "—", "ヒント使用"],
   ].map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join("");

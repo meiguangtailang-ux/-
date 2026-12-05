@@ -36,7 +36,8 @@ function itemsFor(tab, grade) {
 
 // ---------- 設定（次に開いたときも同じにする） ----------
 const SETTINGS_KEY = "eiken-settings";
-const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count"];
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal"];
+const dailyGoal = () => Number($("#dailyGoal").value);
 
 function loadSettings() {
   let s = {};
@@ -71,20 +72,34 @@ function renderHome() {
   show("home");
 }
 
-// 今日の学習・連続日数・1週間のグラフ
+// 今日の目標・連続日数・1週間のグラフ（目標を達成した日は ⭐）
 function renderDashboard() {
   const today = Stats.today();
+  const goal = dailyGoal();
   const streak = Stats.streak();
   const week = Stats.week();
-  const max = Math.max(5, ...week.map((d) => d.n));
+  const max = Math.max(goal, ...week.map((d) => d.n));
   $("#streak").textContent = `🔥 ${streak}日`;
   $("#streak").classList.toggle("on", streak > 0);
   $("#todayCount").textContent = today.n;
   $("#todayRate").textContent = today.n ? `${Math.round((today.ok / today.n) * 100)}%` : "—";
   $("#streakDays").textContent = streak;
+  const done = Stats.achieved(today) && today.n > 0;
+  $("#goalText").textContent = done ? `🎉 今日の目標 達成！（${today.n}問）` : `今日の目標まで あと ${goal - today.n}問`;
+  $("#goalBar").style.width = `${Math.min(100, (today.n / goal) * 100)}%`;
+  $("#goalBox").classList.toggle("done", done);
   $("#weekChart").innerHTML = week.map((d, i) =>
-    `<div class="wk ${i === 6 ? "today" : ""}"><i style="height:${Math.max(4, (d.n / max) * 100)}%" title="${d.n}問"></i><span>${d.label}</span></div>`
+    `<div class="wk ${i === 6 ? "today" : ""} ${d.done && d.n ? "done" : ""}"><i style="height:${Math.max(4, (d.n / max) * 100)}%" title="${d.n}問"></i><span>${d.done && d.n ? "⭐" : d.label}</span></div>`
   ).join("");
+}
+
+// 目標を達成した瞬間のお祝い
+function goalReached() {
+  celebrate();
+  const t = $("#toast");
+  t.textContent = `🎉 今日の目標 ${dailyGoal()}問 達成！ 🔥${Stats.streak()}日`;
+  t.hidden = false;
+  setTimeout(() => (t.hidden = true), 2600);
 }
 
 function renderGrades() {
@@ -174,7 +189,7 @@ function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
     Storage.record(itemKey(item), correct, state.hinted);
-    Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted });
+    if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted, goal: dailyGoal() })) goalReached();
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
@@ -340,6 +355,7 @@ function bindEvents() {
     if (b) { state.point = state.point === b.dataset.point ? null : b.dataset.point; renderPoints(); }
   }));
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
+  $("#dailyGoal").addEventListener("change", renderDashboard);
   $("#openStats").onclick = renderStats;
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
@@ -388,6 +404,26 @@ function bindEvents() {
   });
   $("#again").onclick = () => start(state.mode);
   $("#retryMisses").onclick = retryMisses;
+
+  // バックアップ
+  $("#openBackup").onclick = () => { $("#backupMsg").textContent = ""; show("backupView"); };
+  $("#backupSave").onclick = () => {
+    Backup.download();
+    $("#backupMsg").textContent = "✅ 書き出しました（ダウンロードしたファイルを保存してね）";
+  };
+  $("#backupFile").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const r = Backup.merge(reader.result);
+      e.target.value = "";
+      if (!r) { $("#backupMsg").textContent = "❌ このアプリのバックアップファイルではないようです"; return; }
+      $("#backupMsg").textContent = `✅ 読み込みました（問題の記録 ${r.items}件・学習日 ${r.days}日・自分の単語 ${r.words}語）。画面を更新します…`;
+      setTimeout(() => location.reload(), 1800);
+    };
+    reader.readAsText(file);
+  };
 
   // 単語の追加
   $("#openImport").onclick = openImport;

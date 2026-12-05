@@ -382,6 +382,24 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 .audio-row .sub-btn { padding: 8px 14px; font-size: .9rem; }
 #resultHints { margin-top: -4px; }
 
+/* ===== 毎日の目標 ===== */
+.goal, .stats-link { grid-column: 1 / -1; }
+.goal { margin: 0 0 2px; }
+.goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .88rem; font-weight: 700; }
+.goal-set { font-size: .78rem; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.goal-set select { font: inherit; font-size: .8rem; padding: 2px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.goal-bar { height: 10px; margin-top: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.goal-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .4s; }
+.goal.done .goal-top span { color: #ea580c; }
+.goal.done .goal-bar i { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+.wk.done i { background: linear-gradient(#f59e0b, #ea580c); }
+.toast {
+  position: fixed; left: 50%; top: 18px; z-index: 60; transform: translateX(-50%); padding: 12px 18px; border-radius: 999px;
+  background: #ea580c; color: #fff; font-weight: 800; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); animation: pop .4s; white-space: nowrap;
+}
+.file-btn { display: block; text-align: center; margin-top: 12px; cursor: pointer; }
+.desc.small { font-size: .8rem; }
+
 /* ===== 成績の統計 ===== */
 .stats-link { display: block; margin: 8px 0 0; padding: 4px 0; font-size: .9rem; }
 .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
@@ -422,6 +440,7 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 </head>
 <body>
 <div id="confetti" class="confetti" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" hidden></div>
 <main>
   <!-- ===== ホーム ===== -->
   <section id="home" class="view">
@@ -431,6 +450,13 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
     </header>
 
     <div class="dash">
+      <div id="goalBox" class="goal">
+        <div class="goal-top"><span id="goalText"></span>
+          <label class="goal-set">目標 <select id="dailyGoal" aria-label="1日の目標">
+            <option value="10">10問</option><option value="20" selected>20問</option><option value="30">30問</option>
+            <option value="50">50問</option><option value="100">100問</option></select></label></div>
+        <div class="goal-bar"><i id="goalBar"></i></div>
+      </div>
       <div class="dash-stats">
         <div><b id="todayCount">0</b><small>今日の問題</small></div>
         <div><b id="todayRate">—</b><small>正答率</small></div>
@@ -499,6 +525,7 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
     </details>
 
     <button id="installBtn" class="main-btn wide install" hidden>📲 アプリとしてホーム画面に追加</button>
+    <button id="openBackup" class="link-btn">💾 学習記録のバックアップ（別の端末へ移す）</button>
     <button id="reset" class="link">学習記録をリセット</button>
     <footer class="footer">
       ※ このアプリは個人が作った非公式の学習アプリで、公益財団法人 日本英語検定協会とは関係ありません。「英検」は同協会の登録商標です。
@@ -659,6 +686,18 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
     <div id="statsWeak"></div>
   </section>
 
+  <!-- ===== バックアップ ===== -->
+  <section id="backupView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>💾 学習記録のバックアップ</b></div>
+    <p class="desc">学習記録（覚えた問題・毎日の記録・自分の単語）をファイルに書き出せます。
+      別の端末でそのファイルを読み込むと、記録が引きつがれます。</p>
+    <button id="backupSave" class="main-btn wide">⬇️ ファイルに書き出す</button>
+    <label class="file-btn main-btn sub-btn wide">⬆️ ファイルを読み込む
+      <input type="file" id="backupFile" accept=".json,application/json" hidden></label>
+    <p class="desc small">読み込むと、今の端末の記録と合わせます（どちらの記録も消えません。同じ問題は答えた回数が多いほうを残します）。</p>
+    <p id="backupMsg" class="feedback good"></p>
+  </section>
+
   <!-- ===== 単語の追加 ===== -->
   <section id="importView" class="view" hidden>
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>自分の単語を追加</b></div>
@@ -778,8 +817,10 @@ const Storage = {
 const itemKey = (item) => item.id || item.en;
 </script>
 <script>
-// 日ごとの学習記録（連続日数・回答数・正答率・ヒント・モード別・級別）
-// 1日分の形：{ n: 回答数, ok: 正解数, h: ヒントを使った数, m: {モード: [n, ok]}, g: {級: [n, ok]} }
+// 日ごとの学習記録（連続日数・回答数・正答率・ヒント・モード別・級別・目標達成）
+// 1日分の形：{ n: 回答数, ok: 正解数, h: ヒントを使った数, done: 目標を達成したか,
+//             m: {モード: [n, ok]}, g: {級: [n, ok]} }
+// 連続日数（🔥）は「目標を達成した日」が続いた数。目標ができる前の日は、学習した日を達成とみなす
 const Stats = {
   KEY: "eiken-stats",
   cache: null,
@@ -799,9 +840,11 @@ const Stats = {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   },
 
-  add(correct, { mode, grade, hinted } = {}) {
+  // 記録して、この回答で今日の目標を達成したら true を返す
+  add(correct, { mode, grade, hinted, goal = 1 } = {}) {
     const data = this.load();
-    const day = (data[this.dayKey()] ||= { n: 0, ok: 0 });
+    const day = (data[this.dayKey()] ||= { n: 0, ok: 0, done: false });
+    const before = !!day.done;
     day.n++;
     if (correct) day.ok++;
     if (hinted) day.h = (day.h || 0) + 1;
@@ -811,24 +854,29 @@ const Stats = {
       c[0]++;
       if (correct) c[1]++;
     }
+    day.done = before || day.n >= goal;
     this.save();
+    return !before && day.done;
   },
+
+  achieved(r) { return !!r && (r.done ?? r.n > 0); },
 
   today() { return this.load()[this.dayKey()] || { n: 0, ok: 0 }; },
 
-  // 今日（まだなら昨日）から何日続けて学習したか
+  // 今日（まだ達成していなければ昨日）から何日続けて目標を達成したか
   streak() {
     const data = this.load();
     const d = new Date();
-    if (!data[this.dayKey(d)]) d.setDate(d.getDate() - 1);
+    if (!this.achieved(data[this.dayKey(d)])) d.setDate(d.getDate() - 1);
     let n = 0;
-    while (data[this.dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    while (this.achieved(data[this.dayKey(d)])) { n++; d.setDate(d.getDate() - 1); }
     return n;
   },
 
   // 今までで一番長く続いた日数
   longest() {
-    const days = Object.keys(this.load()).sort();
+    const data = this.load();
+    const days = Object.keys(data).filter((k) => this.achieved(data[k])).sort();
     let best = 0, run = 0, prev = null;
     for (const k of days) {
       const d = new Date(k + "T00:00:00");
@@ -846,16 +894,17 @@ const Stats = {
       const d = new Date();
       d.setDate(d.getDate() - (n - 1 - i));
       const r = data[this.dayKey(d)] || {};
-      return { date: d, label: "日月火水木金土"[d.getDay()], n: r.n || 0, ok: r.ok || 0 };
+      return { date: d, label: "日月火水木金土"[d.getDay()], n: r.n || 0, ok: r.ok || 0, done: this.achieved(r) };
     });
   },
   week() { return this.days(7); },
 
   // ぜんぶの日の合計：{ n, ok, h, days, m: {モード: [n, ok]}, g: {級: [n, ok]} }
   totals() {
-    const t = { n: 0, ok: 0, h: 0, days: 0, m: {}, g: {} };
+    const t = { n: 0, ok: 0, h: 0, days: 0, goalDays: 0, m: {}, g: {} };
     for (const r of Object.values(this.load())) {
       t.n += r.n || 0; t.ok += r.ok || 0; t.h += r.h || 0; t.days++;
+      if (this.achieved(r)) t.goalDays++;
       for (const f of ["m", "g"]) {
         for (const [k, [n, ok]] of Object.entries(r[f] || {})) {
           const c = (t[f][k] ||= [0, 0]);
@@ -869,6 +918,76 @@ const Stats = {
   reset() {
     this.cache = {};
     try { localStorage.removeItem(this.KEY); } catch {}
+  },
+};
+</script>
+<script>
+// 学習記録のバックアップ：ファイルに書き出す / 読み込んで今の記録と合わせる
+// 合わせ方（どちらの端末の記録も消さない）
+//   問題ごとの記録：答えた回数が多いほうを残す
+//   日ごとの記録　：問題数が多いほうを残す
+//   自分の単語　　：両方を合わせる（同じ単語は1つ）
+const Backup = {
+  APP: "eiken-training",
+  KEYS: { progress: "eiken-progress", stats: "eiken-stats", custom: "eiken-custom-words", settings: "eiken-settings" },
+
+  read(key, empty) {
+    try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; }
+  },
+
+  // 今の記録を1つのJSONにまとめる
+  dump() {
+    const K = this.KEYS;
+    return {
+      app: this.APP, version: 1, exported: new Date().toISOString(),
+      progress: this.read(K.progress, {}), stats: this.read(K.stats, {}),
+      custom: this.read(K.custom, []), settings: this.read(K.settings, {}),
+    };
+  },
+
+  // ファイルとして保存（ダウンロード）
+  download() {
+    const blob = new Blob([JSON.stringify(this.dump())], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `eiken-backup-${Stats.dayKey()}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  },
+
+  // 読み込んだJSONを今の記録と合わせる。合わせた数を返す（形がちがえば null）
+  merge(text) {
+    let d;
+    try { d = JSON.parse(text); } catch { return null; }
+    if (!d || d.app !== this.APP) return null;
+    const K = this.KEYS;
+    const answered = (r) => (r ? (r.ok || 0) + (r.ng || 0) + (r.h || 0) : 0);
+
+    const progress = this.read(K.progress, {});
+    let items = 0;
+    for (const [k, r] of Object.entries(d.progress || {})) {
+      if (answered(r) > answered(progress[k])) { progress[k] = r; items++; }
+    }
+    const stats = this.read(K.stats, {});
+    let days = 0;
+    for (const [k, r] of Object.entries(d.stats || {})) {
+      if ((r.n || 0) > ((stats[k] || {}).n || 0)) { stats[k] = r; days++; }
+    }
+    const custom = this.read(K.custom, []);
+    const have = new Set(custom.map((w) => w.en.toLowerCase()));
+    let words = 0;
+    for (const w of d.custom || []) {
+      if (w && w.en && !have.has(w.en.toLowerCase())) { custom.push(w); have.add(w.en.toLowerCase()); words++; }
+    }
+
+    try {
+      localStorage.setItem(K.progress, JSON.stringify(progress));
+      localStorage.setItem(K.stats, JSON.stringify(stats));
+      localStorage.setItem(K.custom, JSON.stringify(custom));
+    } catch { return null; }
+    return { items, days, words };
   },
 };
 </script>
@@ -5953,6 +6072,7 @@ function renderStats() {
     [t.n, "問 答えた"],
     [t.n ? `${percent(t.ok, t.n)}%` : "—", "正答率"],
     [t.days, "日 学習"],
+    [t.goalDays, "日 目標達成"],
     [Stats.longest(), "日 最長連続"],
     [t.n ? `${percent(t.h, t.n)}%` : "—", "ヒント使用"],
   ].map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join("");
@@ -6077,7 +6197,8 @@ function itemsFor(tab, grade) {
 
 // ---------- 設定（次に開いたときも同じにする） ----------
 const SETTINGS_KEY = "eiken-settings";
-const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count"];
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal"];
+const dailyGoal = () => Number($("#dailyGoal").value);
 
 function loadSettings() {
   let s = {};
@@ -6112,20 +6233,34 @@ function renderHome() {
   show("home");
 }
 
-// 今日の学習・連続日数・1週間のグラフ
+// 今日の目標・連続日数・1週間のグラフ（目標を達成した日は ⭐）
 function renderDashboard() {
   const today = Stats.today();
+  const goal = dailyGoal();
   const streak = Stats.streak();
   const week = Stats.week();
-  const max = Math.max(5, ...week.map((d) => d.n));
+  const max = Math.max(goal, ...week.map((d) => d.n));
   $("#streak").textContent = `🔥 ${streak}日`;
   $("#streak").classList.toggle("on", streak > 0);
   $("#todayCount").textContent = today.n;
   $("#todayRate").textContent = today.n ? `${Math.round((today.ok / today.n) * 100)}%` : "—";
   $("#streakDays").textContent = streak;
+  const done = Stats.achieved(today) && today.n > 0;
+  $("#goalText").textContent = done ? `🎉 今日の目標 達成！（${today.n}問）` : `今日の目標まで あと ${goal - today.n}問`;
+  $("#goalBar").style.width = `${Math.min(100, (today.n / goal) * 100)}%`;
+  $("#goalBox").classList.toggle("done", done);
   $("#weekChart").innerHTML = week.map((d, i) =>
-    `<div class="wk ${i === 6 ? "today" : ""}"><i style="height:${Math.max(4, (d.n / max) * 100)}%" title="${d.n}問"></i><span>${d.label}</span></div>`
+    `<div class="wk ${i === 6 ? "today" : ""} ${d.done && d.n ? "done" : ""}"><i style="height:${Math.max(4, (d.n / max) * 100)}%" title="${d.n}問"></i><span>${d.done && d.n ? "⭐" : d.label}</span></div>`
   ).join("");
+}
+
+// 目標を達成した瞬間のお祝い
+function goalReached() {
+  celebrate();
+  const t = $("#toast");
+  t.textContent = `🎉 今日の目標 ${dailyGoal()}問 達成！ 🔥${Stats.streak()}日`;
+  t.hidden = false;
+  setTimeout(() => (t.hidden = true), 2600);
 }
 
 function renderGrades() {
@@ -6215,7 +6350,7 @@ function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
     Storage.record(itemKey(item), correct, state.hinted);
-    Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted });
+    if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted, goal: dailyGoal() })) goalReached();
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
@@ -6381,6 +6516,7 @@ function bindEvents() {
     if (b) { state.point = state.point === b.dataset.point ? null : b.dataset.point; renderPoints(); }
   }));
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
+  $("#dailyGoal").addEventListener("change", renderDashboard);
   $("#openStats").onclick = renderStats;
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
@@ -6429,6 +6565,26 @@ function bindEvents() {
   });
   $("#again").onclick = () => start(state.mode);
   $("#retryMisses").onclick = retryMisses;
+
+  // バックアップ
+  $("#openBackup").onclick = () => { $("#backupMsg").textContent = ""; show("backupView"); };
+  $("#backupSave").onclick = () => {
+    Backup.download();
+    $("#backupMsg").textContent = "✅ 書き出しました（ダウンロードしたファイルを保存してね）";
+  };
+  $("#backupFile").onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const r = Backup.merge(reader.result);
+      e.target.value = "";
+      if (!r) { $("#backupMsg").textContent = "❌ このアプリのバックアップファイルではないようです"; return; }
+      $("#backupMsg").textContent = `✅ 読み込みました（問題の記録 ${r.items}件・学習日 ${r.days}日・自分の単語 ${r.words}語）。画面を更新します…`;
+      setTimeout(() => location.reload(), 1800);
+    };
+    reader.readAsText(file);
+  };
 
   // 単語の追加
   $("#openImport").onclick = openImport;

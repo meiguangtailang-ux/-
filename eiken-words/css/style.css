@@ -367,6 +367,24 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 .audio-row .sub-btn { padding: 8px 14px; font-size: .9rem; }
 #resultHints { margin-top: -4px; }
 
+/* ===== 毎日の目標 ===== */
+.goal, .stats-link { grid-column: 1 / -1; }
+.goal { margin: 0 0 2px; }
+.goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .88rem; font-weight: 700; }
+.goal-set { font-size: .78rem; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.goal-set select { font: inherit; font-size: .8rem; padding: 2px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.goal-bar { height: 10px; margin-top: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.goal-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .4s; }
+.goal.done .goal-top span { color: #ea580c; }
+.goal.done .goal-bar i { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+.wk.done i { background: linear-gradient(#f59e0b, #ea580c); }
+.toast {
+  position: fixed; left: 50%; top: 18px; z-index: 60; transform: translateX(-50%); padding: 12px 18px; border-radius: 999px;
+  background: #ea580c; color: #fff; font-weight: 800; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); animation: pop .4s; white-space: nowrap;
+}
+.file-btn { display: block; text-align: center; margin-top: 12px; cursor: pointer; }
+.desc.small { font-size: .8rem; }
+
 /* ===== 成績の統計 ===== */
 .stats-link { display: block; margin: 8px 0 0; padding: 4px 0; font-size: .9rem; }
 .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
