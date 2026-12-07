@@ -74,7 +74,8 @@
 
     <div class="panel" data-panel="writing" hidden>
       <div class="mode-grid">
-        <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳</b><small>日本語を英文にする</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="writeStep"><span class="m-icon">🧱</span><b>和文英訳（練習）</b><small>組み立ての順に1かたまりずつ書く</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳（試験）</b><small>全文を一気に書く</small><span class="m-count"></span></button>
         <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く</b><small>英検の英作文形式</small><span class="m-count"></span></button>
       </div>
       <div id="writingPoints" class="points"></div>
@@ -213,6 +214,26 @@
     <button id="writeNext" class="main-btn next-btn" hidden>次へ →</button>
   </section>
 
+  <!-- ===== 和文英訳（練習）：組み立ての順に書く ===== -->
+  <section id="writeStepView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">上から順に、1かたまりずつ英語にしよう</p>
+    <div id="wsJa" class="ja-box"></div>
+    <div id="wsPoint" class="tag"></div>
+    <ol id="wsSteps" class="build-steps ws-steps"></ol>
+    <div id="wsSo" class="ws-so"></div>
+    <form id="wsForm" autocomplete="off">
+      <input id="wsInput" class="text-input" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="？ に入る英語を書こう">
+      <div class="btns">
+        <button type="button" id="wsHint" class="sub-btn" aria-label="ヒント">💡<span class="n"></span></button>
+        <button class="main-btn">確かめる</button>
+      </div>
+    </form>
+    <p id="wsFeedback" class="feedback"></p>
+    <div id="wsDone" class="explain" hidden></div>
+    <button id="wsNext" class="main-btn next-btn" hidden>次へ →</button>
+  </section>
+
   <!-- ===== 意見を書く ===== -->
   <section id="opinionView" class="view" hidden>
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
@@ -319,6 +340,7 @@
 <script src="js/modes/word-modes.js"></script>
 <script src="js/modes/grammar-modes.js"></script>
 <script src="js/modes/writing-mode.js"></script>
+<script src="js/modes/write-step-mode.js"></script>
 <script src="js/modes/opinion-mode.js"></script>
 <script src="js/views/stats-view.js"></script>
 <script src="js/views/analysis-view.js"></script>

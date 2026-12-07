@@ -313,6 +313,17 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .b-why { font-size: .84rem; color: var(--muted); line-height: 1.6; margin-top: 2px; }
 .b-so { margin-top: 4px; font-size: .9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
 .b-done { color: var(--muted); }
+/* 和文英訳（練習）：今の段を目立たせ、これからの段はうすく */
+.ws-steps { margin-top: 12px; }
+.ws-steps .ws-now { background: var(--accent-soft); border-radius: 10px; padding-right: 8px; }
+.ws-steps .ws-now::before { background: var(--accent); color: #fff; }
+.ws-steps .ws-later { opacity: .5; }
+.ws-q { color: var(--accent); font-weight: 800; font-size: 1.1rem; }
+.ws-mark { margin-left: auto; }
+.ws-shape { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+.ws-steps .hint-line { font-size: .86rem; margin-top: 4px; }
+.ws-so { margin: 10px 0 6px; }
+#wsFeedback .w-ok, #wsFeedback .w-ng { font-weight: 700; }
 .b-so mark { background: var(--accent-soft); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 2px; }
 .ex-alts { margin-top: 10px; font-size: .92rem; }
 .ex-alts summary { cursor: pointer; color: var(--accent); font-weight: 700; }
@@ -535,7 +546,8 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 
     <div class="panel" data-panel="writing" hidden>
       <div class="mode-grid">
-        <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳</b><small>日本語を英文にする</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="writeStep"><span class="m-icon">🧱</span><b>和文英訳（練習）</b><small>組み立ての順に1かたまりずつ書く</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳（試験）</b><small>全文を一気に書く</small><span class="m-count"></span></button>
         <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く</b><small>英検の英作文形式</small><span class="m-count"></span></button>
       </div>
       <div id="writingPoints" class="points"></div>
@@ -672,6 +684,26 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
     </div>
     <button id="writeRetry" class="main-btn wide" hidden>✍️ 模範解答をかくして、もう一回書く</button>
     <button id="writeNext" class="main-btn next-btn" hidden>次へ →</button>
+  </section>
+
+  <!-- ===== 和文英訳（練習）：組み立ての順に書く ===== -->
+  <section id="writeStepView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">上から順に、1かたまりずつ英語にしよう</p>
+    <div id="wsJa" class="ja-box"></div>
+    <div id="wsPoint" class="tag"></div>
+    <ol id="wsSteps" class="build-steps ws-steps"></ol>
+    <div id="wsSo" class="ws-so"></div>
+    <form id="wsForm" autocomplete="off">
+      <input id="wsInput" class="text-input" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="？ に入る英語を書こう">
+      <div class="btns">
+        <button type="button" id="wsHint" class="sub-btn" aria-label="ヒント">💡<span class="n"></span></button>
+        <button class="main-btn">確かめる</button>
+      </div>
+    </form>
+    <p id="wsFeedback" class="feedback"></p>
+    <div id="wsDone" class="explain" hidden></div>
+    <button id="wsNext" class="main-btn next-btn" hidden>次へ →</button>
   </section>
 
   <!-- ===== 意見を書く ===== -->
@@ -13413,6 +13445,131 @@ function retryWrite() {
 }
 </script>
 <script>
+// 和文英訳（練習）：組み立て（js/data/writing-steps.js）の順に、1かたまりずつ英語を書く
+// 試験モード（writing-mode.js）は全文を一気に書く。こちらは書く順番をこちらで指定する
+//   まちがえる・💡を押すたびに：考え方 → 形（頭文字） → 答え の順に助けを出す
+//   答えを見たかたまりも、自分で書き写してから次へ進む
+//   練習なので「覚えた」には数えない（judge で practice のモードはヒントあつかい）
+
+function renderWriteStep() {
+  const q = current();
+  state.ws = { i: 0, help: 0, helps: [], revealed: new Set() };
+  $("#wsJa").textContent = q.ja;
+  $("#wsPoint").textContent = `📌 この問題で使う文法：${q.point}`;
+  $("#wsForm").hidden = false;
+  $("#wsDone").hidden = true;
+  $("#wsNext").hidden = true;
+  setWsFeedback("", "");
+  drawWriteStep();
+  setProgress("writeStepView");
+  show("writeStepView");
+  $("#wsInput").focus();
+}
+
+const wsSteps = () => WRITING_STEPS[current().en];
+
+// 組み立ての一覧：終わった段・今の段・これからの段（順番が見えるように全部出す）
+function drawWriteStep() {
+  const steps = wsSteps();
+  const { i, helps, revealed } = state.ws;
+  $("#wsSteps").innerHTML = steps.map(([ja, en, why], k) => {
+    if (k < i) {
+      return `<li class="ws-done">
+        <div class="b-map"><span class="b-ja">${escapeHtml(ja)}</span><span class="b-arrow">→</span><b class="b-en">${escapeHtml(en)}</b>
+          <span class="ws-mark">${revealed.has(k) ? "👀" : "✔"}</span></div>
+        <div class="b-why">${escapeHtml(why)}</div></li>`;
+    }
+    if (k === i) {
+      return `<li class="ws-now">
+        <div class="b-map"><span class="b-ja">${escapeHtml(ja)}</span><span class="b-arrow">→</span><span class="ws-q">？</span></div>
+        ${helps.map((h) => `<div class="hint-line">${h}</div>`).join("")}</li>`;
+    }
+    return `<li class="ws-later"><div class="b-map"><span class="b-ja">${escapeHtml(ja)}</span><span class="b-arrow">→</span><span>…</span></div></li>`;
+  }).join("");
+
+  // ここまでにできた英文
+  const done = steps.slice(0, i).map((s) => s[1]).join(" ");
+  $("#wsSo").innerHTML = `<span class="ex-label">ここまでの英文</span><div class="b-so">${done ? escapeHtml(done) : "<span class=\"b-done\">（まだなし）</span>"} <mark>＿＿</mark> …</div>`;
+
+  const left = i < steps.length ? wsHelps().length - state.ws.help : 0;
+  $("#wsHint").hidden = left <= 0;
+  $(".n", $("#wsHint")).textContent = left;
+}
+
+// 今の段の助け（順番に出す）
+function wsHelps() {
+  const [, en, why] = wsSteps()[state.ws.i];
+  const shape = en.split(" ").map((w) => w.replace(/[A-Za-z]/g, (c, k) => (k === 0 ? c : "_"))).join(" ");
+  return [
+    () => `🧭 考え方：${escapeHtml(why)}`,
+    () => `🔤 形：<b class="ws-shape">${escapeHtml(shape)}</b>（${en.split(" ").length}語）`,
+    () => { state.ws.revealed.add(state.ws.i); return `👀 答え：<b>${escapeHtml(en)}</b>　← 書き写して進もう`; },
+  ];
+}
+
+function wsHelp() {
+  const helps = wsHelps();
+  if (state.ws.help >= helps.length) return;
+  state.ws.helps.push(helps[state.ws.help++]());
+  markHinted();
+  drawWriteStep();
+}
+
+function setWsFeedback(text, cls) {
+  const el = $("#wsFeedback");
+  el.innerHTML = text;
+  el.className = `feedback ${cls}`;
+}
+
+function checkWriteStep(e) {
+  e.preventDefault();
+  const input = $("#wsInput").value.trim();
+  if (!input || state.finished) return;
+  const steps = wsSteps();
+  const [, en] = steps[state.ws.i];
+  if (normalize(input) !== normalize(en)) {
+    setWsFeedback(`❌ ちがうよ：${diffHtml(input, en)}`, "bad");
+    wsHelp();                      // まちがえたら次の助けを出す（最後は答え）
+    $("#wsInput").select();
+    return;
+  }
+  // 正解：次の段へ
+  Object.assign(state.ws, { i: state.ws.i + 1, help: 0, helps: [] });
+  $("#wsInput").value = "";
+  if (state.ws.i < steps.length) {
+    setWsFeedback("⭕ いいね！次のかたまりへ", "good");
+    drawWriteStep();
+    $("#wsInput").focus();
+  } else {
+    finishWriteStep();
+  }
+}
+
+// 全部組み立てたら：答えを見たかたまりがなければ正解
+function finishWriteStep() {
+  const q = current();
+  const seen = state.ws.revealed.size;
+  const correct = seen === 0;
+  judge(q, correct);
+  state.finished = true;
+  drawWriteStep();
+  $("#wsSo").innerHTML = "";
+  $("#wsForm").hidden = true;
+  setWsFeedback("", "");
+  $("#wsDone").innerHTML = `
+    <div class="verdict ${correct ? "good" : "think"}">${correct ? "⭕ 自分の力で組み立てられた！" : `🔁 ${seen}か所で答えを見たよ。もう一回やってみよう`}</div>
+    <div class="ex-answer"><button class="speak-mini" data-say="${escapeHtml(q.en)}">🔊</button><span>${escapeHtml(q.en)}</span></div>
+    <div class="ex-ja">${escapeHtml(q.ja)}</div>
+    <div class="ex-label">まとめ</div>
+    <p class="ex-text">${escapeHtml(q.explain)}</p>
+    ${q.alts.length ? `<details class="ex-alts"><summary>ほかの正解例</summary>${q.alts.map((a) => `<div>${escapeHtml(a)}</div>`).join("")}</details>` : ""}
+    <p class="desc small">✍️ 組み立てに慣れたら「和文英訳（試験）」で全文を一気に書いてみよう</p>`;
+  $("#wsDone").hidden = false;
+  $("#wsNext").hidden = false;
+  speak(q.en);
+}
+</script>
+<script>
 // 意見を書く問題（英検の英作文形式）
 // 語数を数えながら書く → 模範解答と見比べ、チェックリストで自己判定する
 
@@ -13702,9 +13859,11 @@ function pointMistakesHtml(p) {
 function practiceButtonsHtml(p) {
   const combos = new Map();
   for (const q of p.items) {
-    const mode = q.type === "write" ? "write" : q.type;
-    const k = `${q.grade}|${mode}`;
-    combos.set(k, (combos.get(k) || 0) + 1);
+    const modes = q.type === "write" ? ["writeStep", "write"] : [q.type];
+    for (const mode of modes) {
+      const k = `${q.grade}|${mode}`;
+      combos.set(k, (combos.get(k) || 0) + 1);
+    }
   }
   return `<div class="ana-practice">` + [...combos].map(([k, n]) => {
     const [g, mode] = k.split("|");
@@ -13755,6 +13914,7 @@ const state = {
 };
 
 // モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
+// practice: true のモードは練習用（正解しても「覚えた」に数えない）
 const MODES = {
   card:    { name: "単語カード", tab: "word", view: "cardView", items: (g) => WORD_LIST[g] || [], render: () => renderCard() },
   spell:   { name: "つづり", tab: "word", view: "spellView", items: (g) => WORD_LIST[g] || [], render: () => renderSpell(), hints: (w) => spellHints(w) },
@@ -13762,7 +13922,8 @@ const MODES = {
   quizJa:  { name: "4択 日→英", tab: "word", view: "quizView", items: (g) => WORD_LIST[g] || [], render: () => renderQuiz(), hints: (w) => quizHints(w) },
   order:   { name: "並べ替え", tab: "grammar", view: "orderView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder(), hints: (q) => orderHints(q) },
   fill:    { name: "穴埋め", tab: "grammar", view: "fillView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"), render: () => renderFill(), hints: (q) => fillHints(q) },
-  write:   { name: "和文英訳", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
+  writeStep: { name: "和文英訳（練習）", tab: "writing", view: "writeStepView", practice: true, items: (g) => WRITING.filter((q) => q.grade === g && WRITING_STEPS[q.en]), render: () => renderWriteStep() },
+  write:   { name: "和文英訳（試験）", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
   opinion: { name: "意見を書く", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
@@ -13925,8 +14086,9 @@ const retryMode = () => $("#retryMode").value;
 function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
-    Storage.record(itemKey(item), correct, state.hinted);
-    if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted, goal: dailyGoal() })) goalReached();
+    const hinted = state.hinted || !!MODES[state.mode].practice;
+    Storage.record(itemKey(item), correct, hinted);
+    if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted, goal: dailyGoal() })) goalReached();
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
@@ -14126,6 +14288,8 @@ function bindEvents() {
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
   $("#writeRetry").onclick = retryWrite;
+  $("#wsForm").onsubmit = checkWriteStep;
+  $("#wsHint").onclick = () => { if (!state.finished) { wsHelp(); $("#wsInput").focus(); } };
 
   // ライティング（意見を書く）
   $("#opInput").addEventListener("input", updateOpinionCount);

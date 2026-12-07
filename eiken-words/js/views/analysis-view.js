@@ -109,9 +109,11 @@ function pointMistakesHtml(p) {
 function practiceButtonsHtml(p) {
   const combos = new Map();
   for (const q of p.items) {
-    const mode = q.type === "write" ? "write" : q.type;
-    const k = `${q.grade}|${mode}`;
-    combos.set(k, (combos.get(k) || 0) + 1);
+    const modes = q.type === "write" ? ["writeStep", "write"] : [q.type];
+    for (const mode of modes) {
+      const k = `${q.grade}|${mode}`;
+      combos.set(k, (combos.get(k) || 0) + 1);
+    }
   }
   return `<div class="ana-practice">` + [...combos].map(([k, n]) => {
     const [g, mode] = k.split("|");

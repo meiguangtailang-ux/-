@@ -298,6 +298,17 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .b-why { font-size: .84rem; color: var(--muted); line-height: 1.6; margin-top: 2px; }
 .b-so { margin-top: 4px; font-size: .9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
 .b-done { color: var(--muted); }
+/* 和文英訳（練習）：今の段を目立たせ、これからの段はうすく */
+.ws-steps { margin-top: 12px; }
+.ws-steps .ws-now { background: var(--accent-soft); border-radius: 10px; padding-right: 8px; }
+.ws-steps .ws-now::before { background: var(--accent); color: #fff; }
+.ws-steps .ws-later { opacity: .5; }
+.ws-q { color: var(--accent); font-weight: 800; font-size: 1.1rem; }
+.ws-mark { margin-left: auto; }
+.ws-shape { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+.ws-steps .hint-line { font-size: .86rem; margin-top: 4px; }
+.ws-so { margin: 10px 0 6px; }
+#wsFeedback .w-ok, #wsFeedback .w-ng { font-weight: 700; }
 .b-so mark { background: var(--accent-soft); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 2px; }
 .ex-alts { margin-top: 10px; font-size: .92rem; }
 .ex-alts summary { cursor: pointer; color: var(--accent); font-weight: 700; }

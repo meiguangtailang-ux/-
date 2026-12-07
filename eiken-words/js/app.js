@@ -18,6 +18,7 @@ const state = {
 };
 
 // モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
+// practice: true のモードは練習用（正解しても「覚えた」に数えない）
 const MODES = {
   card:    { name: "単語カード", tab: "word", view: "cardView", items: (g) => WORD_LIST[g] || [], render: () => renderCard() },
   spell:   { name: "つづり", tab: "word", view: "spellView", items: (g) => WORD_LIST[g] || [], render: () => renderSpell(), hints: (w) => spellHints(w) },
@@ -25,7 +26,8 @@ const MODES = {
   quizJa:  { name: "4択 日→英", tab: "word", view: "quizView", items: (g) => WORD_LIST[g] || [], render: () => renderQuiz(), hints: (w) => quizHints(w) },
   order:   { name: "並べ替え", tab: "grammar", view: "orderView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder(), hints: (q) => orderHints(q) },
   fill:    { name: "穴埋め", tab: "grammar", view: "fillView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"), render: () => renderFill(), hints: (q) => fillHints(q) },
-  write:   { name: "和文英訳", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
+  writeStep: { name: "和文英訳（練習）", tab: "writing", view: "writeStepView", practice: true, items: (g) => WRITING.filter((q) => q.grade === g && WRITING_STEPS[q.en]), render: () => renderWriteStep() },
+  write:   { name: "和文英訳（試験）", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
   opinion: { name: "意見を書く", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
@@ -188,8 +190,9 @@ const retryMode = () => $("#retryMode").value;
 function judge(item, correct) {
   if (!state.tried) {
     state.tried = true;
-    Storage.record(itemKey(item), correct, state.hinted);
-    if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted: state.hinted, goal: dailyGoal() })) goalReached();
+    const hinted = state.hinted || !!MODES[state.mode].practice;
+    Storage.record(itemKey(item), correct, hinted);
+    if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted, goal: dailyGoal() })) goalReached();
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
   }
@@ -389,6 +392,8 @@ function bindEvents() {
   $("#writeSelfOk").onclick = () => selfJudgeWrite(true);
   $("#writeSelfNg").onclick = () => selfJudgeWrite(false);
   $("#writeRetry").onclick = retryWrite;
+  $("#wsForm").onsubmit = checkWriteStep;
+  $("#wsHint").onclick = () => { if (!state.finished) { wsHelp(); $("#wsInput").focus(); } };
 
   // ライティング（意見を書く）
   $("#opInput").addEventListener("input", updateOpinionCount);
