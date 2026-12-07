@@ -1,6 +1,6 @@
 // タブ切り替えとホーム画面。
 (() => {
-  const views = { keywords: KeywordsView, connective: ConnectiveView, structure: StructureView };
+  const views = { keywords: KeywordsView, connective: ConnectiveView, structure: StructureView, kyotsu: KyotsuView, kijutsu: KijutsuView };
 
   function renderHome() {
     const d = Store.get();
@@ -19,6 +19,7 @@
           <li><b>キーワード</b>で評論の言葉をそろえる</li>
           <li><b>接続語ドリル</b>で文と文のつながりを読む</li>
           <li><b>構造読解</b>で筆者の主張を見抜く</li>
+          <li><b>共通テスト型</b>・<b>二次・記述</b>で本番形式に挑む</li>
         </ol>
       </div>`;
   }
