@@ -99,6 +99,7 @@ function pointMistakesHtml(p) {
       <div class="ana-q">${q.type === "fill" ? escapeHtml(q.q).replace("( )", "（　　）") : escapeHtml(q.ja)}</div>
       <div><span class="ex-label">あなたの答え</span> <span class="w-ng">${escapeHtml(m.given)}</span></div>
       <div><span class="ex-label">正解</span> <span class="w-ok">${escapeHtml(q.type === "fill" ? q.a : q.en)}</span></div>
+      ${showExplain && q.type === "write" ? `<details class="ex-alts"><summary>🧱 組み立て（途中式）を見る</summary>${buildStepsHtml(q)}</details>` : ""}
       ${showExplain ? `<p class="ex-text">💡 ${escapeHtml(q.explain)}</p>` : ""}
     </div>`;
   }).join("");

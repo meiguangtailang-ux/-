@@ -2,6 +2,7 @@
 // 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する。
 // 「まちがい」のとき（その場でやり直す設定なら）模範解答をかくして、もう一回書く
 // 💡は3段階：使う単語 → 書き出し → 空欄つきの答え
+// こたえ合わせのあと、解説に「組み立て（途中式）」を出す（データは js/data/writing-steps.js）
 
 function renderWrite() {
   const q = current();
@@ -35,6 +36,23 @@ function writeHints(q) {
     () => addHintLine($("#writeHint"), `✏️ 書き出し：<b>${escapeHtml(head)}</b> …`),
     () => addHintLine($("#writeHint"), `🔍 ${escapeHtml(words.map((w, i) => (i % 2 ? "＿＿" : w)).join(" ") + end)}`),
   ];
+}
+
+// 組み立て（途中式）：日本語のどこを → どの英語にするか・なぜ・そこまでの英文
+function buildStepsHtml(q) {
+  const steps = WRITING_STEPS[q.en];
+  if (!steps) return "";
+  const end = (q.en.match(/[.?!]$/) || [""])[0];
+  const rows = steps.map(([ja, en, why], i) => {
+    const done = steps.slice(0, i).map((s) => s[1]).join(" ");
+    const last = i === steps.length - 1;
+    return `<li>
+      <div class="b-map"><span class="b-ja">${escapeHtml(ja)}</span><span class="b-arrow">→</span><b class="b-en">${escapeHtml(en)}</b></div>
+      ${why ? `<div class="b-why">${escapeHtml(why)}</div>` : ""}
+      <div class="b-so">${done ? `<span class="b-done">${escapeHtml(done)}</span> ` : ""}<mark>${escapeHtml(en)}</mark>${last ? escapeHtml(end) : " …"}</div>
+    </li>`;
+  }).join("");
+  return `<div class="build"><div class="ex-label">🧱 組み立て（途中式）</div><ol class="build-steps">${rows}</ol></div>`;
 }
 
 // 自分の答えと一番近い正解例を探す
@@ -82,6 +100,7 @@ function checkWrite() {
     ${correct ? "" : missingHtml(input, near)}
     <div class="ex-label">模範解答</div>`;
   renderExplain($("#writeExplain"), q, correct, mine);
+  $("#writeExplain .ex-text").insertAdjacentHTML("beforebegin", `${buildStepsHtml(q)}<div class="ex-label">まとめ</div>`);
   if (q.alts.length) {
     $("#writeExplain").insertAdjacentHTML("beforeend",
       `<details class="ex-alts"><summary>ほかの正解例</summary>${q.alts.map((a) => `<div>${escapeHtml(a)}</div>`).join("")}</details>`);

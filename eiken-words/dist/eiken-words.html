@@ -298,6 +298,22 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .ex-ja { color: var(--muted); margin: 2px 0 4px 44px; }
 .ex-point .tag { margin: 6px 0 2px; }
 .ex-text { margin: 6px 0 0; }
+
+/* 和文英訳の組み立て（途中式） */
+.build-steps { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: b; }
+.build-steps li { position: relative; padding: 8px 0 8px 30px; border-bottom: 1px dashed var(--line); counter-increment: b; }
+.build-steps li::before {
+  content: counter(b); position: absolute; left: 0; top: 9px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 800; display: grid; place-items: center;
+}
+.b-map { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.b-ja { font-weight: 700; }
+.b-arrow { color: var(--muted); }
+.b-en { color: var(--accent); font-size: 1.02rem; }
+.b-why { font-size: .84rem; color: var(--muted); line-height: 1.6; margin-top: 2px; }
+.b-so { margin-top: 4px; font-size: .9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.b-done { color: var(--muted); }
+.b-so mark { background: var(--accent-soft); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 2px; }
 .ex-alts { margin-top: 10px; font-size: .92rem; }
 .ex-alts summary { cursor: pointer; color: var(--accent); font-weight: 700; }
 .ex-alts div { padding: 2px 0 2px 12px; }
@@ -12174,6 +12190,491 @@ const WRITING = Object.entries(WRITING_DATA).flatMap(([grade, items]) =>
 );
 </script>
 <script>
+// 和文英訳の「組み立て」（解説の途中式）
+// キー：模範解答（WRITING_DATA の en）
+// 値：英語の語順で並べた [日本語のどこ, 英語のかたまり, なぜそうするか]
+// 英語のかたまりを順につなぐと模範解答になる（最後の . ? はのぞく）
+const WRITING_STEPS = {
+  // ===== 5級 =====
+  "I get up at seven every morning.": [
+    ["私は", "I", "主語。英語はまず「だれが」から"],
+    ["起きます", "get up", "毎日の習慣なので現在形。主語が I なので s はつかない"],
+    ["7時に", "at seven", "時刻の前は at"],
+    ["毎朝", "every morning", "every がつくと前置詞はいらない。時を表す語は最後"],
+  ],
+  "He has two dogs.": [
+    ["彼は", "He", "主語。3人称・単数"],
+    ["飼っています", "has", "「飼っている」は状態なので現在形。He なので have → has"],
+    ["犬を2匹", "two dogs", "2匹なので dog に s をつけて複数形"],
+  ],
+  "Can you play the guitar?": [
+    ["～できますか", "Can", "「できるか」をたずねるので Can を文の先頭へ"],
+    ["あなたは", "you", "Can のすぐあとに主語"],
+    ["弾く", "play", "Can のあとは動詞の原形"],
+    ["ギターを", "the guitar", "楽器には the をつける"],
+  ],
+  "Whose bag is this?": [
+    ["だれのかばん", "Whose bag", "「だれの～」は Whose + 名詞。まとめて文の先頭へ"],
+    ["ですか", "is", "be動詞の疑問文なので is を主語の前に"],
+    ["これは", "this", "主語は is のあと"],
+  ],
+  "We are playing soccer in the park now.": [
+    ["私たちは", "We", "主語"],
+    ["～しています（今）", "are playing", "今していることは be動詞 + ing。We なので are"],
+    ["サッカーを", "soccer", "スポーツには the をつけない"],
+    ["公園で", "in the park", "場所は in。「その公園」なので the"],
+    ["今", "now", "時を表す語は最後。場所 → 時の順"],
+  ],
+  "My mother is an English teacher.": [
+    ["私の母は", "My mother", "主語"],
+    ["～です", "is", "「A は B です」は be動詞。主語が1人なので is"],
+    ["英語の先生", "an English teacher", "English は母音で始まるので a ではなく an"],
+  ],
+  "Where do you live?": [
+    ["どこに", "Where", "場所をたずねる疑問詞を先頭へ"],
+    ["～ますか", "do", "一般動詞の疑問文なので do を入れる"],
+    ["あなたは", "you", "主語"],
+    ["住んでいます", "live", "do のあとは動詞の原形"],
+  ],
+  "I play tennis on Sunday.": [
+    ["私は", "I", "主語"],
+    ["します", "play", "スポーツを「する」は play"],
+    ["テニスを", "tennis", "スポーツには the をつけない"],
+    ["日曜日に", "on Sunday", "曜日の前は on"],
+  ],
+  "Don't take pictures here.": [
+    ["～してはいけません", "Don't", "禁止の命令文は Don't + 動詞の原形。主語は言わない"],
+    ["とる", "take", "写真を「とる」は take"],
+    ["写真を", "pictures", "写真一般の話なので複数形"],
+    ["ここで", "here", "場所は最後。here の前に in はいらない"],
+  ],
+  "My brother practices the guitar every day.": [
+    ["私の兄は", "My brother", "主語。3人称・単数"],
+    ["練習しています", "practices", "毎日の習慣なので現在形。3単現の s（practice → practices）"],
+    ["ギターを", "the guitar", "楽器には the"],
+    ["毎日", "every day", "「毎日」は every day の2語。最後に置く"],
+  ],
+  "Is this your pen?": [
+    ["～ですか", "Is", "be動詞の疑問文は be動詞を先頭へ"],
+    ["これは", "this", "主語"],
+    ["あなたのペン", "your pen", "「あなたの」は your"],
+  ],
+  "My sister sings well.": [
+    ["私の姉は", "My sister", "主語。3人称・単数"],
+    ["歌う", "sings", "「歌うのが上手」→「上手に歌う」と考える。3単現の s"],
+    ["上手に", "well", "動詞を説明するので good ではなく well"],
+  ],
+  "What time do you go to bed?": [
+    ["何時に", "What time", "時刻をたずねるときは What time を先頭へ"],
+    ["～ますか", "do", "一般動詞の疑問文なので do"],
+    ["あなたは", "you", "主語"],
+    ["寝ます", "go to bed", "「寝る（床につく）」は go to bed。sleep は「眠っている」"],
+  ],
+  "Let's have lunch together.": [
+    ["～しましょう", "Let's", "さそうときは Let's + 動詞の原形"],
+    ["食べる", "have", "食事を「とる」は have"],
+    ["昼食を", "lunch", "食事の名前に a や the はつけない"],
+    ["いっしょに", "together", "最後に置く"],
+  ],
+
+  // ===== 4級 =====
+  "I read a book in the library yesterday.": [
+    ["私は", "I", "主語"],
+    ["読みました", "read", "過去のことなので過去形。read の過去形は形が同じ read（発音は「レッド」）"],
+    ["本を", "a book", "1冊なので a"],
+    ["図書館で", "in the library", "場所は in"],
+    ["昨日", "yesterday", "時は最後。場所 → 時の順"],
+  ],
+  "It will be sunny tomorrow.": [
+    ["（天気の主語）", "It", "天気の文は主語を It にする"],
+    ["～でしょう", "will", "未来の予想は will"],
+    ["晴れる", "be sunny", "will のあとは原形なので is → be。「晴れた」は sunny"],
+    ["明日は", "tomorrow", "時は最後"],
+  ],
+  "My dream is to be a teacher.": [
+    ["私の夢は", "My dream", "主語"],
+    ["～です", "is", "「夢 ＝ ～すること」なので be動詞"],
+    ["～になること", "to be", "「～すること」は to + 動詞の原形。「なる」は be"],
+    ["先生", "a teacher", "職業には a"],
+  ],
+  "Mt. Fuji is the highest mountain in Japan.": [
+    ["富士山は", "Mt. Fuji", "主語。Mt. は Mount の略"],
+    ["～です", "is", "be動詞"],
+    ["いちばん高い山", "the highest mountain", "最上級は the + ～est（high → highest）"],
+    ["日本で", "in Japan", "範囲が場所（国・地域）のときは in"],
+  ],
+  "I like listening to music.": [
+    ["私は", "I", "主語"],
+    ["好きです", "like", "「～が好き」は like"],
+    ["聞くのが", "listening to", "「～すること」は動名詞 ing（to listen も可）。listen は to が必要"],
+    ["音楽を", "music", "音楽一般なので the はつけない"],
+  ],
+  "I stayed home because it was raining.": [
+    ["私は", "I", "主語。結果（家にいた）を先に言う"],
+    ["家にいました", "stayed home", "過去なので stayed。home の前に at はなくてよい"],
+    ["～ので", "because", "理由は because のあとに文（主語 + 動詞）"],
+    ["雨が", "it", "天気の文の主語は it"],
+    ["降っていた", "was raining", "その時に降っていた → 過去進行形 was + ing"],
+  ],
+  "I want to live abroad in the future.": [
+    ["私は", "I", "主語"],
+    ["～したい", "want to", "「～したい」は want to + 動詞の原形"],
+    ["住む", "live", "to のあとは原形"],
+    ["外国に", "abroad", "abroad は「外国に」という副詞。in はいらない"],
+    ["将来", "in the future", "「将来」は in the future。最後に置く"],
+  ],
+  "This bag is lighter than that one.": [
+    ["このかばんは", "This bag", "主語"],
+    ["～です", "is", "be動詞"],
+    ["より軽い", "lighter", "比較級は ～er（light → lighter）"],
+    ["～より", "than", "比べる相手の前に than"],
+    ["あのかばん", "that one", "同じ名詞のくり返しをさけて bag → one"],
+  ],
+  "My sister was sleeping when I came home.": [
+    ["妹は", "My sister", "主語。メインの文を先に言う"],
+    ["寝ていました", "was sleeping", "その時にしていたことは過去進行形。1人なので was"],
+    ["～とき", "when", "「～とき」は when + 文"],
+    ["私が", "I", "when の文の主語"],
+    ["帰宅した", "came home", "come の過去形 came。home の前に to はいらない"],
+  ],
+  "You have to do your homework today.": [
+    ["あなたは", "You", "主語"],
+    ["～しなければなりません", "have to", "「～しなければならない」は have to + 原形（must も可）"],
+    ["する", "do", "宿題を「する」は do"],
+    ["宿題を", "your homework", "「あなたの」宿題なので your。homework に s はつかない"],
+    ["今日", "today", "時は最後"],
+  ],
+  "I didn't do my homework yesterday.": [
+    ["私は", "I", "主語"],
+    ["～しませんでした", "didn't", "過去の否定は didn't + 動詞の原形"],
+    ["する", "do", "didn't のあとは原形（did にしない）"],
+    ["宿題を", "my homework", "自分の宿題なので my"],
+    ["昨日", "yesterday", "時は最後"],
+  ],
+  "Is there a hospital near here?": [
+    ["ありますか", "Is there", "「～がある」は There is。疑問文は Is there"],
+    ["病院は", "a hospital", "初めて話に出るので a。1つなので is"],
+    ["このあたりに", "near here", "「この近くに」は near here"],
+  ],
+  "He runs the fastest in his class.": [
+    ["彼は", "He", "主語。3人称・単数"],
+    ["走ります", "runs", "いつものことなので現在形。3単現の s"],
+    ["いちばん速く", "the fastest", "副詞の最上級（fast → fastest）。the は省略も可"],
+    ["クラスで", "in his class", "範囲（集団）は in。「彼のクラス」なので his"],
+  ],
+  "I went to the station to meet my friend.": [
+    ["私は", "I", "主語"],
+    ["行きました", "went", "go の過去形は went"],
+    ["駅へ", "to the station", "行き先は to"],
+    ["会うために", "to meet", "目的「～するために」は to + 動詞の原形"],
+    ["友だちに", "my friend", "meet は「～に会う」なので to はいらない"],
+  ],
+
+  // ===== 3級 =====
+  "I have been studying English for three years.": [
+    ["私は", "I", "主語"],
+    ["ずっと勉強しています", "have been studying", "過去から今まで続いている動作 → 現在完了進行形 have been + ing"],
+    ["英語を", "English", "教科名に the はつけない"],
+    ["3年間", "for three years", "期間は for。three なので years"],
+  ],
+  "This book is read by many young people.": [
+    ["この本は", "This book", "「～される」側（本）が主語"],
+    ["読まれています", "is read", "受け身は be動詞 + 過去分詞。read の過去分詞は read"],
+    ["～によって", "by", "する人の前に by"],
+    ["多くの若者", "many young people", "people は複数なので many"],
+  ],
+  "I have just finished my homework.": [
+    ["私は", "I", "主語"],
+    ["～したところです", "have", "完了は have + 過去分詞"],
+    ["ちょうど", "just", "just は have と過去分詞の間"],
+    ["終えた", "finished", "finish の過去分詞"],
+    ["宿題を", "my homework", "自分の宿題なので my"],
+  ],
+  "The girl running in the park is my sister.": [
+    ["少女は", "The girl", "主語の中心。特定の少女なので The"],
+    ["走っている", "running", "「～している」は ing で、名詞のうしろから説明"],
+    ["公園で", "in the park", "running の場所。ここまでが主語のかたまり"],
+    ["～です", "is", "主語の中心は The girl（1人）なので is"],
+    ["私の妹", "my sister", "be動詞のあと"],
+  ],
+  "It is important to exercise every day.": [
+    ["（仮の主語）", "It", "主語（～すること）が長いので後ろに回し、仮の主語 It を置く"],
+    ["大切です", "is important", "It is + 形容詞"],
+    ["運動すること", "to exercise", "本当の主語「～すること」は to + 動詞の原形"],
+    ["毎日", "every day", "最後に置く"],
+  ],
+  "I don't know how to use this machine.": [
+    ["私は", "I", "主語"],
+    ["知りません", "don't know", "一般動詞の否定は don't + 原形"],
+    ["～の使い方", "how to use", "「～のしかた」は how to + 動詞の原形"],
+    ["この機械", "this machine", "use の目的語"],
+  ],
+  "This is a picture my grandfather took.": [
+    ["これは", "This", "主語"],
+    ["～です", "is", "be動詞"],
+    ["写真", "a picture", "説明される名詞を先に言う"],
+    ["祖父が撮った", "my grandfather took", "名詞のうしろに〈主語 + 動詞〉を置いて説明（関係代名詞 that / which の省略）。take の過去形は took"],
+  ],
+  "The song is sung all over the world.": [
+    ["その歌は", "The song", "歌われる側が主語"],
+    ["歌われています", "is sung", "受け身は be動詞 + 過去分詞（sing - sang - sung）"],
+    ["世界中で", "all over the world", "「世界中で」は all over the world"],
+  ],
+  "I want her to come again.": [
+    ["私は", "I", "主語"],
+    ["～してほしい", "want", "「人に～してほしい」は want + 人 + to ～"],
+    ["彼女に", "her", "人は目的格（she → her）"],
+    ["来る", "to come", "to + 動詞の原形"],
+    ["もう一度", "again", "最後に置く"],
+  ],
+  "He has been sick since last week.": [
+    ["彼は", "He", "主語。3人称・単数"],
+    ["ずっと～です", "has been", "状態が続いている → 現在完了 has + been"],
+    ["病気", "sick", "be のあとに形容詞"],
+    ["先週から", "since last week", "始まった時点は since。last week の前に in はいらない"],
+  ],
+  "Have you ever climbed Mt. Fuji?": [
+    ["～したことがありますか", "Have", "経験の疑問文は Have を先頭へ"],
+    ["あなたは", "you", "主語"],
+    ["今までに", "ever", "ever は主語と過去分詞の間"],
+    ["登った", "climbed", "climb の過去分詞"],
+    ["富士山に", "Mt. Fuji", "climb のあとにそのまま置く（to はいらない）"],
+  ],
+  "This picture was taken by my brother.": [
+    ["この写真は", "This picture", "撮られた側が主語"],
+    ["撮られました", "was taken", "過去の受け身は was + 過去分詞（take - took - taken）"],
+    ["～によって", "by", "する人の前に by"],
+    ["私の兄", "my brother", "by のあと"],
+  ],
+  "I have a friend who wants to be a doctor.": [
+    ["私には", "I", "「私には～がいる」は I have ～ と考える"],
+    ["いる", "have", "have で「いる・持っている」"],
+    ["友だち", "a friend", "説明される名詞を先に言う"],
+    ["～と思っている（人）", "who", "人を説明するときは関係代名詞 who"],
+    ["なりたい", "wants to be", "who の前が a friend（1人）なので wants"],
+    ["医者に", "a doctor", "職業には a"],
+  ],
+  "Do you know when he will come?": [
+    ["知っていますか", "Do you know", "まず「あなたは知っていますか」を作る"],
+    ["いつ", "when", "疑問詞を文の中に入れる（間接疑問）"],
+    ["彼が", "he", "間接疑問は〈疑問詞 + 主語 + 動詞〉の順"],
+    ["来るか", "will come", "これからのことなので will。will he come にはしない"],
+  ],
+
+  // ===== 準2級 =====
+  "If I had time, I would help you.": [
+    ["もし～なら", "If", "今の事実と違う想像 → 仮定法過去"],
+    ["私が", "I", "If の文の主語"],
+    ["時間があれば", "had time,", "今のことでも過去形 had にする。カンマで区切る"],
+    ["私は", "I", "結果の文の主語"],
+    ["～するのに", "would", "結果は would + 動詞の原形"],
+    ["手伝う", "help", "would のあとは原形"],
+    ["あなたを", "you", "help のあと"],
+  ],
+  "The book I bought yesterday is very interesting.": [
+    ["本は", "The book", "主語の中心。特定の本なので The"],
+    ["私が昨日買った", "I bought yesterday", "名詞のうしろに〈主語 + 動詞〉で説明（関係代名詞の省略）。ここまでが主語"],
+    ["～です", "is", "主語の中心は The book（1冊）なので is"],
+    ["とてもおもしろい", "very interesting", "物が「おもしろい」は interesting"],
+  ],
+  "My mother made me clean my room.": [
+    ["母は", "My mother", "主語"],
+    ["～させました", "made", "「（無理に）～させる」は make + 人 + 動詞の原形。過去なので made"],
+    ["私に", "me", "人は目的格"],
+    ["掃除する", "clean", "to をつけず原形"],
+    ["部屋を", "my room", "自分の部屋なので my"],
+  ],
+  "When I got to the station, the train had already left.": [
+    ["～とき", "When", "「～とき」の部分を先に言う"],
+    ["私が", "I", "When の文の主語"],
+    ["駅に着いた", "got to the station,", "「着く」は get to。過去形 got。カンマで区切る"],
+    ["電車は", "the train", "メインの文の主語"],
+    ["すでに出発していた", "had already left", "着いた時より前に終わっていた → 過去完了 had + 過去分詞。already は had のあと（leave - left - left）"],
+  ],
+  "I walk every day for my health.": [
+    ["私は", "I", "主語"],
+    ["歩いています", "walk", "毎日の習慣なので現在形"],
+    ["毎日", "every day", "時"],
+    ["健康のために", "for my health", "目的「～のために」は for + 名詞（to + 動詞でも言える）"],
+  ],
+  "I was surprised to hear the news.": [
+    ["私は", "I", "主語"],
+    ["驚いた", "was surprised", "人が「驚く」は be surprised（surprising は「驚かせるような」）"],
+    ["聞いて", "to hear", "感情の原因「～して」は to + 動詞の原形"],
+    ["その知らせを", "the news", "news は単数あつかい"],
+  ],
+  "If I had more money, I could buy a new computer.": [
+    ["もし～なら", "If", "今の事実と違う想像 → 仮定法過去"],
+    ["私が", "I", "If の文の主語"],
+    ["もっとお金があれば", "had more money,", "今のことでも過去形 had。much の比較級は more"],
+    ["私は", "I", "結果の文の主語"],
+    ["買えるのに", "could buy", "「～できるのに」は could + 動詞の原形"],
+    ["新しいパソコンを", "a new computer", "1台なので a"],
+  ],
+  "This is the place where we first met.": [
+    ["これが", "This", "主語"],
+    ["～です", "is", "be動詞"],
+    ["場所", "the place", "説明される名詞を先に言う"],
+    ["～した（場所）", "where", "場所を説明するときは関係副詞 where + 文"],
+    ["私たちが", "we", "where の文の主語"],
+    ["初めて会った", "first met", "first は動詞の前（meet - met）"],
+  ],
+  "My father let me drive his car.": [
+    ["父は", "My father", "主語"],
+    ["～させてくれた", "let", "「（許して）～させる」は let + 人 + 動詞の原形。過去形も let"],
+    ["私に", "me", "人は目的格"],
+    ["運転する", "drive", "原形"],
+    ["車を", "his car", "父の車なので his"],
+  ],
+  "I watched TV after I had finished my homework.": [
+    ["私は", "I", "主語"],
+    ["テレビを見た", "watched TV", "TV には the をつけない"],
+    ["～してから", "after", "「～したあとで」は after + 文"],
+    ["私が", "I", "after の文の主語"],
+    ["終えた", "had finished", "見たより前のことなので過去完了 had + 過去分詞（finished だけでも可）"],
+    ["宿題を", "my homework", "自分の宿題なので my"],
+  ],
+  "If I were a bird, I could fly to you.": [
+    ["もし～なら", "If", "ありえない想像 → 仮定法過去"],
+    ["私が", "I", "If の文の主語"],
+    ["鳥なら", "were a bird,", "仮定法の be動詞は主語に関係なく were"],
+    ["私は", "I", "結果の文の主語"],
+    ["飛んでいけるのに", "could fly", "could + 動詞の原形"],
+    ["あなたのところへ", "to you", "行き先は to"],
+  ],
+  "This is the reason why he quit his job.": [
+    ["これが", "This", "主語"],
+    ["～です", "is", "be動詞"],
+    ["理由", "the reason", "説明される名詞を先に言う"],
+    ["～した（理由）", "why", "理由を説明するときは関係副詞 why + 文"],
+    ["彼が", "he", "why の文の主語"],
+    ["やめた", "quit", "quit の過去形は形が同じ quit"],
+    ["仕事を", "his job", "彼の仕事なので his"],
+  ],
+  "I had my hair cut yesterday.": [
+    ["私は", "I", "主語"],
+    ["～してもらった", "had", "「物を～してもらう」は have + 物 + 過去分詞。過去なので had"],
+    ["髪を", "my hair", "自分の髪なので my"],
+    ["切って", "cut", "髪は「切られる」側なので過去分詞。cut は形が同じ"],
+    ["昨日", "yesterday", "時は最後"],
+  ],
+  "The box was too heavy for me to lift.": [
+    ["その箱は", "The box", "主語"],
+    ["重すぎて", "was too heavy", "「～すぎる」は too + 形容詞。過去なので was"],
+    ["私には", "for me", "to ～ をする人は for + 人"],
+    ["持ち上げられなかった", "to lift", "too ～ to … で「～すぎて…できない」。not は入れない"],
+  ],
+
+  // ===== 2級 =====
+  "If I had gotten up earlier, I would have caught the train.": [
+    ["もし～していたら", "If", "過去の事実と違う想像 → 仮定法過去完了"],
+    ["私が", "I", "If の文の主語"],
+    ["もっと早く起きていたら", "had gotten up earlier,", "If + had + 過去分詞。early の比較級は earlier"],
+    ["私は", "I", "結果の文の主語"],
+    ["～だっただろう", "would have", "結果は would have + 過去分詞"],
+    ["電車に間に合った", "caught the train", "「間に合う」は catch（catch - caught - caught）"],
+  ],
+  "Thanks to smartphones, we can get information at any time.": [
+    ["～のおかげで", "Thanks to", "「～のおかげで」は thanks to + 名詞"],
+    ["スマートフォン", "smartphones,", "一般的なものなので複数形。カンマで区切る"],
+    ["私たちは", "we", "主語"],
+    ["得ることができる", "can get", "can + 動詞の原形"],
+    ["情報を", "information", "information は数えられないので s も a もつけない"],
+    ["いつでも", "at any time", "「いつでも」は at any time（anytime も可）"],
+  ],
+  "He talks as if he knew everything.": [
+    ["彼は", "He", "主語。3人称・単数"],
+    ["話す", "talks", "3単現の s"],
+    ["まるで～かのように", "as if", "as if + 仮定法で「本当はちがうのに～のように」"],
+    ["彼が", "he", "as if の文の主語"],
+    ["知っている", "knew", "今のことでも仮定法なので過去形"],
+    ["何でも", "everything", "everything は単数あつかい"],
+  ],
+  "Protecting the environment is the responsibility of all of us.": [
+    ["守ること", "Protecting", "「～すること」を主語にするときは動名詞 ing"],
+    ["環境を", "the environment", "environment には the。ここまでが主語"],
+    ["～だ", "is", "動名詞の主語は単数あつかいなので is"],
+    ["責任", "the responsibility", "「～の責任」と特定されるので the"],
+    ["私たち全員の", "of all of us", "「私たち全員」は all of us"],
+  ],
+  "The more you practice, the better you will become.": [
+    ["～すればするほど", "The more", "the + 比較級 ～, the + 比較級 … の形。much の比較級は more"],
+    ["練習する", "you practice,", "the more のあとに〈主語 + 動詞〉。一般の人を表す you"],
+    ["上手に（なるほど）", "the better", "well の比較級 better を the とともに前へ出す"],
+    ["あなたは", "you", "後半の文の主語"],
+    ["なるだろう", "will become", "これからのことなので will"],
+  ],
+  "It was not until I saw the movie that I understood the meaning of the story.": [
+    ["（強調）", "It was", "It is ～ that … の強調構文。過去なので was"],
+    ["～して初めて", "not until", "「～して初めて…」は It was not until ～ that …（～するまでは…しなかった）"],
+    ["私が", "I", "until の文の主語"],
+    ["その映画を見て", "saw the movie", "see - saw"],
+    ["（強調の終わり）", "that", "強調部分のあとに that"],
+    ["私は", "I", "後半の文の主語"],
+    ["わかった", "understood", "understand - understood"],
+    ["その話の意味が", "the meaning of the story", "「～の意味」は the meaning of ～"],
+  ],
+  "Without your help, I could not have passed the exam.": [
+    ["～がなかったら", "Without", "「～がなかったら」は without + 名詞（= If it had not been for）"],
+    ["あなたの助け", "your help,", "カンマで区切る"],
+    ["私は", "I", "主語"],
+    ["～できなかっただろう", "could not have", "過去の想像なので could not have + 過去分詞"],
+    ["試験に合格", "passed the exam", "pass の過去分詞 passed。pass のあとに前置詞はいらない"],
+  ],
+  "Carrying out the plan was more difficult than I had expected.": [
+    ["実行すること", "Carrying out", "「～を実行する」は carry out。主語にするので動名詞 carrying out"],
+    ["その計画を", "the plan", "ここまでが主語"],
+    ["～だった", "was", "動名詞の主語は単数あつかい。過去なので was"],
+    ["より難しい", "more difficult", "長い形容詞の比較級は more + 形容詞"],
+    ["思ったより", "than I had expected", "思ったのは実行する前なので過去完了 had expected"],
+  ],
+  "Many people think that online classes are convenient.": [
+    ["多くの人が", "Many people", "people は複数なので many"],
+    ["考えている", "think", "主語が複数なので s はつかない"],
+    ["～だと", "that", "考えの内容は that + 文（that は省略可）"],
+    ["オンライン授業は", "online classes", "一般的な話なので複数形"],
+    ["便利だ", "are convenient", "主語が複数なので are"],
+  ],
+  "It was surprising that he accepted the job.": [
+    ["（仮の主語）", "It", "主語（that ～）が長いので後ろに回し、仮の主語 It を置く"],
+    ["驚きだった", "was surprising", "物事が「驚くような」は surprising（人が驚くのは surprised）"],
+    ["～ということ", "that", "本当の主語は that + 文"],
+    ["彼が", "he", "that の文の主語"],
+    ["引き受けた", "accepted", "「引き受ける」は accept。過去形"],
+    ["その仕事を", "the job", "特定の仕事なので the"],
+  ],
+  "If I had been more careful, the accident would not have happened.": [
+    ["もし～していれば", "If", "過去の事実と違う想像 → 仮定法過去完了"],
+    ["私が", "I", "If の文の主語"],
+    ["もっと注意していれば", "had been more careful,", "had been + 形容詞。careful の比較級は more careful"],
+    ["その事故は", "the accident", "結果の文の主語"],
+    ["～なかっただろう", "would not have", "would not have + 過去分詞"],
+    ["起きた", "happened", "happen の過去分詞。happen は受け身にしない"],
+  ],
+  "It is thanks to his efforts that he succeeded.": [
+    ["（強調）", "It is", "It is ～ that … の強調構文"],
+    ["努力のおかげ", "thanks to his efforts", "強調したい部分を It is と that の間に入れる"],
+    ["（強調の終わり）", "that", "強調部分のあとに that"],
+    ["彼が", "he", "that の文の主語"],
+    ["成功した", "succeeded", "succeed の過去形"],
+  ],
+  "The Internet allows us to communicate with people all over the world.": [
+    ["インターネットは", "The Internet", "「インターネットのおかげで」→ 物を主語にする（無生物主語）"],
+    ["～できるようにする", "allows", "allow + 人 + to ～ で「人が～できるようにする」。3単現の s"],
+    ["私たちが", "us", "人は目的格"],
+    ["連絡をとる", "to communicate", "to + 動詞の原形"],
+    ["人と", "with people", "「～と」連絡をとるは communicate with"],
+    ["世界中の", "all over the world", "people のうしろから説明"],
+  ],
+  "It is necessary to discuss the problem.": [
+    ["（仮の主語）", "It", "主語（～すること）が長いので仮の主語 It を置く"],
+    ["必要がある", "is necessary", "It is + 形容詞"],
+    ["話し合う", "to discuss", "本当の主語は to + 動詞の原形"],
+    ["その問題について", "the problem", "discuss は他動詞なので about はいらない"],
+  ],
+};
+</script>
+<script>
 // 意見を書く問題（英検の英作文形式）
 // question: 英語の質問 / ja: 質問の訳 / min〜max: 目安の語数
 // model: 模範解答 / modelJa: 模範解答の訳 / phrases: 使える表現
@@ -12778,6 +13279,7 @@ function answerFill(btn) {
 // 模範解答・ほかの正解例と一致すれば自動で正解。違うときは見比べて自分で判定する。
 // 「まちがい」のとき（その場でやり直す設定なら）模範解答をかくして、もう一回書く
 // 💡は3段階：使う単語 → 書き出し → 空欄つきの答え
+// こたえ合わせのあと、解説に「組み立て（途中式）」を出す（データは js/data/writing-steps.js）
 
 function renderWrite() {
   const q = current();
@@ -12811,6 +13313,23 @@ function writeHints(q) {
     () => addHintLine($("#writeHint"), `✏️ 書き出し：<b>${escapeHtml(head)}</b> …`),
     () => addHintLine($("#writeHint"), `🔍 ${escapeHtml(words.map((w, i) => (i % 2 ? "＿＿" : w)).join(" ") + end)}`),
   ];
+}
+
+// 組み立て（途中式）：日本語のどこを → どの英語にするか・なぜ・そこまでの英文
+function buildStepsHtml(q) {
+  const steps = WRITING_STEPS[q.en];
+  if (!steps) return "";
+  const end = (q.en.match(/[.?!]$/) || [""])[0];
+  const rows = steps.map(([ja, en, why], i) => {
+    const done = steps.slice(0, i).map((s) => s[1]).join(" ");
+    const last = i === steps.length - 1;
+    return `<li>
+      <div class="b-map"><span class="b-ja">${escapeHtml(ja)}</span><span class="b-arrow">→</span><b class="b-en">${escapeHtml(en)}</b></div>
+      ${why ? `<div class="b-why">${escapeHtml(why)}</div>` : ""}
+      <div class="b-so">${done ? `<span class="b-done">${escapeHtml(done)}</span> ` : ""}<mark>${escapeHtml(en)}</mark>${last ? escapeHtml(end) : " …"}</div>
+    </li>`;
+  }).join("");
+  return `<div class="build"><div class="ex-label">🧱 組み立て（途中式）</div><ol class="build-steps">${rows}</ol></div>`;
 }
 
 // 自分の答えと一番近い正解例を探す
@@ -12858,6 +13377,7 @@ function checkWrite() {
     ${correct ? "" : missingHtml(input, near)}
     <div class="ex-label">模範解答</div>`;
   renderExplain($("#writeExplain"), q, correct, mine);
+  $("#writeExplain .ex-text").insertAdjacentHTML("beforebegin", `${buildStepsHtml(q)}<div class="ex-label">まとめ</div>`);
   if (q.alts.length) {
     $("#writeExplain").insertAdjacentHTML("beforeend",
       `<details class="ex-alts"><summary>ほかの正解例</summary>${q.alts.map((a) => `<div>${escapeHtml(a)}</div>`).join("")}</details>`);
@@ -13172,6 +13692,7 @@ function pointMistakesHtml(p) {
       <div class="ana-q">${q.type === "fill" ? escapeHtml(q.q).replace("( )", "（　　）") : escapeHtml(q.ja)}</div>
       <div><span class="ex-label">あなたの答え</span> <span class="w-ng">${escapeHtml(m.given)}</span></div>
       <div><span class="ex-label">正解</span> <span class="w-ok">${escapeHtml(q.type === "fill" ? q.a : q.en)}</span></div>
+      ${showExplain && q.type === "write" ? `<details class="ex-alts"><summary>🧱 組み立て（途中式）を見る</summary>${buildStepsHtml(q)}</details>` : ""}
       ${showExplain ? `<p class="ex-text">💡 ${escapeHtml(q.explain)}</p>` : ""}
     </div>`;
   }).join("");

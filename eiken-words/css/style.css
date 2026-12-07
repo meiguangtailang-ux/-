@@ -283,6 +283,22 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .ex-ja { color: var(--muted); margin: 2px 0 4px 44px; }
 .ex-point .tag { margin: 6px 0 2px; }
 .ex-text { margin: 6px 0 0; }
+
+/* 和文英訳の組み立て（途中式） */
+.build-steps { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: b; }
+.build-steps li { position: relative; padding: 8px 0 8px 30px; border-bottom: 1px dashed var(--line); counter-increment: b; }
+.build-steps li::before {
+  content: counter(b); position: absolute; left: 0; top: 9px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 800; display: grid; place-items: center;
+}
+.b-map { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.b-ja { font-weight: 700; }
+.b-arrow { color: var(--muted); }
+.b-en { color: var(--accent); font-size: 1.02rem; }
+.b-why { font-size: .84rem; color: var(--muted); line-height: 1.6; margin-top: 2px; }
+.b-so { margin-top: 4px; font-size: .9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.b-done { color: var(--muted); }
+.b-so mark { background: var(--accent-soft); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 2px; }
 .ex-alts { margin-top: 10px; font-size: .92rem; }
 .ex-alts summary { cursor: pointer; color: var(--accent); font-weight: 700; }
 .ex-alts div { padding: 2px 0 2px 12px; }
