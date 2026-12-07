@@ -1,0 +1,32 @@
+// タブ切り替えとホーム画面。
+(() => {
+  const views = { keywords: KeywordsView, connective: ConnectiveView, structure: StructureView };
+
+  function renderHome() {
+    const d = Store.get();
+    const rate = d.answered ? Math.round(d.correct / d.answered * 100) : 0;
+    document.getElementById("home").innerHTML = `
+      <div class="card stats">
+        <div class="stat"><b>${KeywordsView.dueCount()}</b><span>今日の復習カード</span></div>
+        <div class="stat"><b>${rate}%</b><span>正答率（${d.answered}問）</span></div>
+        <div class="stat"><b>${Store.streak()}日</b><span>連続学習</span></div>
+      </div>
+      <div class="card">
+        <h2>おすすめの順番</h2>
+        <ol>
+          <li><b>キーワード</b>で評論の言葉をそろえる</li>
+          <li><b>接続語ドリル</b>で文と文のつながりを読む</li>
+          <li><b>構造読解</b>で筆者の主張を見抜く</li>
+        </ol>
+      </div>`;
+  }
+
+  function show(tab) {
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tab));
+    tab === "home" ? renderHome() : views[tab].render();
+  }
+
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+  show("home");
+})();
