@@ -19,6 +19,7 @@ const state = {
 
 // モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
 // practice: true のモードは練習用（正解しても「覚えた」に数えない）
+// practiceMode：試験モードから見た練習モード（練習クリアの問題を先に出し、まちがえたら練習にもどす）
 const MODES = {
   card:    { name: "単語カード", tab: "word", view: "cardView", items: (g) => WORD_LIST[g] || [], render: () => renderCard() },
   spell:   { name: "つづり", tab: "word", view: "spellView", items: (g) => WORD_LIST[g] || [], render: () => renderSpell(), hints: (w) => spellHints(w) },
@@ -27,8 +28,9 @@ const MODES = {
   order:   { name: "並べ替え", tab: "grammar", view: "orderView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder(), hints: (q) => orderHints(q) },
   fill:    { name: "穴埋め", tab: "grammar", view: "fillView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"), render: () => renderFill(), hints: (q) => fillHints(q) },
   writeStep: { name: "和文英訳（練習）", tab: "writing", view: "writeStepView", practice: true, items: (g) => WRITING.filter((q) => q.grade === g && WRITING_STEPS[q.en]), render: () => renderWriteStep() },
-  write:   { name: "和文英訳（試験）", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
-  opinion: { name: "意見を書く", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
+  write:   { name: "和文英訳（試験）", practiceMode: "writeStep", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
+  opinionStep: { name: "意見を書く（練習）", tab: "writing", view: "opStepView", practice: true, items: (g) => OPINION.filter((q) => q.grade === g && OPINION_ROLES[q.question]), render: () => renderOpinionStep() },
+  opinion: { name: "意見を書く（試験）", practiceMode: "opinionStep", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
 // タブ・級ごとの問題すべて（進み具合の表示用）
@@ -38,7 +40,7 @@ function itemsFor(tab, grade) {
 
 // ---------- 設定（次に開いたときも同じにする） ----------
 const SETTINGS_KEY = "eiken-settings";
-const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal"];
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal", "stepSize"];
 const dailyGoal = () => Number($("#dailyGoal").value);
 
 function loadSettings() {
@@ -126,10 +128,20 @@ function renderTabs() {
   $("#customCount").textContent = CustomWords.count() ? `（追加済み ${CustomWords.count()}語）` : "";
   // 問題数の表示と、問題がないモードは押せなくする
   $$(".mode").forEach((b) => {
-    const n = MODES[b.dataset.mode].items(state.grade).length;
+    const m = MODES[b.dataset.mode];
+    const items = m.items(state.grade);
+    const n = items.length;
     b.disabled = n === 0;
-    $(".m-count", b).textContent = n ? `${n}${MODES[b.dataset.mode].tab === "word" ? "語" : "問"}` : "3級から";
+    $(".m-count", b).textContent = !n ? "3級から" : stageLabel(m, items) || `${n}${m.tab === "word" ? "語" : "問"}`;
   });
+}
+
+// 練習・試験モードの問題数（練習：のこり / 試験：練習クリア）
+function stageLabel(m, items) {
+  const c = Stage.count(items);
+  if (m.practice) return c ? `のこり ${items.length - c} / ${items.length}問` : "";
+  if (m.practiceMode) return c ? `${items.length}問・練習クリア ${c}` : "";
+  return "";
 }
 
 // 文法・ライティングの「使う文法」チップ（タップで絞り込み）
@@ -153,8 +165,16 @@ function start(mode) {
     alert(state.point ? "この文法の問題はもうありません（または全部覚えました）🎉" : "この級はすべて覚えました！🎉");
     return;
   }
+  // 練習モード：練習クリアの問題は出さない（全部クリアなら全部から）
+  if (MODES[mode].practice) {
+    const rest = list.filter((q) => !Stage.cleared(q));
+    if (!rest.length) alert("練習はぜんぶクリア！🎉 試験モードで書いてみよう（もう一度、全部から練習します）");
+    else list = rest;
+  }
   list = shuffle(list);
   if ($("#weakFirst").checked) list.sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a)));
+  // 試験モード：練習クリアの問題を先に出す
+  if (MODES[mode].practiceMode) list.sort((a, b) => Stage.cleared(b) - Stage.cleared(a));
   beginQueue(list.slice(0, Number($("#count").value)));
 }
 
@@ -195,6 +215,8 @@ function judge(item, correct) {
     if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted, goal: dailyGoal() })) goalReached();
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
+    // 試験でまちがえたら練習にもどす
+    if (!correct && MODES[state.mode].practiceMode) Stage.unclear(item);
   }
   const done = correct || retryMode() !== "now";
   if (!correct) {
@@ -364,7 +386,7 @@ function bindEvents() {
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
     if (confirm("学習記録（覚えた単語・連続日数・まちがいの記録）をリセットしますか？")) {
-      Storage.reset(); Stats.reset(); Mistakes.reset(); renderHome();
+      Storage.reset(); Stats.reset(); Mistakes.reset(); Stage.reset(); renderHome();
     }
   };
 
@@ -394,6 +416,7 @@ function bindEvents() {
   $("#writeRetry").onclick = retryWrite;
   $("#wsForm").onsubmit = checkWriteStep;
   $("#wsHint").onclick = () => { if (!state.finished) { wsHelp(); $("#wsInput").focus(); } };
+  $("#stepSize").addEventListener("change", changeStepSize);
 
   // ライティング（意見を書く）
   $("#opInput").addEventListener("input", updateOpinionCount);
@@ -401,6 +424,13 @@ function bindEvents() {
   $("#opCheck").onclick = checkOpinion;
   $("#opSelfOk").onclick = () => selfJudgeOpinion(true);
   $("#opSelfNg").onclick = () => selfJudgeOpinion(false);
+  $("#osForm").onsubmit = checkOpinionStep;
+  $("#osHint").onclick = () => { if (!state.finished) { osHelp(); $("#osInput").focus(); } };
+  $("#osJaBtn").onclick = () => ($("#osJa").hidden = !$("#osJa").hidden);
+  // Enter で確かめる（Shift+Enter は改行）
+  $("#osInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#osForm").requestSubmit(); }
+  });
 
   // 共通
   $$(".hint-btn").forEach((b) => (b.onclick = () => useHint()));

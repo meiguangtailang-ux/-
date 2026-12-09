@@ -76,7 +76,8 @@
       <div class="mode-grid">
         <button class="mode" data-mode="writeStep"><span class="m-icon">🧱</span><b>和文英訳（練習）</b><small>組み立ての順に1かたまりずつ書く</small><span class="m-count"></span></button>
         <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳（試験）</b><small>全文を一気に書く</small><span class="m-count"></span></button>
-        <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く</b><small>英検の英作文形式</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="opinionStep"><span class="m-icon">🧩</span><b>意見を書く（練習）</b><small>意見→理由→まとめを1文ずつ</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く（試験）</b><small>英検の英作文形式</small><span class="m-count"></span></button>
       </div>
       <div id="writingPoints" class="points"></div>
       <button class="link-btn open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）→</button>
@@ -218,6 +219,12 @@
   <section id="writeStepView" class="view" hidden>
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <p class="q-label">上から順に、1かたまりずつ英語にしよう</p>
+    <label class="row step-size">段の大きさ
+      <select id="stepSize">
+        <option value="fine" selected>細かく（1かたまりずつ）</option>
+        <option value="big">大きく（2〜3段にまとめる）</option>
+      </select>
+    </label>
     <div id="wsJa" class="ja-box"></div>
     <div id="wsPoint" class="tag"></div>
     <ol id="wsSteps" class="build-steps ws-steps"></ol>
@@ -254,6 +261,30 @@
       <button id="opSelfOk" class="main-btn ok">○ よく書けた</button>
     </div>
     <button id="opNext" class="main-btn next-btn" hidden>次へ →</button>
+  </section>
+
+  <!-- ===== 意見を書く（練習）：1文ずつ書く ===== -->
+  <section id="opStepView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">上から順に、1文ずつ書いて意見文を組み立てよう</p>
+    <div class="question-box">
+      <span class="q-tag">QUESTION</span>
+      <p id="osQuestion"></p>
+      <button id="osJaBtn" class="link-btn small">訳を見る</button>
+      <p id="osJa" class="op-ja" hidden></p>
+    </div>
+    <ol id="osSteps" class="build-steps ws-steps"></ol>
+    <div id="osEssay" class="ws-so"></div>
+    <form id="osForm" autocomplete="off">
+      <textarea id="osInput" class="text-input area" rows="2" autocapitalize="sentences" spellcheck="false" placeholder="この役割の文を1つ書こう"></textarea>
+      <div class="btns">
+        <button type="button" id="osHint" class="sub-btn" aria-label="ヒント">💡<span class="n"></span></button>
+        <button class="main-btn">確かめる</button>
+      </div>
+    </form>
+    <div id="osCheck" class="explain" hidden></div>
+    <div id="osDone" class="explain" hidden></div>
+    <button id="osNext" class="main-btn next-btn" hidden>次へ →</button>
   </section>
 
   <!-- ===== 結果 ===== -->
@@ -328,6 +359,7 @@
 <script src="js/core/storage.js"></script>
 <script src="js/core/stats.js"></script>
 <script src="js/core/mistakes.js"></script>
+<script src="js/core/stage.js"></script>
 <script src="js/core/backup.js"></script>
 <script src="js/data/words.js"></script>
 <script src="js/data/examples.js"></script>
@@ -335,6 +367,7 @@
 <script src="js/data/writing.js"></script>
 <script src="js/data/writing-steps.js"></script>
 <script src="js/data/opinion.js"></script>
+<script src="js/data/opinion-roles.js"></script>
 <script src="js/data/grammar-categories.js"></script>
 <script src="js/data/custom-words.js"></script>
 <script src="js/modes/word-modes.js"></script>
@@ -342,6 +375,7 @@
 <script src="js/modes/writing-mode.js"></script>
 <script src="js/modes/write-step-mode.js"></script>
 <script src="js/modes/opinion-mode.js"></script>
+<script src="js/modes/opinion-step-mode.js"></script>
 <script src="js/views/stats-view.js"></script>
 <script src="js/views/analysis-view.js"></script>
 <script src="js/app.js"></script>

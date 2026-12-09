@@ -308,6 +308,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .ws-shape { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
 .ws-steps .hint-line { font-size: .86rem; margin-top: 4px; }
 .ws-so { margin: 10px 0 6px; }
+.step-size { justify-content: center; gap: 8px; font-size: .88rem; color: var(--muted); margin: 0 0 8px; }
+.os-essay { padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; line-height: 1.8; }
+.os-note { font-size: .9rem; color: var(--think); margin-top: 4px; }
+#osSteps .b-so { font-family: inherit; }
 #wsFeedback .w-ok, #wsFeedback .w-ng { font-weight: 700; }
 .b-so mark { background: var(--accent-soft); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 2px; }
 .ex-alts { margin-top: 10px; font-size: .92rem; }

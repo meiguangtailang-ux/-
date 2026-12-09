@@ -323,6 +323,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .ws-shape { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
 .ws-steps .hint-line { font-size: .86rem; margin-top: 4px; }
 .ws-so { margin: 10px 0 6px; }
+.step-size { justify-content: center; gap: 8px; font-size: .88rem; color: var(--muted); margin: 0 0 8px; }
+.os-essay { padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; line-height: 1.8; }
+.os-note { font-size: .9rem; color: var(--think); margin-top: 4px; }
+#osSteps .b-so { font-family: inherit; }
 #wsFeedback .w-ok, #wsFeedback .w-ng { font-weight: 700; }
 .b-so mark { background: var(--accent-soft); color: var(--text); font-weight: 700; border-radius: 4px; padding: 0 2px; }
 .ex-alts { margin-top: 10px; font-size: .92rem; }
@@ -548,7 +552,8 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
       <div class="mode-grid">
         <button class="mode" data-mode="writeStep"><span class="m-icon">🧱</span><b>和文英訳（練習）</b><small>組み立ての順に1かたまりずつ書く</small><span class="m-count"></span></button>
         <button class="mode" data-mode="write"><span class="m-icon">✍️</span><b>和文英訳（試験）</b><small>全文を一気に書く</small><span class="m-count"></span></button>
-        <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く</b><small>英検の英作文形式</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="opinionStep"><span class="m-icon">🧩</span><b>意見を書く（練習）</b><small>意見→理由→まとめを1文ずつ</small><span class="m-count"></span></button>
+        <button class="mode" data-mode="opinion"><span class="m-icon">💬</span><b>意見を書く（試験）</b><small>英検の英作文形式</small><span class="m-count"></span></button>
       </div>
       <div id="writingPoints" class="points"></div>
       <button class="link-btn open-analysis">🔍 文法の苦手分析（まちがえる原因を見る）→</button>
@@ -690,6 +695,12 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
   <section id="writeStepView" class="view" hidden>
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
     <p class="q-label">上から順に、1かたまりずつ英語にしよう</p>
+    <label class="row step-size">段の大きさ
+      <select id="stepSize">
+        <option value="fine" selected>細かく（1かたまりずつ）</option>
+        <option value="big">大きく（2〜3段にまとめる）</option>
+      </select>
+    </label>
     <div id="wsJa" class="ja-box"></div>
     <div id="wsPoint" class="tag"></div>
     <ol id="wsSteps" class="build-steps ws-steps"></ol>
@@ -726,6 +737,30 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
       <button id="opSelfOk" class="main-btn ok">○ よく書けた</button>
     </div>
     <button id="opNext" class="main-btn next-btn" hidden>次へ →</button>
+  </section>
+
+  <!-- ===== 意見を書く（練習）：1文ずつ書く ===== -->
+  <section id="opStepView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><span class="q-grade"></span><span class="q-num"></span><div class="q-bar"><i></i></div></div>
+    <p class="q-label">上から順に、1文ずつ書いて意見文を組み立てよう</p>
+    <div class="question-box">
+      <span class="q-tag">QUESTION</span>
+      <p id="osQuestion"></p>
+      <button id="osJaBtn" class="link-btn small">訳を見る</button>
+      <p id="osJa" class="op-ja" hidden></p>
+    </div>
+    <ol id="osSteps" class="build-steps ws-steps"></ol>
+    <div id="osEssay" class="ws-so"></div>
+    <form id="osForm" autocomplete="off">
+      <textarea id="osInput" class="text-input area" rows="2" autocapitalize="sentences" spellcheck="false" placeholder="この役割の文を1つ書こう"></textarea>
+      <div class="btns">
+        <button type="button" id="osHint" class="sub-btn" aria-label="ヒント">💡<span class="n"></span></button>
+        <button class="main-btn">確かめる</button>
+      </div>
+    </form>
+    <div id="osCheck" class="explain" hidden></div>
+    <div id="osDone" class="explain" hidden></div>
+    <button id="osNext" class="main-btn next-btn" hidden>次へ →</button>
   </section>
 
   <!-- ===== 結果 ===== -->
@@ -1046,15 +1081,45 @@ const Mistakes = {
 };
 </script>
 <script>
+// 練習 → 試験 の段階
+//   練習モードで答えを見ずに組み立てられた問題は「練習クリア」にする
+//   練習クリアの問題は練習モードに出さず、試験モードで先に出す
+//   試験モードでまちがえたら、練習クリアを取り消して練習にもどす
+// 記録：{ 問題のキー: 1 }
+const Stage = {
+  KEY: "eiken-stage",
+  cache: null,
+  load() {
+    if (!this.cache) {
+      try { this.cache = JSON.parse(localStorage.getItem(this.KEY)) || {}; }
+      catch { this.cache = {}; }
+    }
+    return this.cache;
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.cache)); } catch {}
+  },
+  cleared(item) { return !!this.load()[itemKey(item)]; },
+  clear(item) { this.load()[itemKey(item)] = 1; this.save(); },
+  unclear(item) { delete this.load()[itemKey(item)]; this.save(); },
+  count(items) { return items.filter((it) => this.cleared(it)).length; },
+  reset() {
+    this.cache = {};
+    try { localStorage.removeItem(this.KEY); } catch {}
+  },
+};
+</script>
+<script>
 // 学習記録のバックアップ：ファイルに書き出す / 読み込んで今の記録と合わせる
 // 合わせ方（どちらの端末の記録も消さない）
 //   問題ごとの記録：答えた回数が多いほうを残す
 //   日ごとの記録　：問題数が多いほうを残す
 //   自分の単語　　：両方を合わせる（同じ単語は1つ）
 //   まちがいの記録：両方を合わせる（同じ記録は1つ、新しい順）
+//   練習クリア　　：両方を合わせる
 const Backup = {
   APP: "eiken-training",
-  KEYS: { progress: "eiken-progress", stats: "eiken-stats", custom: "eiken-custom-words", settings: "eiken-settings", mistakes: "eiken-mistakes" },
+  KEYS: { progress: "eiken-progress", stats: "eiken-stats", custom: "eiken-custom-words", settings: "eiken-settings", mistakes: "eiken-mistakes", stage: "eiken-stage" },
 
   read(key, empty) {
     try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; }
@@ -1067,6 +1132,7 @@ const Backup = {
       app: this.APP, version: 1, exported: new Date().toISOString(),
       progress: this.read(K.progress, {}), stats: this.read(K.stats, {}),
       custom: this.read(K.custom, []), settings: this.read(K.settings, {}), mistakes: this.read(K.mistakes, []),
+      stage: this.read(K.stage, {}),
     };
   },
 
@@ -1112,7 +1178,10 @@ const Backup = {
       .filter((m) => m && m.id && !seen.has(`${m.id}|${m.at}`) && seen.add(`${m.id}|${m.at}`))
       .sort((a, b) => b.at - a.at).slice(0, Mistakes.MAX);
 
+    const stage = { ...this.read(K.stage, {}), ...(d.stage || {}) };
+
     try {
+      localStorage.setItem(K.stage, JSON.stringify(stage));
       localStorage.setItem(K.mistakes, JSON.stringify(mistakes));
       localStorage.setItem(K.progress, JSON.stringify(progress));
       localStorage.setItem(K.stats, JSON.stringify(stats));
@@ -12860,6 +12929,53 @@ const OPINION = Object.entries(OPINION_DATA).flatMap(([grade, items]) =>
 const countWords = (text) => (text.trim().match(/[A-Za-z0-9'’-]+/g) || []).length;
 </script>
 <script>
+// 意見を書く問題（練習）：模範解答の1文ずつの役割
+// キー：OPINION_DATA の question / 値：模範解答の文の順に役割の記号（空白区切り）
+// 模範解答（model）と訳（modelJa）は1文ずつ対応している
+const OPINION_ROLE_INFO = {
+  O:  { label: "意見", todo: "質問に答えて、自分の考えを1文で言う", phrases: ["I think (that) …", "I like A better than B.", "I agree / disagree with this opinion.", "Yes, I do. / No, I don't."] },
+  P:  { label: "前置き", todo: "理由がいくつあるかを言う", phrases: ["I have two reasons."] },
+  R1: { label: "理由1", todo: "1つ目の理由を First, で始める", phrases: ["First, …", "First of all, …"] },
+  E1: { label: "理由1の説明", todo: "理由1をくわしく（具体例・その結果）", phrases: ["For example, …", "…, so …", "As a result, …", "Also, …"] },
+  R2: { label: "理由2", todo: "2つ目の理由を Second, で始める", phrases: ["Second, …", "Also, …"] },
+  E2: { label: "理由2の説明", todo: "理由2をくわしく（具体例・その結果）", phrases: ["For example, …", "…, so …", "As a result, …"] },
+  C:  { label: "まとめ", todo: "最初の意見をもう一度言って終わる", phrases: ["For these reasons, I think …", "Therefore, …"] },
+};
+
+const OPINION_ROLES = {
+  // 3級
+  "Which do you like better, summer or winter?": "O R1 R2",
+  "What do you want to do this weekend?": "O P R1 R2",
+  "Do you like to eat at home or at restaurants?": "O R1 R2",
+  "What is your favorite subject at school?": "O R1 R2",
+  "Which do you like better, reading books or watching movies?": "O R1 R2",
+  "Do you want to live in a big city in the future?": "O R1 R2",
+  // 準2級
+  "Do you think it is good for students to have part-time jobs?": "O R1 E1 R2 E2 C",
+  "Do you think people should read paper books instead of e-books?": "O R1 E1 R2 E2 C",
+  "Do you think more people will use bicycles in the future?": "O R1 E1 R2 E2 C",
+  "Is it a good idea for schools to have longer summer vacations?": "O R1 E1 R2 E2",
+  "Do you think it is better for people to live in the countryside than in cities?": "O R1 E1 R2 E2 C",
+  "Should students learn how to cook at school?": "O R1 R2 E2 C",
+  // 2級
+  "Some people say that more companies should allow their workers to work from home. Do you agree with this opinion?": "O R1 E1 E1 R2 E2 C",
+  "Do you think that Japan should accept more people from other countries to work?": "O R1 E1 R2 E2 E2 C",
+  "Do you think people will use cash less in the future?": "O R1 E1 E1 R2 E2 C",
+  "Should high school students be required to do volunteer work?": "O R1 E1 E1 R2 E2 C",
+  "Do you think that people will travel to space for vacations in the future?": "O R1 E1 R2 E2 E2 C",
+  "Some people say that students should use tablets instead of paper textbooks. Do you agree with this opinion?": "O R1 E1 E1 R2 E2 C",
+};
+
+// 模範解答を [役割, 英文, 日本語] の文に分ける（役割のない問題は null）
+function opinionSentences(q) {
+  const roles = OPINION_ROLES[q.question];
+  if (!roles) return null;
+  const en = q.model.match(/[^.!?]+[.!?]/g).map((s) => s.trim());
+  const ja = q.modelJa.split(/(?<=。)/).map((s) => s.trim()).filter(Boolean);
+  return roles.split(" ").map((r, i) => [r, en[i], ja[i]]);
+}
+</script>
+<script>
 // 文法ポイントを大きな「分野」にまとめる（上から順に、最初に当てはまった分野）
 // まちがいの原因を「どの分野が弱いか」で見るために使う
 const GRAMMAR_CATEGORIES = [
@@ -13450,6 +13566,8 @@ function retryWrite() {
 //   まちがえる・💡を押すたびに：考え方 → 形（頭文字） → 答え の順に助けを出す
 //   答えを見たかたまりも、自分で書き写してから次へ進む
 //   練習なので「覚えた」には数えない（judge で practice のモードはヒントあつかい）
+//   答えを見ずに最後まで書けたら「練習クリア」（次から試験モードに出る。js/core/stage.js）
+//   段の大きさ：細かく（組み立てのまま）／大きく（2〜3段にまとめる）
 
 function renderWriteStep() {
   const q = current();
@@ -13466,7 +13584,51 @@ function renderWriteStep() {
   $("#wsInput").focus();
 }
 
-const wsSteps = () => WRITING_STEPS[current().en];
+const wsSteps = () => groupSteps(WRITING_STEPS[current().en], $("#stepSize").value);
+
+// 「大きく」：となりの段をまとめて2〜3段にする
+//   区切り方を全部ためし、「語数がそろう」「カンマの後ろで区切る」ほど良いものを選ぶ
+//   If / When などで始まる段は、カンマ（, ）まで1つにまとめる
+//   つなぎの語（when / that など）や主語（I / he など）の直後では区切らない
+const LEAD_WORDS = /^(If|When|Without|Thanks to|The more|After|Because)\b/;
+const NO_CUT_AFTER = /(\b(when|because|that|after|where|why|who|as if)|^(I|you|he|she|we|they|it))$/i;
+function groupSteps(steps, size) {
+  if (size !== "big" || steps.length <= 2) return steps;
+  const k = steps.length <= 3 ? 2 : 3;
+  const words = steps.map((s) => s[1].split(" ").length);
+  const target = words.reduce((a, b) => a + b, 0) / k;
+  const sizeOf = (from, to) => words.slice(from, to).reduce((a, b) => a + b, 0);
+  const score = (cuts) => {
+    const edges = [0, ...cuts, steps.length];
+    let sc = 0;
+    for (let g = 0; g < k; g++) sc -= (sizeOf(edges[g], edges[g + 1]) - target) ** 2;
+    for (const c of cuts) {
+      if (steps[c - 1][1].endsWith(",")) sc += 4;
+      if (NO_CUT_AFTER.test(steps[c - 1][1])) sc -= 4;
+    }
+    for (let g = 0; g < k; g++) {
+      const first = steps[edges[g]][1], lastEn = steps[edges[g + 1] - 1][1];
+      const commaLater = steps.slice(edges[g]).some((st) => st[1].endsWith(","));
+      if (LEAD_WORDS.test(first) && commaLater && !lastEn.endsWith(",")) sc -= 6;
+    }
+    return sc;
+  };
+  // 区切る位置（k-1 か所）の組み合わせ
+  const combos = k === 2
+    ? steps.slice(1).map((_, a) => [a + 1])
+    : steps.slice(1).flatMap((_, a) => steps.slice(a + 2).map((__, b) => [a + 1, a + 2 + b])).filter(([, c]) => c < steps.length);
+  const best = combos.reduce((x, y) => (score(y) > score(x) ? y : x));
+  const edges = [0, ...best, steps.length];
+  return edges.slice(0, -1).map((from, g) => {
+    const part = steps.slice(from, edges[g + 1]);
+    return [part.map((s) => s[0]).join(" ＋ "), part.map((s) => s[1]).join(" "), part.map((s) => s[2]).join(" ／ ")];
+  });
+}
+
+// 段の大きさを変えたら、今の問題を最初から
+function changeStepSize() {
+  if (state.mode === "writeStep" && !state.finished && !$("#writeStepView").hidden) renderWriteStep();
+}
 
 // 組み立ての一覧：終わった段・今の段・これからの段（順番が見えるように全部出す）
 function drawWriteStep() {
@@ -13550,6 +13712,7 @@ function finishWriteStep() {
   const q = current();
   const seen = state.ws.revealed.size;
   const correct = seen === 0;
+  if (correct) Stage.clear(q);
   judge(q, correct);
   state.finished = true;
   drawWriteStep();
@@ -13557,13 +13720,13 @@ function finishWriteStep() {
   $("#wsForm").hidden = true;
   setWsFeedback("", "");
   $("#wsDone").innerHTML = `
-    <div class="verdict ${correct ? "good" : "think"}">${correct ? "⭕ 自分の力で組み立てられた！" : `🔁 ${seen}か所で答えを見たよ。もう一回やってみよう`}</div>
+    <div class="verdict ${correct ? "good" : "think"}">${correct ? "⭕ 自分の力で組み立てられた！次からは「和文英訳（試験）」に出ます" : `🔁 ${seen}か所で答えを見たよ。もう一回やってみよう`}</div>
     <div class="ex-answer"><button class="speak-mini" data-say="${escapeHtml(q.en)}">🔊</button><span>${escapeHtml(q.en)}</span></div>
     <div class="ex-ja">${escapeHtml(q.ja)}</div>
     <div class="ex-label">まとめ</div>
     <p class="ex-text">${escapeHtml(q.explain)}</p>
     ${q.alts.length ? `<details class="ex-alts"><summary>ほかの正解例</summary>${q.alts.map((a) => `<div>${escapeHtml(a)}</div>`).join("")}</details>` : ""}
-    <p class="desc small">✍️ 組み立てに慣れたら「和文英訳（試験）」で全文を一気に書いてみよう</p>`;
+    ${$("#stepSize").value === "fine" && correct ? `<p class="desc small">💪 慣れてきたら、上の「段の大きさ」を「大きく」にしてみよう</p>` : ""}`;
   $("#wsDone").hidden = false;
   $("#wsNext").hidden = false;
   speak(q.en);
@@ -13644,6 +13807,170 @@ function selfJudgeOpinion(correct) {
   // その場でやり直し：模範解答をかくして、自分の文を書き直す
   resetOpinionInput();
   $("#opInput").focus();
+}
+</script>
+<script>
+// 意見を書く（練習）：意見 → 理由1 → 説明 → 理由2 → 説明 → まとめ の順に1文ずつ書く
+// 役割と見本は js/data/opinion-roles.js。自分の考えで書いてよく、見本は答え合わせ用
+//   書いた文は形（大文字・ピリオド・First, などの書き出し）を自動で確かめ、見本と見比べる
+//   💡：使える表現 → 見本の形（頭文字） → 見本の英文
+//   見本の英文を見ずに最後まで書けたら「練習クリア」（次から試験モードに出る）
+
+function renderOpinionStep() {
+  const q = current();
+  state.os = { i: 0, help: 0, helps: [], revealed: new Set(), mine: [] };
+  $("#osQuestion").textContent = q.question;
+  $("#osJa").textContent = q.ja;
+  $("#osJa").hidden = true;
+  $("#osInput").value = "";
+  $("#osForm").hidden = false;
+  $("#osCheck").hidden = true;
+  $("#osDone").hidden = true;
+  $("#osNext").hidden = true;
+  drawOpinionStep();
+  setProgress("opStepView");
+  show("opStepView");
+  $("#osInput").focus();
+}
+
+const osSentences = () => opinionSentences(current());
+
+function drawOpinionStep() {
+  const q = current();
+  const sents = osSentences();
+  const { i, helps, revealed, mine } = state.os;
+  $("#osSteps").innerHTML = sents.map(([role, , ja], k) => {
+    const info = OPINION_ROLE_INFO[role];
+    if (k < i) {
+      return `<li class="ws-done">
+        <div class="b-map"><span class="b-ja">${info.label}</span><span class="ws-mark">${revealed.has(k) ? "👀" : "✔"}</span></div>
+        <div class="b-so">${escapeHtml(mine[k])}</div></li>`;
+    }
+    if (k === i) {
+      return `<li class="ws-now">
+        <div class="b-map"><span class="b-ja">${info.label}</span><span class="b-arrow">：</span><span>${escapeHtml(info.todo)}</span></div>
+        <div class="b-why">日本語の例（この内容でなくてもOK）：${escapeHtml(ja)}</div>
+        ${helps.map((h) => `<div class="hint-line">${h}</div>`).join("")}</li>`;
+    }
+    return `<li class="ws-later"><div class="b-map"><span class="b-ja">${info.label}</span><span class="b-arrow">：</span><span>${escapeHtml(info.todo)}</span></div></li>`;
+  }).join("");
+  drawOpinionEssay(q, mine);
+
+  const left = i < sents.length ? osHelps().length - state.os.help : 0;
+  $("#osHint").hidden = left <= 0;
+  $(".n", $("#osHint")).textContent = left;
+}
+
+// ここまでに書いた英文と語数（めやすの範囲なら緑）
+function drawOpinionEssay(q, mine) {
+  const rule = OPINION_RULES[q.grade];
+  const n = countWords(mine.join(" "));
+  const cls = n >= rule.min && n <= rule.max ? "good" : n > rule.max ? "bad" : "";
+  $("#osEssay").innerHTML = `<span class="ex-label">ここまでの英文</span>
+    <div class="os-essay">${mine.length ? escapeHtml(mine.join(" ")) : "<span class=\"b-done\">（まだなし）</span>"}</div>
+    <div class="op-count ${cls}">${n}語 ／ めやす ${rule.min}〜${rule.max}語</div>`;
+}
+
+function osHelps() {
+  const [role, en] = osSentences()[state.os.i];
+  const shape = en.split(" ").map((w) => w.replace(/[A-Za-z]/g, (c, k) => (k === 0 ? c : "_"))).join(" ");
+  return [
+    () => `🧩 使える表現：${OPINION_ROLE_INFO[role].phrases.map((p) => `<span class="phrase">${escapeHtml(p)}</span>`).join(" ")}`,
+    () => `🔤 見本の形：<b class="ws-shape">${escapeHtml(shape)}</b>`,
+    () => { state.os.revealed.add(state.os.i); return `👀 見本：<b>${escapeHtml(en)}</b>`; },
+  ];
+}
+
+function osHelp() {
+  const helps = osHelps();
+  if (state.os.help >= helps.length) return;
+  state.os.helps.push(helps[state.os.help++]());
+  markHinted();
+  drawOpinionStep();
+}
+
+// 書いた1文の形を確かめる（内容は自由なので、形だけ）
+const ROLE_STARTS = {
+  R1: [/^(first|firstly|first of all|one reason)\b/i, "1つ目の理由は First, で始めよう"],
+  R2: [/^(second|secondly|also|another reason)\b/i, "2つ目の理由は Second, で始めよう"],
+  C: [/^(for these reasons|for this reason|therefore|that is why|in conclusion)\b/i, "まとめは For these reasons, などで始めよう"],
+};
+
+function sentenceChecks(role, text) {
+  const notes = [];
+  if (!/^[A-Z]/.test(text)) notes.push("文の最初は大文字にしよう");
+  if (!/[.!?]$/.test(text)) notes.push("文の最後に . をつけよう");
+  const start = ROLE_STARTS[role];
+  if (start && !start[0].test(text)) notes.push(start[1]);
+  if (countWords(text) < 4) notes.push("もう少しくわしく書けるかも（4語以上）");
+  return notes;
+}
+
+function checkOpinionStep(e) {
+  e.preventDefault();
+  const text = $("#osInput").value.trim().replace(/\s+/g, " ");
+  if (!text || state.finished) return;
+  const [role, en, ja] = osSentences()[state.os.i];
+  const notes = sentenceChecks(role, text);
+  $("#osCheck").innerHTML = `
+    <div class="verdict ${notes.length ? "think" : "good"}">${notes.length ? "🤔 ここを直すともっとよくなる" : "⭕ 形はOK！"}</div>
+    ${notes.map((n) => `<div class="os-note">⚠️ ${escapeHtml(n)}</div>`).join("")}
+    <div class="ex-label">見本の文（${OPINION_ROLE_INFO[role].label}）</div>
+    <div class="ex-answer"><button class="speak-mini" data-say="${escapeHtml(en)}">🔊</button><span>${escapeHtml(en)}</span></div>
+    <div class="ex-ja">${escapeHtml(ja)}</div>
+    <div class="btns">
+      <button type="button" id="osRewrite" class="main-btn ng">✍️ 書き直す</button>
+      <button type="button" id="osAccept" class="main-btn ok">次の文へ →</button>
+    </div>`;
+  $("#osCheck").hidden = false;
+  $("#osRewrite").onclick = () => { $("#osCheck").hidden = true; $("#osInput").focus(); };
+  $("#osAccept").onclick = acceptOpinionSentence;
+}
+
+// 書いた文を本文に足して次の役割へ
+function acceptOpinionSentence() {
+  const text = $("#osInput").value.trim().replace(/\s+/g, " ");
+  if (!text) { $("#osCheck").hidden = true; return; }
+  state.os.mine.push(text);
+  Object.assign(state.os, { i: state.os.i + 1, help: 0, helps: [] });
+  $("#osInput").value = "";
+  $("#osCheck").hidden = true;
+  if (state.os.i < osSentences().length) {
+    drawOpinionStep();
+    $("#osInput").focus();
+  } else {
+    finishOpinionStep();
+  }
+}
+
+function finishOpinionStep() {
+  const q = current();
+  const rule = OPINION_RULES[q.grade];
+  const essay = state.os.mine.join(" ");
+  const n = countWords(essay);
+  const inRange = n >= rule.min && n <= rule.max;
+  const seen = state.os.revealed.size;
+  const cleared = seen === 0;
+  if (cleared) Stage.clear(q);
+  judge(q, cleared);
+  state.finished = true;
+  drawOpinionStep();
+  $("#osEssay").innerHTML = "";
+  $("#osForm").hidden = true;
+  $("#osDone").innerHTML = `
+    <div class="verdict ${cleared ? "good" : "think"}">${cleared
+      ? "⭕ 見本を見ずに最後まで書けた！次からは「意見を書く（試験）」に出ます"
+      : `🔁 ${seen}文で見本を見たよ。もう一回練習してみよう`}</div>
+    <div class="ex-label">あなたの英文</div>
+    <div class="os-essay">${escapeHtml(essay)}</div>
+    <div class="op-count ${inRange ? "good" : "bad"}">${n}語 ／ めやす ${rule.min}〜${rule.max}語${inRange ? "" : (n < rule.min ? "（少し足りない）" : "（多すぎ）")}</div>
+    <div class="ex-label">模範解答（${countWords(q.model)}語）</div>
+    <div class="ex-answer"><button class="speak-mini" data-say="${escapeHtml(q.model)}">🔊</button><span class="op-model">${escapeHtml(q.model)}</span></div>
+    <div class="ex-ja">${escapeHtml(q.modelJa)}</div>
+    <div class="ex-point"><span class="tag">📌 使える表現</span></div>
+    <div class="op-phrases">${q.phrases.map((p) => `<span class="phrase">${escapeHtml(p)}</span>`).join("")}</div>`;
+  $("#osDone").hidden = false;
+  $("#osNext").hidden = false;
 }
 </script>
 <script>
@@ -13915,6 +14242,7 @@ const state = {
 
 // モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
 // practice: true のモードは練習用（正解しても「覚えた」に数えない）
+// practiceMode：試験モードから見た練習モード（練習クリアの問題を先に出し、まちがえたら練習にもどす）
 const MODES = {
   card:    { name: "単語カード", tab: "word", view: "cardView", items: (g) => WORD_LIST[g] || [], render: () => renderCard() },
   spell:   { name: "つづり", tab: "word", view: "spellView", items: (g) => WORD_LIST[g] || [], render: () => renderSpell(), hints: (w) => spellHints(w) },
@@ -13923,8 +14251,9 @@ const MODES = {
   order:   { name: "並べ替え", tab: "grammar", view: "orderView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "order"), render: () => renderOrder(), hints: (q) => orderHints(q) },
   fill:    { name: "穴埋め", tab: "grammar", view: "fillView", items: (g) => GRAMMAR.filter((q) => q.grade === g && q.type === "fill"), render: () => renderFill(), hints: (q) => fillHints(q) },
   writeStep: { name: "和文英訳（練習）", tab: "writing", view: "writeStepView", practice: true, items: (g) => WRITING.filter((q) => q.grade === g && WRITING_STEPS[q.en]), render: () => renderWriteStep() },
-  write:   { name: "和文英訳（試験）", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
-  opinion: { name: "意見を書く", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
+  write:   { name: "和文英訳（試験）", practiceMode: "writeStep", tab: "writing", view: "writeView", items: (g) => WRITING.filter((q) => q.grade === g), render: () => renderWrite(), hints: (q) => writeHints(q) },
+  opinionStep: { name: "意見を書く（練習）", tab: "writing", view: "opStepView", practice: true, items: (g) => OPINION.filter((q) => q.grade === g && OPINION_ROLES[q.question]), render: () => renderOpinionStep() },
+  opinion: { name: "意見を書く（試験）", practiceMode: "opinionStep", tab: "writing", view: "opinionView", items: (g) => OPINION.filter((q) => q.grade === g), render: () => renderOpinion() },
 };
 
 // タブ・級ごとの問題すべて（進み具合の表示用）
@@ -13934,7 +14263,7 @@ function itemsFor(tab, grade) {
 
 // ---------- 設定（次に開いたときも同じにする） ----------
 const SETTINGS_KEY = "eiken-settings";
-const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal"];
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal", "stepSize"];
 const dailyGoal = () => Number($("#dailyGoal").value);
 
 function loadSettings() {
@@ -14022,10 +14351,20 @@ function renderTabs() {
   $("#customCount").textContent = CustomWords.count() ? `（追加済み ${CustomWords.count()}語）` : "";
   // 問題数の表示と、問題がないモードは押せなくする
   $$(".mode").forEach((b) => {
-    const n = MODES[b.dataset.mode].items(state.grade).length;
+    const m = MODES[b.dataset.mode];
+    const items = m.items(state.grade);
+    const n = items.length;
     b.disabled = n === 0;
-    $(".m-count", b).textContent = n ? `${n}${MODES[b.dataset.mode].tab === "word" ? "語" : "問"}` : "3級から";
+    $(".m-count", b).textContent = !n ? "3級から" : stageLabel(m, items) || `${n}${m.tab === "word" ? "語" : "問"}`;
   });
+}
+
+// 練習・試験モードの問題数（練習：のこり / 試験：練習クリア）
+function stageLabel(m, items) {
+  const c = Stage.count(items);
+  if (m.practice) return c ? `のこり ${items.length - c} / ${items.length}問` : "";
+  if (m.practiceMode) return c ? `${items.length}問・練習クリア ${c}` : "";
+  return "";
 }
 
 // 文法・ライティングの「使う文法」チップ（タップで絞り込み）
@@ -14049,8 +14388,16 @@ function start(mode) {
     alert(state.point ? "この文法の問題はもうありません（または全部覚えました）🎉" : "この級はすべて覚えました！🎉");
     return;
   }
+  // 練習モード：練習クリアの問題は出さない（全部クリアなら全部から）
+  if (MODES[mode].practice) {
+    const rest = list.filter((q) => !Stage.cleared(q));
+    if (!rest.length) alert("練習はぜんぶクリア！🎉 試験モードで書いてみよう（もう一度、全部から練習します）");
+    else list = rest;
+  }
   list = shuffle(list);
   if ($("#weakFirst").checked) list.sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a)));
+  // 試験モード：練習クリアの問題を先に出す
+  if (MODES[mode].practiceMode) list.sort((a, b) => Stage.cleared(b) - Stage.cleared(a));
   beginQueue(list.slice(0, Number($("#count").value)));
 }
 
@@ -14091,6 +14438,8 @@ function judge(item, correct) {
     if (Stats.add(correct, { mode: state.mode, grade: item.grade, hinted, goal: dailyGoal() })) goalReached();
     if (!isReview()) correct ? state.score++ : state.misses.push(item);
     if (!correct && retryMode() === "later") state.queue.push(item);
+    // 試験でまちがえたら練習にもどす
+    if (!correct && MODES[state.mode].practiceMode) Stage.unclear(item);
   }
   const done = correct || retryMode() !== "now";
   if (!correct) {
@@ -14260,7 +14609,7 @@ function bindEvents() {
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
     if (confirm("学習記録（覚えた単語・連続日数・まちがいの記録）をリセットしますか？")) {
-      Storage.reset(); Stats.reset(); Mistakes.reset(); renderHome();
+      Storage.reset(); Stats.reset(); Mistakes.reset(); Stage.reset(); renderHome();
     }
   };
 
@@ -14290,6 +14639,7 @@ function bindEvents() {
   $("#writeRetry").onclick = retryWrite;
   $("#wsForm").onsubmit = checkWriteStep;
   $("#wsHint").onclick = () => { if (!state.finished) { wsHelp(); $("#wsInput").focus(); } };
+  $("#stepSize").addEventListener("change", changeStepSize);
 
   // ライティング（意見を書く）
   $("#opInput").addEventListener("input", updateOpinionCount);
@@ -14297,6 +14647,13 @@ function bindEvents() {
   $("#opCheck").onclick = checkOpinion;
   $("#opSelfOk").onclick = () => selfJudgeOpinion(true);
   $("#opSelfNg").onclick = () => selfJudgeOpinion(false);
+  $("#osForm").onsubmit = checkOpinionStep;
+  $("#osHint").onclick = () => { if (!state.finished) { osHelp(); $("#osInput").focus(); } };
+  $("#osJaBtn").onclick = () => ($("#osJa").hidden = !$("#osJa").hidden);
+  // Enter で確かめる（Shift+Enter は改行）
+  $("#osInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#osForm").requestSubmit(); }
+  });
 
   // 共通
   $$(".hint-btn").forEach((b) => (b.onclick = () => useHint()));
