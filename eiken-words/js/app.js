@@ -144,6 +144,7 @@ function startDaily() {
   if (!entries.length) return;
   startMixed(entries, {
     label: "📅 今日の50問",
+    offset: from,
     onNext: (i) => {
       if (from === 0 && set.pos >= set.list.length) return; // 2周目
       if (Daily.setPos(grade, from + i)) { celebrate(); toast(`📅 今日の${set.list.length}問 クリア！`); }
@@ -153,9 +154,9 @@ function startDaily() {
 }
 
 // いろいろなモードをまぜて出す（entries: [{ item, mode }]）
-function startMixed(entries, { label, onNext = null, again = null } = {}) {
+function startMixed(entries, { label, offset = 0, onNext = null, again = null } = {}) {
   const modeOf = new Map(entries.map((e) => [e.item, e.mode]));
-  beginQueue(entries.map((e) => e.item), { label, modeOf, onNext, again });
+  beginQueue(entries.map((e) => e.item), { label, offset, modeOf, onNext, again });
 }
 
 function renderGrades() {
@@ -252,9 +253,10 @@ const current = () => state.queue[state.index];
 
 function setProgress(viewId) {
   const view = $("#" + viewId);
-  $(".q-num", view).textContent = `${state.index + 1} / ${state.queue.length}`;
+  const off = state.mixed?.offset || 0; // 今日の50問を続きから解くとき、解き終えた数
+  $(".q-num", view).textContent = `${off + state.index + 1} / ${off + state.queue.length}`;
   $(".q-grade", view).textContent = isReview() ? "🔁 もう一回" : state.mixed?.label || current().grade;
-  $(".q-bar i", view).style.width = `${(state.index / state.queue.length) * 100}%`;
+  $(".q-bar i", view).style.width = `${((off + state.index) / (off + state.queue.length)) * 100}%`;
 }
 
 // 「最後にもう一回」で後ろに足された問題か
@@ -377,7 +379,7 @@ function celebrate() {
 
 // まちがえた問題だけもう一度
 function retryMisses() {
-  beginQueue(shuffle(state.misses), state.mixed && { ...state.mixed, onNext: null });
+  beginQueue(shuffle(state.misses), state.mixed && { ...state.mixed, offset: 0, onNext: null });
 }
 
 // ---------- 単語の追加 ----------
