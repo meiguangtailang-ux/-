@@ -437,7 +437,7 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 .ana-practice .sub-btn { padding: 8px 12px; font-size: .85rem; }
 
 /* ===== 毎日の目標 ===== */
-.goal, .stats-link { grid-column: 1 / -1; }
+.goal, .stats-link, .dash-links { grid-column: 1 / -1; }
 .goal { margin: 0 0 2px; }
 .goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .88rem; font-weight: 700; }
 .goal-set { font-size: .78rem; color: var(--muted); font-weight: 400; white-space: nowrap; }
@@ -487,6 +487,72 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
 #importFile { margin: 10px 0; font-size: .85rem; }
 #importView .row { margin: 10px 0; }
 
+/* ===== 今日の50問 ===== */
+.dash-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.daily { margin: 12px 0 4px; padding: 14px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 6px solid var(--accent); }
+.daily-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.daily-top span { font-size: .78rem; color: var(--muted); }
+.daily-parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.dp { padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; color: #fff; background: var(--dp); }
+.dp-0 { --dp: var(--ng); }
+.dp-1 { --dp: #d97706; }
+.dp-2 { --dp: #2563eb; }
+.dp-3 { --dp: var(--ok); }
+.daily-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-weight: 700; font-size: .92rem; }
+.daily-foot .main-btn { width: auto; padding: 10px 22px; margin: 0; }
+.daily.done .goal-bar i { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+.daily-new { margin-top: 6px; font-size: .78rem; color: var(--muted); }
+.daily-new:empty { display: none; }
+
+/* ===== 学習マップ（根 → 枝 → 葉） ===== */
+.map-grades { margin: 10px 0 4px; }
+.mm { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 28px; align-items: center; margin-top: 8px; padding: 12px 10px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
+.mm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mm-lines path { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, var(--line)); stroke-width: 2; }
+.mm-lines path.mm-trunk { stroke: var(--accent); stroke-width: 4; }
+.mm-root, .mm-bnode, .mm-leaf { position: relative; z-index: 1; }
+.mm-root { width: 76px; height: 76px; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #fff; background: conic-gradient(#fff6 calc(var(--p) * 1%), transparent 0) , var(--accent); box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--accent); }
+.mm-root b { font-size: 1rem; line-height: 1.1; }
+.mm-root span { font-size: .78rem; font-weight: 700; }
+.mm-col { display: flex; flex-direction: column; gap: 6px; }
+.mm-branch { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 22px; align-items: center; padding: 6px 0; }
+.mm-bnode { padding: 8px 10px; border-radius: 12px; text-align: center; background: var(--accent-soft); border: 2px solid var(--accent); min-width: 58px; }
+.mm-bnode b { display: block; font-size: .9rem; }
+.mm-bnode span { font-size: .74rem; color: var(--muted); font-weight: 700; }
+.mm-leaves { display: flex; flex-direction: column; gap: 5px; }
+.mm-leaf { display: grid; grid-template-columns: minmax(0, 1fr) 46px 34px; gap: 8px; align-items: center; width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--lv-line); background: var(--lv-bg); color: var(--text); font: inherit; font-size: .84rem; text-align: left; cursor: pointer; }
+.mm-leaf.sel { outline: 3px solid var(--accent); outline-offset: 1px; }
+.mm-leaf:focus-visible { outline: 3px solid var(--accent); }
+.mm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.mm-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.mm-bar i { display: block; height: 100%; background: var(--lv-ink); }
+.mm-pct { font-size: .74rem; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lv0 { --lv-bg: var(--card); --lv-line: var(--line); --lv-ink: var(--muted); }
+.lv1 { --lv-bg: color-mix(in srgb, #f59e0b 10%, var(--card)); --lv-line: #f59e0b; --lv-ink: #f59e0b; }
+.lv2 { --lv-bg: color-mix(in srgb, var(--ok) 10%, var(--card)); --lv-line: color-mix(in srgb, var(--ok) 50%, var(--line)); --lv-ink: color-mix(in srgb, var(--ok) 70%, #fff); }
+.lv3 { --lv-bg: color-mix(in srgb, var(--ok) 20%, var(--card)); --lv-line: var(--ok); --lv-ink: var(--ok); }
+.lv4 { --lv-bg: color-mix(in srgb, #f59e0b 22%, var(--card)); --lv-line: #d97706; --lv-ink: #d97706; }
+.mm-legend span::before { background: var(--lv-bg); border: 2px solid var(--lv-line); width: 8px; height: 8px; }
+.map-detail { margin-top: 12px; }
+.md-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.md-lv { padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; background: var(--lv-bg); border: 2px solid var(--lv-line); }
+.md-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.md-nums div { display: flex; flex-direction: column; }
+.md-nums b { font-size: 1.4rem; line-height: 1.1; color: var(--accent); }
+.md-nums b small, .md-nums > div > small { font-size: .74rem; color: var(--muted); font-weight: 400; }
+.md-weak { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: .88rem; }
+.md-weak small { display: block; color: var(--muted); font-size: .76rem; }
+#mapPractice { margin-top: 12px; }
+@media (max-width: 420px) {
+  .mm { gap: 0 16px; padding: 10px 6px; }
+  .mm-branch { gap: 0 14px; }
+  .mm-root { width: 60px; height: 60px; }
+  .mm-root b { font-size: .86rem; }
+  .mm-bnode { min-width: 0; padding: 6px; }
+  .mm-leaf { grid-template-columns: minmax(0, 1fr) 30px; padding: 6px 8px; }
+  .mm-bar { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -517,7 +583,18 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
         <div><b id="streakDays">0</b><small>連続日数</small></div>
       </div>
       <div id="weekChart" class="week-chart"></div>
-      <button id="openStats" class="link-btn stats-link">📊 成績の統計を見る →</button>
+      <div class="dash-links">
+        <button id="openMap" class="link-btn stats-link">🗺️ 学習マップ →</button>
+        <button id="openStats" class="link-btn stats-link">📊 成績の統計 →</button>
+      </div>
+    </div>
+
+    <div id="dailyBox" class="daily">
+      <div class="daily-top"><b>📅 今日の50問</b><span id="dailyGrade"></span></div>
+      <div id="dailyParts" class="daily-parts"></div>
+      <div class="goal-bar"><i id="dailyBar"></i></div>
+      <div class="daily-foot"><span id="dailyText"></span><button id="dailyStart" class="main-btn">始める</button></div>
+      <div id="dailyNew" class="daily-new"></div>
     </div>
 
     <h2 class="section-title">級をえらぶ</h2>
@@ -578,6 +655,13 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
           <option value="50">50問</option>
           <option value="100">100問</option>
           <option value="9999">全部</option>
+        </select>
+      </label>
+      <label class="row">今日の50問の配分
+        <select id="dailyMix">
+          <option value="weak" selected>苦手中心（苦手25・復習10・新しい10・書く5）</option>
+          <option value="even">バランス（15・10・20・5）</option>
+          <option value="fresh">新しい問題中心（8・7・30・5）</option>
         </select>
       </label>
     </details>
@@ -777,6 +861,15 @@ button.tile:not(.used):active { transform: translateY(2px); box-shadow: none; }
   </section>
 
   <!-- ===== 成績の統計 ===== -->
+  <!-- ===== 学習マップ ===== -->
+  <section id="mapView" class="view" hidden>
+    <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>🗺️ 学習マップ</b></div>
+    <div id="mapGrades" class="points map-grades"></div>
+    <div id="mapTree" class="mm"></div>
+    <div class="legend mm-legend"><span class="lv0">まだ</span><span class="lv1">挑戦中</span><span class="lv2">半分</span><span class="lv3">もう少し</span><span class="lv4">制覇★</span></div>
+    <div id="mapDetail" class="panel-box map-detail"></div>
+  </section>
+
   <section id="statsView" class="view" hidden>
     <div class="q-head"><button class="home back-btn" aria-label="もどる">←</button><b>📊 成績の統計</b></div>
     <div id="statsSummary" class="stats-summary"></div>
@@ -851,6 +944,11 @@ function escapeHtml(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+// 端末の日付を「日の番号」にする（日の差を数えるため。夏時間でもずれないよう丸める）
+function dayNumber(d = new Date()) {
+  return Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
+}
+
 // 級と色
 const GRADES = ["5級", "4級", "3級", "準2級", "2級"];
 const MY_GRADE = "マイ単語";
@@ -893,7 +991,7 @@ function normalize(s) {
 }
 </script>
 <script>
-// 学習記録（キーごとに正解数 ok / 不正解数 ng / ヒントを使った正解 h）
+// 学習記録（キーごとに正解数 ok / 不正解数 ng / ヒントを使った正解 h / 最後に答えた日 t）
 // ヒントを使った正解は ok に入れない（＝「覚えた」に数えず、また出てくる）
 // 単語は英単語そのもの、文法・ライティングは問題IDをキーにする。
 // localStorage が使えない環境（プレビュー等）ではメモリ上だけで記録する
@@ -918,6 +1016,7 @@ const Storage = {
     if (!correct) r.ng++;
     else if (hinted) r.h = (r.h || 0) + 1;
     else r.ok++;
+    r.t = dayNumber();
     data[key] = r;
     this.save();
   },
@@ -1108,6 +1207,160 @@ const Stage = {
     try { localStorage.removeItem(this.KEY); } catch {}
   },
 };
+</script>
+<script>
+// 今日の50問：成績から毎日50問を組み、その日のうちは同じ問題を続きから解けるようにする
+// 内訳（配分の設定で変わる）：苦手・まちがい / 忘れかけ（間隔復習） / まだ解いていない / ライティング
+// 保存の形：{ day: "YYYY-MM-DD", sets: { 級: { mix, list: [[記録キー, モード], …], pos: 解いた数 } } }
+const DAILY_MIXES = {
+  weak: { label: "苦手中心", n: [25, 10, 10, 5] },
+  even: { label: "バランス", n: [15, 10, 20, 5] },
+  fresh: { label: "新しい問題中心", n: [8, 7, 30, 5] },
+};
+const DAILY_PARTS = ["苦手", "復習", "新しい", "書く"];
+
+// 正解した回数ごとの「次に出すまでの日数」（間隔復習）
+const REVIEW_DAYS = [1, 2, 4, 7, 14, 30];
+
+const Daily = {
+  KEY: "eiken-daily",
+  cache: null,
+  load() {
+    if (!this.cache) {
+      try { this.cache = JSON.parse(localStorage.getItem(this.KEY)) || {}; }
+      catch { this.cache = {}; }
+    }
+    if (this.cache.day !== Stats.dayKey()) this.cache = { day: Stats.dayKey(), sets: {} };
+    return this.cache;
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.cache)); } catch {}
+  },
+
+  // この級の今日のセット（まだ解いていなくて配分が変わったら作り直す）
+  get(grade, mix) {
+    const data = this.load();
+    let set = data.sets[grade];
+    if (!set || (set.mix !== mix && set.pos === 0)) {
+      set = data.sets[grade] = { mix, list: buildDaily(grade, mix).map((e) => [itemKey(e.item), e.mode, e.part]), pos: 0 };
+      this.save();
+    }
+    return set;
+  },
+
+  // セットの問題（データから消えた問題は飛ばす）
+  entries(grade, mix) {
+    const pool = dailyPool(grade);
+    return this.get(grade, mix).list
+      .map(([key, mode, part]) => ({ item: pool.get(key), mode, part }))
+      .filter((e) => e.item && MODES[e.mode]);
+  },
+
+  setPos(grade, pos) {
+    const set = this.load().sets[grade];
+    if (!set || pos <= set.pos) return false;
+    set.pos = Math.min(pos, set.list.length);
+    this.save();
+    return set.pos === set.list.length; // ちょうど全部解き終わったら true
+  },
+
+  reset() {
+    this.cache = null;
+    try { localStorage.removeItem(this.KEY); } catch {}
+  },
+};
+
+// 級の問題すべて（記録キー → 問題）
+function dailyPool(grade) {
+  const pool = new Map();
+  for (const it of [...(WORD_LIST[grade] || []), ...GRAMMAR.filter((q) => q.grade === grade), ...WRITING.filter((q) => q.grade === grade)]) {
+    pool.set(itemKey(it), it);
+  }
+  return pool;
+}
+
+// 問題に合うモード（単語は成績で4択・つづりを使い分け、ライティングは練習→試験）
+function dailyMode(item, part) {
+  if (item.type === "fill" || item.type === "order") return item.type;
+  if (item.type === "write") return Stage.cleared(item) || !WRITING_STEPS[item.en] ? "write" : "writeStep";
+  const r = Storage.get(itemKey(item));
+  if (part === "新しい") return "quiz";
+  return r.ok > 0 ? "spell" : "quizJa";
+}
+
+// 苦手な文法分野（正答率が低い順）。まだ解いていない分野は後ろ
+function weakCategories(items) {
+  const c = {};
+  for (const q of items) {
+    const r = Storage.get(itemKey(q));
+    const k = grammarCategory(q.point).name;
+    const s = (c[k] ||= { ok: 0, n: 0 });
+    s.ok += r.ok; s.n += r.ok + r.ng;
+  }
+  return Object.entries(c).sort((a, b) => (a[1].n ? a[1].ok / a[1].n : 2) - (b[1].n ? b[1].ok / b[1].n : 2)).map(([k]) => k);
+}
+
+// 2つの一覧を交互に並べる（短いほうが終わったら長いほうの残り）
+function alternate(a, b) {
+  const out = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (i < a.length) out.push(a[i]);
+    if (i < b.length) out.push(b[i]);
+  }
+  return out;
+}
+
+function buildDaily(grade, mixId) {
+  const mix = (DAILY_MIXES[mixId] || DAILY_MIXES.weak).n;
+  const today = dayNumber();
+  const rec = (it) => Storage.get(itemKey(it));
+  const seen = (it) => { const r = rec(it); return r.ok + r.ng + (r.h || 0) > 0; };
+  const words = WORD_LIST[grade] || [];
+  const grammar = GRAMMAR.filter((q) => q.grade === grade);
+  const writing = WRITING.filter((q) => q.grade === grade);
+  const study = [...words, ...grammar];
+
+  // 苦手：まちがえたことがあり、まだ覚えていない問題（苦手度の高い順）→ 苦手分野の覚えていない問題
+  const cats = weakCategories(grammar.filter(seen));
+  const weak = [
+    ...shuffle(study.filter((it) => rec(it).ng > 0 && !Storage.isMastered(itemKey(it))))
+      .sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a))),
+    ...cats.flatMap((k) => shuffle(grammar.filter((q) => grammarCategory(q.point).name === k && seen(q) && !Storage.isMastered(itemKey(q))))),
+  ];
+  // 忘れかけ：正解したことがあり、前に答えてから日がたった問題（期限をすぎた割合が大きい順）
+  const due = (it) => { const r = rec(it); return r.t ? (today - r.t) / REVIEW_DAYS[Math.min(r.ok, 5)] : 1; };
+  const review = shuffle(study.filter((it) => rec(it).ok > 0)).sort((a, b) => due(b) - due(a));
+  // まだ解いていない：新しく追加された問題を先に、あとは文法と単語を交互に（単語ばかりにならないように）
+  const fresh = [
+    ...grammar.filter((q) => q.added && !seen(q)).sort((a, b) => b.added.localeCompare(a.added)),
+    ...alternate(shuffle(grammar.filter((q) => !q.added && !seen(q))), shuffle(words.filter((w) => !seen(w)))),
+  ];
+  const write = shuffle(writing.filter((q) => !Storage.isMastered(itemKey(q))))
+    .sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a)));
+
+  // 枠ごとに取り、足りない分はほかの枠・のこりの問題からうめる
+  const used = new Set();
+  const out = [];
+  const take = (list, n, part) => {
+    for (const it of list) {
+      if (n <= 0) break;
+      const k = itemKey(it);
+      if (used.has(k)) continue;
+      used.add(k);
+      out.push({ item: it, part, mode: dailyMode(it, part) });
+      n--;
+    }
+    return n;
+  };
+  const [nWeak, nReview, nFresh, nWrite] = mix;
+  let rest = take(weak, nWeak, "苦手") + take(review, nReview, "復習") + take(fresh, nFresh, "新しい") + take(write, nWrite, "書く");
+  rest = take(fresh, rest, "新しい");
+  rest = take(review, rest, "復習");
+  rest = take(shuffle(study), rest, "復習");
+
+  // 書く問題は最後にまとめ、ほかはまぜる
+  return [...shuffle(out.filter((e) => e.part !== "書く")), ...out.filter((e) => e.part === "書く")];
+}
 </script>
 <script>
 // 学習記録のバックアップ：ファイルに書き出す / 読み込んで今の記録と合わせる
@@ -12997,6 +13250,73 @@ function grammarCategory(point) {
 }
 </script>
 <script>
+// 毎日 Claude が追加する新しい問題（追加のしかたは tools/DAILY_QUESTIONS.md）
+// grammar.js / writing.js と同じ形で、added（追加した日）と id を持つ。
+// 読み込むと GRAMMAR に合流する（id は "n-日付-番号" で、既存の問題と重ならない）
+const NEW_QUESTIONS = [
+  // ---------- 2026-12-09 ----------
+  { id: "n-2026-12-09-01", added: "2026-12-09", grade: "5級", type: "fill", q: "( ) I open the window?", choices: ["Can", "Am", "Do", "Is"], a: "Can", ja: "窓を開けてもいいですか。", point: "助動詞 can（許可）", explain: "Can I ～? で「～してもいいですか」と許可をたずねる。" },
+  { id: "n-2026-12-09-02", added: "2026-12-09", grade: "5級", type: "fill", q: "My birthday is ( ) May.", choices: ["in", "on", "at", "to"], a: "in", ja: "私の誕生日は5月です。", point: "前置詞（月）", explain: "月の前は in。日付（May 5）の前は on、時刻の前は at。" },
+  { id: "n-2026-12-09-03", added: "2026-12-09", grade: "5級", type: "fill", q: "This pen is ( ).", choices: ["mine", "my", "me", "I"], a: "mine", ja: "このペンは私のものです。", point: "代名詞（所有）", explain: "「私のもの」は mine。my は後ろに名詞が必要（my pen）。" },
+  { id: "n-2026-12-09-04", added: "2026-12-09", grade: "5級", type: "fill", q: "We go to school ( ) bus.", choices: ["by", "in", "on", "with"], a: "by", ja: "私たちはバスで学校に行きます。", point: "前置詞（手段）", explain: "乗り物で行くときは by + 乗り物（a や the はつけない）。" },
+  { id: "n-2026-12-09-05", added: "2026-12-09", grade: "5級", type: "fill", q: "( ) is your favorite color? — Blue.", choices: ["What", "Who", "Where", "How"], a: "What", ja: "あなたの好きな色は何ですか。— 青です。", point: "疑問詞 what", explain: "「何」をたずねるので What。答えが色（Blue）になっている。" },
+  { id: "n-2026-12-09-06", added: "2026-12-09", grade: "5級", type: "order", en: "Can you swim fast?", ja: "あなたは速く泳げますか。", point: "助動詞 can の疑問文", explain: "Can + 主語 + 動詞の原形 ～? の語順。" },
+  { id: "n-2026-12-09-07", added: "2026-12-09", grade: "5級", type: "order", en: "The cat is under the table.", ja: "ネコはテーブルの下にいます。", point: "前置詞（場所）", explain: "under は「～の下に」。主語 + is + 場所 の順。" },
+  { id: "n-2026-12-09-08", added: "2026-12-09", grade: "5級", type: "order", en: "How many books do you have?", ja: "あなたは本を何冊持っていますか。", point: "疑問詞 how many", explain: "How many + 名詞の複数形 + do you ～? で数をたずねる。" },
+  { id: "n-2026-12-09-09", added: "2026-12-09", grade: "5級", type: "order", en: "Please help me with my homework.", ja: "宿題を手伝ってください。", point: "命令文（please）", explain: "Please + 動詞の原形 で始める。help 人 with ～ で「人の～を手伝う」。" },
+  { id: "n-2026-12-09-10", added: "2026-12-09", grade: "5級", type: "order", en: "My father does not drink coffee.", ja: "父はコーヒーを飲みません。", point: "一般動詞の否定文（三単現）", explain: "主語が3人称単数なので does not + 動詞の原形。drinks にしない。" },
+
+  { id: "n-2026-12-09-11", added: "2026-12-09", grade: "4級", type: "fill", q: "I was reading a book ( ) my mother came home.", choices: ["when", "if", "because", "but"], a: "when", ja: "母が帰宅したとき、私は本を読んでいました。", point: "接続詞 when", explain: "「～したとき」は when。過去進行形（was reading）と組み合わせてよく使う。" },
+  { id: "n-2026-12-09-12", added: "2026-12-09", grade: "4級", type: "fill", q: "I was late for school ( ) I missed the bus.", choices: ["because", "so", "but", "or"], a: "because", ja: "バスに乗り遅れたので、私は学校に遅刻しました。", point: "接続詞 because", explain: "後ろが理由（バスに乗り遅れた）なので because。so は結果の前に置く。" },
+  { id: "n-2026-12-09-13", added: "2026-12-09", grade: "4級", type: "fill", q: "The museum is ( ) the bank and the post office.", choices: ["between", "among", "from", "along"], a: "between", ja: "博物館は銀行と郵便局の間にあります。", point: "前置詞 between", explain: "between A and B で「AとBの間に」。3つ以上の間は among。" },
+  { id: "n-2026-12-09-14", added: "2026-12-09", grade: "4級", type: "fill", q: "You ( ) not run in the hallway.", choices: ["must", "have", "are", "do"], a: "must", ja: "廊下を走ってはいけません。", point: "助動詞 must not（禁止）", explain: "must not + 動詞の原形 で「～してはいけない」。" },
+  { id: "n-2026-12-09-15", added: "2026-12-09", grade: "4級", type: "fill", q: "If it is sunny tomorrow, we ( ) go to the beach.", choices: ["will", "are", "were", "did"], a: "will", ja: "明日晴れたら、私たちは海に行きます。", point: "接続詞 if（条件）", explain: "if の中は現在形（is）、もう一方は未来の will を使う。" },
+  { id: "n-2026-12-09-16", added: "2026-12-09", grade: "4級", type: "order", en: "I think that he is right.", ja: "私は彼が正しいと思います。", point: "接続詞 that", explain: "I think that + 主語 + 動詞 で「～だと思う」。that は省略もできる。" },
+  { id: "n-2026-12-09-17", added: "2026-12-09", grade: "4級", type: "order", en: "Shall we go shopping after school?", ja: "放課後に買い物に行きませんか。", point: "助動詞 shall（誘い）", explain: "Shall we ～? で「（いっしょに）～しませんか」。" },
+  { id: "n-2026-12-09-18", added: "2026-12-09", grade: "4級", type: "order", en: "I have to finish this report by Friday.", ja: "金曜日までにこのレポートを終えなければならない。", point: "have to", explain: "have to + 動詞の原形 で「～しなければならない」。by は「～までに（期限）」。" },
+  { id: "n-2026-12-09-19", added: "2026-12-09", grade: "4級", type: "order", en: "Mike is taller than his father.", ja: "マイクはお父さんより背が高い。", point: "比較級", explain: "形容詞 + er + than ～ で「～より…」。" },
+  { id: "n-2026-12-09-20", added: "2026-12-09", grade: "4級", type: "order", en: "There are two big parks in our town.", ja: "私たちの町には大きな公園が2つあります。", point: "There are 構文・前置詞 in", explain: "複数のものがあるときは There are。場所は in + 町 を最後に置く。" },
+
+  { id: "n-2026-12-09-21", added: "2026-12-09", grade: "3級", type: "fill", q: "This bag is not as heavy ( ) that one.", choices: ["as", "than", "so", "like"], a: "as", ja: "このかばんはあのかばんほど重くない。", point: "as ～ as の否定", explain: "not as ～ as … で「…ほど～ではない」。" },
+  { id: "n-2026-12-09-22", added: "2026-12-09", grade: "3級", type: "fill", q: "Which do you like ( ), summer or winter?", choices: ["better", "good", "best", "well"], a: "better", ja: "夏と冬では、どちらのほうが好きですか。", point: "比較（like better）", explain: "2つを比べて「どちらがより好き」は like ～ better。3つ以上なら best。" },
+  { id: "n-2026-12-09-23", added: "2026-12-09", grade: "3級", type: "fill", q: "Please tell me ( ) you were late.", choices: ["why", "what", "which", "who"], a: "why", ja: "なぜ遅れたのか教えてください。", point: "間接疑問文（why）", explain: "理由をたずねるので why。文の中の疑問文は why + 主語 + 動詞 の順。" },
+  { id: "n-2026-12-09-24", added: "2026-12-09", grade: "3級", type: "fill", q: "He was so tired ( ) he went to bed early.", choices: ["that", "and", "because", "when"], a: "that", ja: "彼はとても疲れていたので早く寝た。", point: "so ～ that 構文", explain: "so + 形容詞 + that … で「とても～なので…」。" },
+  { id: "n-2026-12-09-25", added: "2026-12-09", grade: "3級", type: "fill", q: "I have known her ( ) ten years.", choices: ["for", "since", "during", "from"], a: "for", ja: "私は彼女と10年来の知り合いです。", point: "現在完了（継続）for", explain: "期間（ten years）の前は for。始まった時点の前は since。" },
+  { id: "n-2026-12-09-26", added: "2026-12-09", grade: "3級", type: "order", en: "This is the most popular song in Japan.", ja: "これは日本でいちばん人気のある歌です。", point: "最上級（the most）", explain: "長い形容詞は the most + 形容詞。「～の中で」は in + 場所。" },
+  { id: "n-2026-12-09-27", added: "2026-12-09", grade: "3級", type: "order", en: "Could you tell me how to get to the station?", ja: "駅への行き方を教えていただけますか。", point: "疑問詞 + to 不定詞", explain: "how to + 動詞の原形 で「～のしかた」。Could you ～? はていねいな依頼。" },
+  { id: "n-2026-12-09-28", added: "2026-12-09", grade: "3級", type: "order", en: "I will call you if I have time.", ja: "時間があったら電話します。", point: "接続詞 if", explain: "if の中は未来のことでも現在形（have）を使う。" },
+  { id: "n-2026-12-09-29", added: "2026-12-09", grade: "3級", type: "order", en: "Tom runs faster than anyone else in his class.", ja: "トムはクラスのだれよりも速く走る。", point: "比較級 + than anyone else", explain: "比較級 + than anyone else で「ほかのだれよりも」＝最上級と同じ意味。" },
+  { id: "n-2026-12-09-30", added: "2026-12-09", grade: "3級", type: "order", en: "Both Ken and Yumi are in the music club.", ja: "ケンとユミの両方が音楽部に入っている。", point: "接続詞 both A and B", explain: "both A and B は「AとBの両方」。主語は複数なので are。" },
+
+  { id: "n-2026-12-09-31", added: "2026-12-09", grade: "準2級", type: "fill", q: "You ( ) have told me earlier.", choices: ["should", "must", "will", "can"], a: "should", ja: "もっと早く言ってくれればよかったのに。", point: "助動詞 should have + 過去分詞", explain: "should have + 過去分詞 で「～すべきだったのに（しなかった）」。" },
+  { id: "n-2026-12-09-32", added: "2026-12-09", grade: "準2級", type: "fill", q: "He ( ) be at home. The lights are on.", choices: ["must", "can't", "should", "need"], a: "must", ja: "彼は家にいるにちがいない。明かりがついている。", point: "助動詞 must（推量）", explain: "must be で「～にちがいない」という強い推量。can't be は「～のはずがない」。" },
+  { id: "n-2026-12-09-33", added: "2026-12-09", grade: "準2級", type: "fill", q: "I'm looking forward to ( ) you again.", choices: ["seeing", "see", "saw", "be seen"], a: "seeing", ja: "またあなたに会えるのを楽しみにしています。", point: "動名詞（look forward to ～ing）", explain: "look forward to の to は前置詞なので、後ろは動名詞（seeing）。" },
+  { id: "n-2026-12-09-34", added: "2026-12-09", grade: "準2級", type: "fill", q: "( ) it was raining, they played soccer.", choices: ["Although", "Because", "Unless", "Since"], a: "Although", ja: "雨が降っていたけれど、彼らはサッカーをした。", point: "接続詞 although（譲歩）", explain: "前後が反対の内容なので「～だけれども」の Although。" },
+  { id: "n-2026-12-09-35", added: "2026-12-09", grade: "準2級", type: "fill", q: "I stopped ( ) a picture of the beautiful sunset.", choices: ["to take", "taking", "take", "taken"], a: "to take", ja: "私は美しい夕日の写真を撮るために立ち止まった。", point: "不定詞（目的）stop to ～", explain: "stop to ～ は「～するために止まる」。stop ～ing は「～するのをやめる」。" },
+  { id: "n-2026-12-09-36", added: "2026-12-09", grade: "準2級", type: "order", en: "Do you know what time the concert starts?", ja: "コンサートが何時に始まるか知っていますか。", point: "間接疑問文", explain: "what time のあとは 主語 + 動詞（the concert starts）の順。" },
+  { id: "n-2026-12-09-37", added: "2026-12-09", grade: "準2級", type: "order", en: "You don't have to bring your lunch tomorrow.", ja: "明日はお弁当を持ってくる必要はありません。", point: "助動詞 don't have to", explain: "don't have to で「～する必要はない」。must not（禁止）とのちがいに注意。" },
+  { id: "n-2026-12-09-38", added: "2026-12-09", grade: "準2級", type: "order", en: "It was kind of you to help me.", ja: "手伝ってくれるなんて、あなたは親切ですね。", point: "形式主語 It is ～ of 人 to …", explain: "人の性質（kind）を言うときは for ではなく of 人 を使う。" },
+  { id: "n-2026-12-09-39", added: "2026-12-09", grade: "準2級", type: "order", en: "I'm not sure whether he will come or not.", ja: "彼が来るかどうか、私はわからない。", point: "接続詞 whether", explain: "whether ～ or not で「～かどうか」。" },
+  { id: "n-2026-12-09-40", added: "2026-12-09", grade: "準2級", type: "order", en: "She decided to study abroad next year.", ja: "彼女は来年留学することに決めた。", point: "不定詞（decide to）", explain: "decide は後ろに to 不定詞をとる（decide studying は誤り）。" },
+
+  { id: "n-2026-12-09-41", added: "2026-12-09", grade: "2級", type: "fill", q: "That is the reason ( ) I quit the job.", choices: ["why", "where", "which", "what"], a: "why", ja: "それが私が仕事を辞めた理由です。", point: "関係副詞 why", explain: "先行詞が reason で、後ろが完全な文なので関係副詞 why。" },
+  { id: "n-2026-12-09-42", added: "2026-12-09", grade: "2級", type: "fill", q: "I have a friend ( ) father is a pilot.", choices: ["whose", "who", "which", "that"], a: "whose", ja: "私にはお父さんがパイロットの友だちがいる。", point: "関係代名詞 whose", explain: "「その人の～」と所有を表すときは whose + 名詞。" },
+  { id: "n-2026-12-09-43", added: "2026-12-09", grade: "2級", type: "fill", q: "She is used to ( ) up early.", choices: ["getting", "get", "got", "be got"], a: "getting", ja: "彼女は早起きに慣れている。", point: "動名詞（be used to ～ing）", explain: "be used to の to は前置詞なので動名詞。used to + 原形（以前は～した）と区別する。" },
+  { id: "n-2026-12-09-44", added: "2026-12-09", grade: "2級", type: "fill", q: "The higher we climbed, the ( ) it became.", choices: ["colder", "cold", "coldest", "more cold"], a: "colder", ja: "高く登るほど、寒くなった。", point: "比較（the 比較級, the 比較級）", explain: "The + 比較級 ～, the + 比較級 … で「～すればするほど…」。cold の比較級は colder。" },
+  { id: "n-2026-12-09-45", added: "2026-12-09", grade: "2級", type: "fill", q: "He may ( ) left his umbrella on the train.", choices: ["have", "has", "had", "having"], a: "have", ja: "彼は電車にかさを置き忘れたのかもしれない。", point: "助動詞 may have + 過去分詞", explain: "may have + 過去分詞 で「～したかもしれない」（過去の推量）。" },
+  { id: "n-2026-12-09-46", added: "2026-12-09", grade: "2級", type: "order", en: "This is twice as large as my room.", ja: "これは私の部屋の2倍の広さだ。", point: "倍数表現（as ～ as）", explain: "twice / three times + as ～ as で「…の2倍（3倍）～」。" },
+  { id: "n-2026-12-09-47", added: "2026-12-09", grade: "2級", type: "order", en: "I found it difficult to answer the question.", ja: "その質問に答えるのは難しいとわかった。", point: "形式目的語 it + to 不定詞", explain: "find it + 形容詞 + to ～ で「～するのは…だとわかる」。it は to 以下を指す。" },
+  { id: "n-2026-12-09-48", added: "2026-12-09", grade: "2級", type: "order", en: "That is not what I wanted to say.", ja: "それは私が言いたかったことではない。", point: "関係代名詞 what", explain: "what = the thing(s) which。「～すること・もの」を表す。" },
+  { id: "n-2026-12-09-49", added: "2026-12-09", grade: "2級", type: "order", en: "You had better not go out tonight.", ja: "今夜は外出しないほうがいい。", point: "助動詞 had better not", explain: "had better の否定は had better not + 動詞の原形（not の位置に注意）。" },
+  { id: "n-2026-12-09-50", added: "2026-12-09", grade: "2級", type: "order", en: "He seems to have been ill last week.", ja: "彼は先週病気だったようだ。", point: "完了不定詞（seem to have + 過去分詞）", explain: "今「～らしい」と思う内容が過去のことなので to have + 過去分詞。" },
+];
+
+// 文法の一覧に合流させる（穴埋めは完成文を en に入れる）
+for (const it of NEW_QUESTIONS) {
+  GRAMMAR.push({ ...it, en: it.en || it.q.replace("( )", it.a) });
+}
+</script>
+<script>
 // 自分で追加した単語（localStorage に保存し、起動時に WORD_LIST へ合流させる）
 const CustomWords = {
   KEY: "eiken-custom-words",
@@ -14221,6 +14541,173 @@ function bindAnalysis() {
 }
 </script>
 <script>
+// 学習マップ：真ん中が級、枝が「単語・文法・ライティング」、枝の先（葉）が分野やまとまり
+// 葉の色＝覚えた割合（まだ → 挑戦中 → 半分 → もう少し → 制覇★）。葉を押すと詳しい数字と「ここを練習」が出る
+
+const WORD_CHUNK = 200; // 単語は200語ずつのまとまりにする
+const mapState = { leaf: null };
+
+// 問題の集まりの数字（覚えた数・答えた問題・正答率）
+function leafStats(items) {
+  let done = 0, seen = 0, ok = 0, ng = 0;
+  for (const it of items) {
+    const r = Storage.get(itemKey(it));
+    if (Storage.isMastered(itemKey(it))) done++;
+    if (r.ok + r.ng + (r.h || 0) > 0) seen++;
+    ok += r.ok; ng += r.ng;
+  }
+  const n = items.length;
+  const pct = n ? Math.round((done / n) * 100) : 0;
+  const level = !seen ? 0 : pct >= 100 ? 4 : pct >= 70 ? 3 : pct >= 30 ? 2 : 1;
+  return { n, done, seen, pct, level, rate: ok + ng ? Math.round((ok / (ok + ng)) * 100) : null };
+}
+
+// 級のマップの形（枝と葉）
+function mapModel(grade) {
+  const words = WORD_LIST[grade] || [];
+  const grammar = GRAMMAR.filter((q) => q.grade === grade);
+  const branches = [];
+  if (words.length) {
+    const leaves = [];
+    for (let i = 0; i < words.length; i += WORD_CHUNK) {
+      const end = Math.min(i + WORD_CHUNK, words.length);
+      leaves.push({ id: `w${i}`, name: `${i + 1}–${end}`, full: `単語 ${i + 1}〜${end}語目`, items: words.slice(i, end), kind: "word" });
+    }
+    branches.push({ id: "word", name: "単語", leaves });
+  }
+  const cats = GRAMMAR_CATEGORIES.map((c) => ({ c, items: grammar.filter((q) => grammarCategory(q.point) === c) })).filter((x) => x.items.length);
+  if (cats.length) {
+    branches.push({ id: "grammar", name: "文法", leaves: cats.map(({ c, items }) =>
+      ({ id: `g-${c.name}`, name: c.name, full: `文法：${c.name}`, items, kind: "grammar" })) });
+  }
+  const writing = [
+    { id: "write", name: "和文英訳", full: "和文英訳", items: WRITING.filter((q) => q.grade === grade), kind: "write" },
+    { id: "opinion", name: "意見を書く", full: "意見を書く（英作文）", items: OPINION.filter((q) => q.grade === grade), kind: "opinion" },
+  ].filter((l) => l.items.length);
+  if (writing.length) branches.push({ id: "writing", name: "書く", leaves: writing });
+
+  for (const b of branches) {
+    for (const l of b.leaves) l.st = leafStats(l.items);
+    b.st = leafStats(b.leaves.flatMap((l) => l.items));
+  }
+  return { grade, branches, st: leafStats(branches.flatMap((b) => b.leaves.flatMap((l) => l.items))) };
+}
+
+function renderMap() {
+  clearTimeout(state.timer);
+  document.documentElement.style.setProperty("--accent", GRADE_COLORS[state.grade]);
+  const model = mapModel(state.grade);
+  const all = model.branches.flatMap((b) => b.leaves);
+  // 選んでいる葉がなければ、おすすめ（始めたけれど覚えた割合が一番低い葉）
+  if (!all.some((l) => l.id === mapState.leaf)) {
+    const started = all.filter((l) => l.st.seen && l.st.pct < 100).sort((a, b) => a.st.pct - b.st.pct);
+    mapState.leaf = (started[0] || all.find((l) => l.st.pct < 100) || all[0])?.id || null;
+  }
+  const grades = [...GRADES, ...(WORD_LIST[MY_GRADE] ? [MY_GRADE] : [])];
+  $("#mapGrades").innerHTML = grades.map((g) =>
+    `<button class="point ${g === state.grade ? "active" : ""}" data-grade="${g}">${g}</button>`).join("");
+  $("#mapTree").innerHTML = `<svg class="mm-lines" aria-hidden="true"></svg>
+    <div class="mm-root" style="--p:${model.st.pct}"><b>${escapeHtml(model.grade)}</b><span>${model.st.pct}%</span></div>
+    <div class="mm-col">${model.branches.map((b) => `
+      <div class="mm-branch" data-b="${b.id}">
+        <div class="mm-bnode"><b>${b.name}</b><span>${b.st.pct}%</span></div>
+        <div class="mm-leaves">${b.leaves.map((l) => `
+          <button class="mm-leaf lv${l.st.level} ${l.id === mapState.leaf ? "sel" : ""}" data-leaf="${escapeHtml(l.id)}">
+            <span class="mm-name">${l.st.level === 4 ? "★ " : ""}${escapeHtml(l.name)}</span>
+            <span class="mm-bar"><i style="width:${l.st.pct}%"></i></span>
+            <span class="mm-pct">${l.st.pct}%</span>
+          </button>`).join("")}</div>
+      </div>`).join("")}</div>`;
+  renderMapDetail(all.find((l) => l.id === mapState.leaf));
+  show("mapView");
+  drawMapLines();
+}
+
+// 根 → 枝 → 葉 を曲線でつなぐ（画面の幅が変わったら引き直す）
+function drawMapLines() {
+  const tree = $("#mapTree");
+  const svg = $(".mm-lines", tree);
+  if (!svg || tree.closest("[hidden]")) return;
+  const box = tree.getBoundingClientRect();
+  const pt = (el, side) => {
+    const r = el.getBoundingClientRect();
+    return [(side === "r" ? r.right : r.left) - box.left, r.top + r.height / 2 - box.top];
+  };
+  const curve = ([x1, y1], [x2, y2]) => {
+    const m = (x1 + x2) / 2;
+    return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
+  };
+  const root = pt($(".mm-root", tree), "r");
+  let d = "";
+  $$(".mm-branch", tree).forEach((b) => {
+    const node = $(".mm-bnode", b);
+    d += `<path class="mm-trunk" d="${curve(root, pt(node, "l"))}"/>`;
+    const from = pt(node, "r");
+    $$(".mm-leaf", b).forEach((leaf) => (d += `<path d="${curve(from, pt(leaf, "l"))}"/>`));
+  });
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = d;
+}
+const mapResize = new ResizeObserver(() => drawMapLines());
+
+// 葉の詳しい数字と「ここを練習」
+function renderMapDetail(leaf) {
+  const el = $("#mapDetail");
+  if (!leaf) { el.innerHTML = `<p class="desc">この級の問題はまだありません</p>`; return; }
+  const s = leaf.st;
+  const label = ["まだ始めていない", "挑戦中", "半分くらい", "もう少しで制覇", "制覇！"][s.level];
+  const weak = leaf.items.filter((it) => Storage.get(itemKey(it)).ng > 0 && !Storage.isMastered(itemKey(it)))
+    .sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a))).slice(0, 3);
+  el.innerHTML = `
+    <div class="md-head"><b>${escapeHtml(leaf.full)}</b><span class="md-lv lv${s.level}">${label}</span></div>
+    <div class="md-nums">
+      <div><b>${s.done}<small>/${s.n}</small></b><small>覚えた</small></div>
+      <div><b>${s.seen}</b><small>解いた</small></div>
+      <div><b>${s.rate === null ? "—" : s.rate + "%"}</b><small>正答率</small></div>
+    </div>
+    ${weak.length ? `<div class="points-label">ここの苦手</div>${weak.map((it) =>
+      `<div class="md-weak">${escapeHtml(it.type === "opinion" ? it.question : it.en)}<small>${escapeHtml(it.ja || "")}</small></div>`).join("")}` : ""}
+    <button id="mapPractice" class="main-btn wide" data-leaf="${escapeHtml(leaf.id)}">▶ ここを練習する</button>`;
+}
+
+// 葉の問題で練習を始める（覚えていない・苦手な問題から）
+function practiceLeaf(id) {
+  const leaf = mapModel(state.grade).branches.flatMap((b) => b.leaves).find((l) => l.id === id);
+  if (!leaf) return;
+  if (leaf.kind === "write") return start(leaf.items.every((q) => Stage.cleared(q)) ? "write" : "writeStep");
+  if (leaf.kind === "opinion") return start(leaf.items.every((q) => Stage.cleared(q)) ? "opinion" : "opinionStep");
+  const rest = leaf.items.filter((it) => !Storage.isMastered(itemKey(it)));
+  const list = shuffle(rest.length ? rest : leaf.items)
+    .sort((a, b) => Storage.weakness(itemKey(b)) - Storage.weakness(itemKey(a)))
+    .slice(0, Number($("#count").value));
+  const seen = (it) => Storage.get(itemKey(it)).ok + Storage.get(itemKey(it)).ng > 0;
+  startMixed(list.map((item) => ({ item, mode: dailyMode(item, seen(item) ? "復習" : "新しい") })), {
+    label: `🗺️ ${leaf.name}`,
+    again: () => practiceLeaf(id),
+  });
+}
+
+function bindMap() {
+  $("#openMap").onclick = renderMap;
+  mapResize.observe($("#mapTree"));
+  $("#mapGrades").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-grade]");
+    if (b) { state.grade = b.dataset.grade; state.point = null; mapState.leaf = null; saveSettings(); renderMap(); }
+  });
+  $("#mapTree").addEventListener("click", (e) => {
+    const b = e.target.closest(".mm-leaf");
+    if (!b) return;
+    mapState.leaf = b.dataset.leaf;
+    $$(".mm-leaf").forEach((x) => x.classList.toggle("sel", x === b));
+    renderMapDetail(mapModel(state.grade).branches.flatMap((x) => x.leaves).find((l) => l.id === b.dataset.leaf));
+  });
+  $("#mapDetail").addEventListener("click", (e) => {
+    const b = e.target.closest("#mapPractice");
+    if (b) practiceLeaf(b.dataset.leaf);
+  });
+}
+</script>
+<script>
 // 画面全体の流れ：ホーム → 出題 → 結果
 
 const state = {
@@ -14238,6 +14725,7 @@ const state = {
   hinted: false,      // 今の問題でヒントを使ったか（正解しても「覚えた」に数えない）
   hintCount: 0,       // このセットでヒントを使った問題の数
   timer: null,        // 答えたあと自動で次へ進むタイマー
+  mixed: null,        // いろいろなモードをまぜて出すとき（今日の50問・学習マップ）{ label, modeOf, onNext, again }
 };
 
 // モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
@@ -14263,7 +14751,7 @@ function itemsFor(tab, grade) {
 
 // ---------- 設定（次に開いたときも同じにする） ----------
 const SETTINGS_KEY = "eiken-settings";
-const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal", "stepSize"];
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal", "stepSize", "dailyMix"];
 const dailyGoal = () => Number($("#dailyGoal").value);
 
 function loadSettings() {
@@ -14292,6 +14780,7 @@ function renderHome() {
   clearTimeout(state.timer);  // 「もどる」で出題中のタイマーを止める
   document.documentElement.style.setProperty("--accent", GRADE_COLORS[state.grade]);
   renderDashboard();
+  renderDaily();
   renderGrades();
   renderTabs();
   renderPoints();
@@ -14323,10 +14812,60 @@ function renderDashboard() {
 // 目標を達成した瞬間のお祝い
 function goalReached() {
   celebrate();
+  toast(`🎉 今日の目標 ${dailyGoal()}問 達成！ 🔥${Stats.streak()}日`);
+}
+
+function toast(text) {
   const t = $("#toast");
-  t.textContent = `🎉 今日の目標 ${dailyGoal()}問 達成！ 🔥${Stats.streak()}日`;
+  t.textContent = text;
   t.hidden = false;
   setTimeout(() => (t.hidden = true), 2600);
+}
+
+// ---------- 今日の50問 ----------
+const dailyMix = () => $("#dailyMix").value;
+
+function renderDaily() {
+  const set = Daily.get(state.grade, dailyMix());
+  const total = set.list.length;
+  const count = {};
+  for (const [, , part] of set.list) count[part] = (count[part] || 0) + 1;
+  $("#dailyGrade").textContent = `${state.grade}・${DAILY_MIXES[set.mix]?.label || ""}`;
+  $("#dailyParts").innerHTML = DAILY_PARTS.filter((p) => count[p]).map((p) =>
+    `<span class="dp dp-${DAILY_PARTS.indexOf(p)}">${p} ${count[p]}</span>`).join("");
+  $("#dailyBar").style.width = `${total ? (set.pos / total) * 100 : 0}%`;
+  const done = total && set.pos >= total;
+  $("#dailyText").textContent = !total ? "この級の問題はまだありません" : done ? `🎉 ${total}問クリア！` : `${set.pos} / ${total}問`;
+  $("#dailyBox").classList.toggle("done", !!done);
+  $("#dailyStart").disabled = !total;
+  $("#dailyStart").textContent = done ? "もう一度" : set.pos ? "続きから" : "始める";
+  // Claude が追加した新しい問題（この級の、いちばん新しい日の分）
+  const added = NEW_QUESTIONS.filter((q) => q.grade === state.grade);
+  const last = added.map((q) => q.added).sort().at(-1);
+  $("#dailyNew").textContent = last ? `✨ 新しい問題 +${added.filter((q) => q.added === last).length}（${Number(last.slice(5, 7))}/${Number(last.slice(8))} 追加・全部で${added.length}問）` : "";
+}
+
+function startDaily() {
+  const grade = state.grade, mix = dailyMix();
+  const all = Daily.entries(grade, mix);
+  const set = Daily.get(grade, mix);
+  const from = set.pos >= set.list.length ? 0 : set.pos; // 終わっていたら最初から（記録は進めない）
+  const entries = all.slice(from);
+  if (!entries.length) return;
+  startMixed(entries, {
+    label: "📅 今日の50問",
+    onNext: (i) => {
+      if (from === 0 && set.pos >= set.list.length) return; // 2周目
+      if (Daily.setPos(grade, from + i)) { celebrate(); toast(`📅 今日の${set.list.length}問 クリア！`); }
+    },
+    again: startDaily,
+  });
+}
+
+// いろいろなモードをまぜて出す（entries: [{ item, mode }]）
+function startMixed(entries, { label, onNext = null, again = null } = {}) {
+  const modeOf = new Map(entries.map((e) => [e.item, e.mode]));
+  beginQueue(entries.map((e) => e.item), { label, modeOf, onNext, again });
 }
 
 function renderGrades() {
@@ -14401,9 +14940,15 @@ function start(mode) {
   beginQueue(list.slice(0, Number($("#count").value)));
 }
 
-function beginQueue(queue) {
-  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], hintCount: 0 });
+function beginQueue(queue, mixed = null) {
+  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], hintCount: 0, mixed });
   resetQuestion();
+  renderCurrent();
+}
+
+// 今の問題を表示する（まぜて出すときは、問題ごとにモードを切りかえる）
+function renderCurrent() {
+  if (state.mixed) state.mode = state.mixed.modeOf.get(current()) || state.mode;
   MODES[state.mode].render();
   updateHintBtn();
 }
@@ -14418,7 +14963,7 @@ const current = () => state.queue[state.index];
 function setProgress(viewId) {
   const view = $("#" + viewId);
   $(".q-num", view).textContent = `${state.index + 1} / ${state.queue.length}`;
-  $(".q-grade", view).textContent = isReview() ? "🔁 もう一回" : current().grade;
+  $(".q-grade", view).textContent = isReview() ? "🔁 もう一回" : state.mixed?.label || current().grade;
   $(".q-bar i", view).style.width = `${(state.index / state.queue.length) * 100}%`;
 }
 
@@ -14503,8 +15048,9 @@ function nextLater(ms) {
 function next() {
   clearTimeout(state.timer);
   state.index++;
+  if (state.index <= state.total) state.mixed?.onNext?.(state.index);
   resetQuestion();
-  if (state.index < state.queue.length) { MODES[state.mode].render(); updateHintBtn(); }
+  if (state.index < state.queue.length) renderCurrent();
   else renderResult();
 }
 
@@ -14541,7 +15087,7 @@ function celebrate() {
 
 // まちがえた問題だけもう一度
 function retryMisses() {
-  beginQueue(shuffle(state.misses));
+  beginQueue(shuffle(state.misses), state.mixed && { ...state.mixed, onNext: null });
 }
 
 // ---------- 単語の追加 ----------
@@ -14604,12 +15150,15 @@ function bindEvents() {
   }));
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
   $("#dailyGoal").addEventListener("change", renderDashboard);
+  $("#dailyMix").addEventListener("change", renderDaily);
+  $("#dailyStart").onclick = startDaily;
   $("#openStats").onclick = renderStats;
+  bindMap();
   bindAnalysis();
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
     if (confirm("学習記録（覚えた単語・連続日数・まちがいの記録）をリセットしますか？")) {
-      Storage.reset(); Stats.reset(); Mistakes.reset(); Stage.reset(); renderHome();
+      Storage.reset(); Stats.reset(); Mistakes.reset(); Stage.reset(); Daily.reset(); renderHome();
     }
   };
 
@@ -14663,7 +15212,7 @@ function bindEvents() {
     const b = e.target.closest(".speak-mini");
     if (b) { e.stopPropagation(); speak(b.dataset.say); }
   });
-  $("#again").onclick = () => start(state.mode);
+  $("#again").onclick = () => (state.mixed?.again ? state.mixed.again() : start(state.mode));
   $("#retryMisses").onclick = retryMisses;
 
   // バックアップ

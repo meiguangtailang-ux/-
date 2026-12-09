@@ -17,6 +17,11 @@ function escapeHtml(s) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+// 端末の日付を「日の番号」にする（日の差を数えるため。夏時間でもずれないよう丸める）
+function dayNumber(d = new Date()) {
+  return Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
+}
+
 // 級と色
 const GRADES = ["5級", "4級", "3級", "準2級", "2級"];
 const MY_GRADE = "マイ単語";

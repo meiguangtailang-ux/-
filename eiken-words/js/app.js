@@ -15,6 +15,7 @@ const state = {
   hinted: false,      // 今の問題でヒントを使ったか（正解しても「覚えた」に数えない）
   hintCount: 0,       // このセットでヒントを使った問題の数
   timer: null,        // 答えたあと自動で次へ進むタイマー
+  mixed: null,        // いろいろなモードをまぜて出すとき（今日の50問・学習マップ）{ label, modeOf, onNext, again }
 };
 
 // モードごとの「名前」「タブ」「画面」「問題の一覧」「表示する関数」「ヒント（💡を押すたびに出す順）」
@@ -40,7 +41,7 @@ function itemsFor(tab, grade) {
 
 // ---------- 設定（次に開いたときも同じにする） ----------
 const SETTINGS_KEY = "eiken-settings";
-const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal", "stepSize"];
+const SETTING_IDS = ["onlyWeak", "weakFirst", "retryMode", "count", "dailyGoal", "stepSize", "dailyMix"];
 const dailyGoal = () => Number($("#dailyGoal").value);
 
 function loadSettings() {
@@ -69,6 +70,7 @@ function renderHome() {
   clearTimeout(state.timer);  // 「もどる」で出題中のタイマーを止める
   document.documentElement.style.setProperty("--accent", GRADE_COLORS[state.grade]);
   renderDashboard();
+  renderDaily();
   renderGrades();
   renderTabs();
   renderPoints();
@@ -100,10 +102,60 @@ function renderDashboard() {
 // 目標を達成した瞬間のお祝い
 function goalReached() {
   celebrate();
+  toast(`🎉 今日の目標 ${dailyGoal()}問 達成！ 🔥${Stats.streak()}日`);
+}
+
+function toast(text) {
   const t = $("#toast");
-  t.textContent = `🎉 今日の目標 ${dailyGoal()}問 達成！ 🔥${Stats.streak()}日`;
+  t.textContent = text;
   t.hidden = false;
   setTimeout(() => (t.hidden = true), 2600);
+}
+
+// ---------- 今日の50問 ----------
+const dailyMix = () => $("#dailyMix").value;
+
+function renderDaily() {
+  const set = Daily.get(state.grade, dailyMix());
+  const total = set.list.length;
+  const count = {};
+  for (const [, , part] of set.list) count[part] = (count[part] || 0) + 1;
+  $("#dailyGrade").textContent = `${state.grade}・${DAILY_MIXES[set.mix]?.label || ""}`;
+  $("#dailyParts").innerHTML = DAILY_PARTS.filter((p) => count[p]).map((p) =>
+    `<span class="dp dp-${DAILY_PARTS.indexOf(p)}">${p} ${count[p]}</span>`).join("");
+  $("#dailyBar").style.width = `${total ? (set.pos / total) * 100 : 0}%`;
+  const done = total && set.pos >= total;
+  $("#dailyText").textContent = !total ? "この級の問題はまだありません" : done ? `🎉 ${total}問クリア！` : `${set.pos} / ${total}問`;
+  $("#dailyBox").classList.toggle("done", !!done);
+  $("#dailyStart").disabled = !total;
+  $("#dailyStart").textContent = done ? "もう一度" : set.pos ? "続きから" : "始める";
+  // Claude が追加した新しい問題（この級の、いちばん新しい日の分）
+  const added = NEW_QUESTIONS.filter((q) => q.grade === state.grade);
+  const last = added.map((q) => q.added).sort().at(-1);
+  $("#dailyNew").textContent = last ? `✨ 新しい問題 +${added.filter((q) => q.added === last).length}（${Number(last.slice(5, 7))}/${Number(last.slice(8))} 追加・全部で${added.length}問）` : "";
+}
+
+function startDaily() {
+  const grade = state.grade, mix = dailyMix();
+  const all = Daily.entries(grade, mix);
+  const set = Daily.get(grade, mix);
+  const from = set.pos >= set.list.length ? 0 : set.pos; // 終わっていたら最初から（記録は進めない）
+  const entries = all.slice(from);
+  if (!entries.length) return;
+  startMixed(entries, {
+    label: "📅 今日の50問",
+    onNext: (i) => {
+      if (from === 0 && set.pos >= set.list.length) return; // 2周目
+      if (Daily.setPos(grade, from + i)) { celebrate(); toast(`📅 今日の${set.list.length}問 クリア！`); }
+    },
+    again: startDaily,
+  });
+}
+
+// いろいろなモードをまぜて出す（entries: [{ item, mode }]）
+function startMixed(entries, { label, onNext = null, again = null } = {}) {
+  const modeOf = new Map(entries.map((e) => [e.item, e.mode]));
+  beginQueue(entries.map((e) => e.item), { label, modeOf, onNext, again });
 }
 
 function renderGrades() {
@@ -178,9 +230,15 @@ function start(mode) {
   beginQueue(list.slice(0, Number($("#count").value)));
 }
 
-function beginQueue(queue) {
-  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], hintCount: 0 });
+function beginQueue(queue, mixed = null) {
+  Object.assign(state, { queue, total: queue.length, index: 0, score: 0, misses: [], hintCount: 0, mixed });
   resetQuestion();
+  renderCurrent();
+}
+
+// 今の問題を表示する（まぜて出すときは、問題ごとにモードを切りかえる）
+function renderCurrent() {
+  if (state.mixed) state.mode = state.mixed.modeOf.get(current()) || state.mode;
   MODES[state.mode].render();
   updateHintBtn();
 }
@@ -195,7 +253,7 @@ const current = () => state.queue[state.index];
 function setProgress(viewId) {
   const view = $("#" + viewId);
   $(".q-num", view).textContent = `${state.index + 1} / ${state.queue.length}`;
-  $(".q-grade", view).textContent = isReview() ? "🔁 もう一回" : current().grade;
+  $(".q-grade", view).textContent = isReview() ? "🔁 もう一回" : state.mixed?.label || current().grade;
   $(".q-bar i", view).style.width = `${(state.index / state.queue.length) * 100}%`;
 }
 
@@ -280,8 +338,9 @@ function nextLater(ms) {
 function next() {
   clearTimeout(state.timer);
   state.index++;
+  if (state.index <= state.total) state.mixed?.onNext?.(state.index);
   resetQuestion();
-  if (state.index < state.queue.length) { MODES[state.mode].render(); updateHintBtn(); }
+  if (state.index < state.queue.length) renderCurrent();
   else renderResult();
 }
 
@@ -318,7 +377,7 @@ function celebrate() {
 
 // まちがえた問題だけもう一度
 function retryMisses() {
-  beginQueue(shuffle(state.misses));
+  beginQueue(shuffle(state.misses), state.mixed && { ...state.mixed, onNext: null });
 }
 
 // ---------- 単語の追加 ----------
@@ -381,12 +440,15 @@ function bindEvents() {
   }));
   SETTING_IDS.forEach((id) => $("#" + id).addEventListener("change", saveSettings));
   $("#dailyGoal").addEventListener("change", renderDashboard);
+  $("#dailyMix").addEventListener("change", renderDaily);
+  $("#dailyStart").onclick = startDaily;
   $("#openStats").onclick = renderStats;
+  bindMap();
   bindAnalysis();
   $("#statsWeakBtn").onclick = practiceWeakWords;
   $("#reset").onclick = () => {
     if (confirm("学習記録（覚えた単語・連続日数・まちがいの記録）をリセットしますか？")) {
-      Storage.reset(); Stats.reset(); Mistakes.reset(); Stage.reset(); renderHome();
+      Storage.reset(); Stats.reset(); Mistakes.reset(); Stage.reset(); Daily.reset(); renderHome();
     }
   };
 
@@ -440,7 +502,7 @@ function bindEvents() {
     const b = e.target.closest(".speak-mini");
     if (b) { e.stopPropagation(); speak(b.dataset.say); }
   });
-  $("#again").onclick = () => start(state.mode);
+  $("#again").onclick = () => (state.mixed?.again ? state.mixed.again() : start(state.mode));
   $("#retryMisses").onclick = retryMisses;
 
   // バックアップ
